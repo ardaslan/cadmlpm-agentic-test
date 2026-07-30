@@ -5,7 +5,8 @@
       "Bash(python3 -)",
       "Bash(python scripts/_probe_filter_apply.py)",
       "Bash(python scripts/_probe_wide_range.py)",
-      "Bash(python -m pytest tests/test_cadm_lpm_2825.py -v)"
+      "Bash(python -m pytest tests/test_cadm_lpm_2825.py -v)",
+      "Bash(python -m pytest tests/test_cadm_lpm_2825.py -v -s -k custom_criteria)"
     ]
   }
 }

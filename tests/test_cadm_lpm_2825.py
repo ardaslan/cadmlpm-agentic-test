@@ -86,36 +86,60 @@ def test_custom_criteria_filters_bsa_cells(logged_in_page, dataset_name):
 
     assert bsa.is_map_visible(), "Map is not visible before filtering"
 
-    filtered_response = bsa.wait_for_search_response(
-        lambda: bsa.set_dual_range("TxPower", criteria["tx_power_min"], criteria["tx_power_max"])
-    )
-    filtered_response = bsa.wait_for_search_response(
-        lambda: bsa.set_dual_range(
-            "Antenna Latitude", criteria["antenna_latitude_min"], criteria["antenna_latitude_max"]
+    # Apply each Custom Criteria field one at a time and prove the result
+    # count actually responds to each change, instead of only inspecting
+    # the final combined state. Each filter is an additional AND condition,
+    # so the total can only stay the same or shrink at every step -- it can
+    # never grow. This catches a filter silently not reaching the backend
+    # (which the final-state-only check could miss if other filters already
+    # narrowed the set to the same records).
+    filter_steps = [
+        ("TxPower", lambda: bsa.set_dual_range("TxPower", criteria["tx_power_min"], criteria["tx_power_max"])),
+        (
+            "Antenna Latitude",
+            lambda: bsa.set_dual_range(
+                "Antenna Latitude", criteria["antenna_latitude_min"], criteria["antenna_latitude_max"]
+            ),
+        ),
+        (
+            "Antenna Longitude",
+            lambda: bsa.set_dual_range(
+                "Antenna Longitude", criteria["antenna_longitude_min"], criteria["antenna_longitude_max"]
+            ),
+        ),
+        (
+            "Antenna Range",
+            lambda: bsa.set_dual_range(
+                "Antenna Range", criteria["antenna_range_min"], criteria["antenna_range_max"]
+            ),
+        ),
+        ("Network Band", lambda: bsa.select_option("Network Band", criteria["network_band"])),
+        ("Contains Repeaters", lambda: bsa.select_option("Contains Repeaters", criteria["contains_repeaters"])),
+        ("PRS Bandwidth", lambda: bsa.select_option("PRS Bandwidth", criteria["prs_bandwidth"])),
+    ]
+
+    totals_by_step = [("(unfiltered)", initial_total)]
+    prev_total = initial_total
+    filtered_response = initial_response
+    for field_label, apply_step in filter_steps:
+        filtered_response = bsa.wait_for_search_response(apply_step)
+        step_total = bsa.extract_total(filtered_response)
+        assert step_total <= prev_total, (
+            f"Applying {field_label!r} increased the result count from {prev_total} to {step_total}; "
+            "an additional filter should never widen the result set"
         )
-    )
-    filtered_response = bsa.wait_for_search_response(
-        lambda: bsa.set_dual_range(
-            "Antenna Longitude", criteria["antenna_longitude_min"], criteria["antenna_longitude_max"]
-        )
-    )
-    filtered_response = bsa.wait_for_search_response(
-        lambda: bsa.set_dual_range(
-            "Antenna Range", criteria["antenna_range_min"], criteria["antenna_range_max"]
-        )
-    )
-    filtered_response = bsa.wait_for_search_response(
-        lambda: bsa.select_option("Network Band", criteria["network_band"])
-    )
-    filtered_response = bsa.wait_for_search_response(
-        lambda: bsa.select_option("Contains Repeaters", criteria["contains_repeaters"])
-    )
-    filtered_response = bsa.wait_for_search_response(
-        lambda: bsa.select_option("PRS Bandwidth", criteria["prs_bandwidth"])
-    )
+        totals_by_step.append((field_label, step_total))
+        prev_total = step_total
+
+    print(f"\n[{dataset_name}] result count after each filter step: {totals_by_step}")
 
     filtered_total = bsa.extract_total(filtered_response)
     assert filtered_total >= 1, f"Expected at least one matching BSA cell record for dataset {dataset_name!r}"
+    assert filtered_total < initial_total, (
+        f"Filtered total ({filtered_total}) did not shrink from the unfiltered total ({initial_total}) "
+        f"for dataset {dataset_name!r}; filters may not be reaching the backend. Step-by-step totals: "
+        f"{totals_by_step}"
+    )
 
     hits = bsa.extract_hits(filtered_response)
     assert len(hits) >= 1
