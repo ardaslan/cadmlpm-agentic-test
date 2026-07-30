@@ -217,3 +217,76 @@ python -m playwright install chromium
 
 Normalde sadece 3. adım (pytest komutu) yeterli — diğerleri sadece ortam
 sıfırdan kuruluyorsa gerekir.
+
+---
+
+## 5. `agentic-test` branch'inde kurulan genel altyapı nedir?
+
+`agentic-test` branch'inde, artık her yeni manuel test case'i tek tek elle
+otomatize etmek yerine, aşağıdaki 4 agent'lık zincirle otomatikleştiren
+genel ve genişletilebilir bir altyapı kuruldu:
+
+```
+discover-agent -> test-writer-agent -> test-runner-agent -> report-agent
+```
+
+Orkestrasyon: `/automate-test-case test_cases/<TEST_CASE_ID>.md` — sırayla
+4 agent'ı çalıştırır, her adımda çıktı doğrulanır, discovery `BLOCKED`
+derse zincir orada durur.
+
+### Agent zinciri
+
+| Agent | Görevi |
+|---|---|
+| **discover-agent** | Test case dosyasını okur, uygulamayı gerçekten açar, login akışını/locator'ları/kontrol tiplerini/gerçek verileri keşfeder → `discovery.json` + `test_data/<id>.json` üretir. Kod/test yazmaz, test çalıştırmaz. |
+| **test-writer-agent** | Sadece discovery + test data'dan Python/pytest testi yazar (`tests/test_<id>.py`), page object'leri kurar/yeniden kullanır. Uygulamayı açmaz, veri uydurmaz, test çalıştırmaz. |
+| **test-runner-agent** | Testi çalıştırır, yalnızca automation kaynaklı hataları düzeltir, screenshot/trace toplar, `execution.json` üretir. Application defect'i gizlemek için assertion gevşetmez. |
+| **report-agent** | Sadece var olan artifact'ları okuyup `reports/<id>-report.md` üretir. Kod değiştirmez, test çalıştırmaz. |
+
+### Neler yapıldı
+
+- Tüm dizin ağacı istenen yapıyla birebir oluşturuldu (`.claude/agents`,
+  `.claude/commands`, `test_cases/`, `pages/`, `tests/`, `test_data/`,
+  `scripts/`, `reports/`,
+  `artifacts/{discovery,screenshots,traces,videos,execution}`).
+- `CLAUDE.md`: kısa, proje geneli zorunlu kurallar (Python-only, credential
+  env var, rastgele veri yok, sleep yok, locator önceliği, assertion
+  gizleme yasağı, defect sınıflandırması, agent sınırları).
+- `scripts/test_case_utils.py`: test case Markdown/frontmatter parser, ID
+  normalizasyonu, env var kontrolü (eksikse açık hata), artifact path
+  resolver — tüm agent'lar ve conftest bunu paylaşıyor.
+- `conftest.py` (root, generic): `ignore_https_errors`, hata durumunda
+  otomatik screenshot+trace toplama, `manual_case` marker'ından test case
+  çözen `test_case` fixture'ı.
+- `tests/conftest.py`: OpenSearch Dashboards login akışı için yeniden
+  kullanılabilir `logged_in_page` fixture'ı (tek teste özel değil,
+  `application: opensearch-dashboard` olan her test case için geçerli).
+- `pages/base_page.py`: locator-priority helper'ları + `wait_for_response`
+  (deterministik network bekleme) — yeni page object'ler bundan türeyecek.
+- Eski CADM-LPM-2825 çalışması yeni şemaya taşındı:
+  `test_data/CADM-LPM-2825.json`,
+  `artifacts/discovery/CADM-LPM-2825-discovery.json` + ekran görüntüleri,
+  test dosyasına `@pytest.mark.ui` /
+  `@pytest.mark.manual_case("CADM-LPM-2825")` eklendi.
+- `test_cases/CADM-LPM-2825.md` ve
+  `test_cases/examples/example-test-case.md` oluşturuldu (aynı, çalışan
+  örnek).
+
+### Doğrulama (gerçek test çalıştırılmadı)
+
+```
+✓ python -m py_compile  → tüm .py dosyaları sözdizimi OK
+✓ test_case_utils import + gerçek CADM-LPM-2825.md parse → tüm path'ler doğru üretildi
+✓ Tüm JSON dosyaları (discovery + test_data) geçerli
+✓ pytest --collect-only → 3 test doğru şekilde toplanıyor (marker'lar dahil, fixture wiring hatasız)
+```
+
+`.env`'de gerçek credential'lar zaten tanımlı olduğu için örnek test
+case'i **çalıştırılmadı** — sadece altyapı (syntax, import, JSON, pytest
+collection) doğrulandı.
+
+### Yeni bir test case eklemek için
+
+`test_cases/README.md`'deki formatı kullanıp
+`/automate-test-case test_cases/<ID>.md` çalıştırmak yeterli — tüm zincir
+otomatik işler.

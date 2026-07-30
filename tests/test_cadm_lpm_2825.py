@@ -11,7 +11,7 @@ references a "Reference Date" filtering behavior, but the documented
 preconditions/steps never mention a date criterion, and the Custom Criteria
 field list given to us does not include one either. Discovery
 (scripts/discover_cadm_lpm_2825.py) confirms a "Reference Date" component
-DOES exist on the dashboard (see artifacts/CADM-LPM-2825-discovery.json ->
+DOES exist on the dashboard (see artifacts/discovery/CADM-LPM-2825-discovery.json ->
 reference_date), but as an undocumented, separate dashboard panel. We do
 not invent an expected date value/behavior for it; see
 test_reference_date_component_discovery_only below, which only documents
@@ -25,7 +25,7 @@ import pytest
 
 from pages.bsa_finder_page import BsaFinderPage
 
-TEST_DATA_PATH = Path(__file__).resolve().parents[1] / "test_data" / "CADM-LPM-2825.criteria.json"
+TEST_DATA_PATH = Path(__file__).resolve().parents[1] / "test_data" / "CADM-LPM-2825.json"
 DATASETS = json.loads(TEST_DATA_PATH.read_text(encoding="utf-8"))["datasets"]
 
 ANT_POINT_RE = re.compile(r"POINT \(([-\d.]+) ([-\d.]+)\)")
@@ -71,6 +71,8 @@ def _assert_hit_has_map_location(source: dict):
     assert point_lat == pytest.approx(float(source["AntLat"]), abs=1e-6)
 
 
+@pytest.mark.ui
+@pytest.mark.manual_case("CADM-LPM-2825")
 @pytest.mark.parametrize("dataset_name", ["wide_range", "narrow_range"])
 def test_custom_criteria_filters_bsa_cells(logged_in_page, dataset_name):
     criteria = DATASETS[dataset_name]
@@ -155,6 +157,8 @@ def test_custom_criteria_filters_bsa_cells(logged_in_page, dataset_name):
     assert rendered_item_count >= 1
 
 
+@pytest.mark.ui
+@pytest.mark.manual_case("CADM-LPM-2825")
 def test_reference_date_component_discovery_only(logged_in_page):
     """Documents the Reference Date component's real behavior without
     inventing an expected filtering result, since the test case's steps

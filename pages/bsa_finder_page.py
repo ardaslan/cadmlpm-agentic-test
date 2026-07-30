@@ -20,6 +20,15 @@ baked in below (do not hand-guess around them without re-running discovery):
   matching filtered records to map content must go through the underlying
   POST /internal/search/opensearch network response (see
   wait_for_search_response below) rather than DOM/canvas inspection.
+- Map zoom/pan controls are sourced from
+  artifacts/discovery/CADM-LPM-2826-discovery.json (MapLibre GL raster-tile
+  map, tiles from tile.openstreetmap.org). "Zoom in"/"Zoom out" are real
+  <button aria-label="Zoom in"/"Zoom out"> elements from MapLibre's default
+  NavigationControl. There is no DOM/UI element or exposed JS map instance
+  that reports the numeric zoom level directly; the only reliable signal
+  found is the "z" path segment of tile.openstreetmap.org/{z}/{x}/{y}.png
+  requests, so zoom-level assertions must watch that network traffic (see
+  wait_for_tile_zoom_level below), not the DOM.
 """
 import re
 
@@ -57,11 +66,20 @@ class BsaFinderPage:
 
         modal = page.locator(".euiModal")
         try:
-            modal.wait_for(state="visible", timeout=5000)
+            modal.wait_for(state="visible", timeout=10000)
             modal.get_by_role("button", name="Dismiss").click()
-            modal.wait_for(state="hidden", timeout=5000)
+            modal.wait_for(state="hidden", timeout=10000)
         except Exception:
             pass
+        # The "new look & feel" modal's mount can lag behind
+        # networkidle by a few seconds under load; if the first wait
+        # above missed it, give it one more chance before giving up.
+        if modal.count() > 0 and modal.first.is_visible():
+            try:
+                modal.get_by_role("button", name="Dismiss").click(timeout=5000)
+                modal.wait_for(state="hidden", timeout=10000)
+            except Exception:
+                pass
 
         menu_button = page.locator("[data-test-subj='toggleNavButton']")
         if menu_button.count() > 0:
@@ -154,6 +172,102 @@ class BsaFinderPage:
     def is_map_visible(self) -> bool:
         canvas = self.map_canvas()
         return canvas.count() > 0 and canvas.is_visible()
+
+    def zoom_in_button(self):
+        return self.page.get_by_role("button", name="Zoom in")
+
+    def zoom_out_button(self):
+        return self.page.get_by_role("button", name="Zoom out")
+
+    def scale_control_text(self) -> str:
+        return self.page.locator(".maplibregl-ctrl-scale").first.inner_text()
+
+    TILE_ZOOM_RE = re.compile(r"tile\.openstreetmap\.org/(\d+)/(\d+)/(\d+)\.png")
+
+    def click_zoom_in_until_level(self, target_level: int, max_clicks: int = 25) -> list[int]:
+        """Clicks "Zoom in" up to `max_clicks` times (stopping early if the
+        control becomes disabled at the map's real max zoom), watching the
+        actual tile requests to know the real zoom level reached -- there
+        is no DOM zoom-level indicator to read instead (see module
+        docstring). Returns every distinct zoom level observed, in order
+        seen. Raises AssertionError if `target_level` was never reached."""
+        page = self.page
+        seen_levels: list[int] = []
+
+        def on_request(req):
+            match = self.TILE_ZOOM_RE.search(req.url)
+            if match:
+                level = int(match.group(1))
+                if level not in seen_levels:
+                    seen_levels.append(level)
+
+        page.on("request", on_request)
+        try:
+            zoom_in = self.zoom_in_button()
+            for _ in range(max_clicks):
+                if max(seen_levels, default=0) >= target_level:
+                    break
+                if zoom_in.first.is_disabled():
+                    break
+                zoom_in.first.click(timeout=2000)
+                page.wait_for_load_state("networkidle", timeout=5000)
+        finally:
+            page.remove_listener("request", on_request)
+
+        assert seen_levels and max(seen_levels) >= target_level, (
+            f"Map never reached zoom level {target_level}; observed levels: {seen_levels}. "
+            "The zoom-in control may have hit its max (becomes disabled) before reaching this level."
+        )
+        return seen_levels
+
+    def click_zoom_out(self, times: int = 4) -> list[int]:
+        """Clicks "Zoom out" `times` times, returning every distinct tile
+        zoom level observed while doing so."""
+        page = self.page
+        seen_levels: list[int] = []
+
+        def on_request(req):
+            match = self.TILE_ZOOM_RE.search(req.url)
+            if match:
+                level = int(match.group(1))
+                if level not in seen_levels:
+                    seen_levels.append(level)
+
+        page.on("request", on_request)
+        try:
+            zoom_out = self.zoom_out_button()
+            for _ in range(times):
+                if zoom_out.first.is_disabled():
+                    break
+                zoom_out.first.click()
+            page.wait_for_load_state("networkidle", timeout=5000)
+        finally:
+            page.remove_listener("request", on_request)
+        return seen_levels
+
+    def click_map_at_fraction(self, x_fraction: float, y_fraction: float) -> list[int]:
+        """Clicks the map canvas at a fractional (0-1, 0-1) position and
+        returns every distinct tile zoom level observed afterward -- used
+        to check whether clicking navigates/zooms the map (e.g. a
+        click-on-state interaction), without assuming it does."""
+        page = self.page
+        seen_levels: list[int] = []
+
+        def on_request(req):
+            match = self.TILE_ZOOM_RE.search(req.url)
+            if match:
+                level = int(match.group(1))
+                if level not in seen_levels:
+                    seen_levels.append(level)
+
+        page.on("request", on_request)
+        try:
+            box = self.map_canvas().bounding_box()
+            page.mouse.click(box["x"] + box["width"] * x_fraction, box["y"] + box["height"] * y_fraction)
+            page.wait_for_load_state("networkidle", timeout=5000)
+        finally:
+            page.remove_listener("request", on_request)
+        return seen_levels
 
     # ---- Network-backed validation --------------------------------------
 

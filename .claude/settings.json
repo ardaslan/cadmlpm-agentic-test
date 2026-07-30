@@ -6,7 +6,26 @@
       "Bash(python scripts/_probe_filter_apply.py)",
       "Bash(python scripts/_probe_wide_range.py)",
       "Bash(python -m pytest tests/test_cadm_lpm_2825.py -v)",
-      "Bash(python -m pytest tests/test_cadm_lpm_2825.py -v -s -k custom_criteria)"
+      "Bash(python -m pytest tests/test_cadm_lpm_2825.py -v -s -k custom_criteria)",
+      "Bash(git checkout *)",
+      "Bash(cd \"c:\\\\Users\\\\ardaa\\\\OneDrive - Orion Systems Integrators, LLC\\\\Desktop\\\\Agentic Test\" && mkdir -p .claude/agents .claude/commands test_cases/examples reports artifacts/discovery artifacts/screenshots artifacts/traces artifacts/videos artifacts/execution scripts && ls -la .claude)",
+      "Bash(git mv *)",
+      "Bash(mv \"test_data/CADM-LPM-2825.criteria.json\" \"test_data/CADM-LPM-2825.json\")",
+      "Bash(python3 -c ' *)",
+      "Bash(python -m py_compile conftest.py tests/conftest.py tests/test_cadm_lpm_2825.py pages/base_page.py pages/login_page.py pages/bsa_finder_page.py scripts/test_case_utils.py scripts/discover_cadm_lpm_2825.py)",
+      "Bash(python -m pytest tests/ --collect-only -q)",
+      "Bash(python -m pytest --markers)",
+      "Bash(python -m py_compile conftest.py)",
+      "Bash(python scripts/discover_cadm_lpm_2826.py)",
+      "Bash(python scripts/_probe_map_controls.py)",
+      "Bash(python scripts/_probe_state_click.py)",
+      "Bash(python -m py_compile pages/bsa_finder_page.py tests/test_cadm_lpm_2826.py)",
+      "Bash(python -m pytest tests/test_cadm_lpm_2826.py -v)",
+      "Bash(python -m pytest tests/test_cadm_lpm_2826.py::test_map_displays_results_and_supports_zoom -v)",
+      "Bash(python -c \"import json; json.load\\(open\\('artifacts/execution/CADM-LPM-2826-execution.json', encoding='utf-8'\\)\\); print\\('valid JSON'\\)\")"
+    ],
+    "additionalDirectories": [
+      "c:\\Users\\ardaa\\OneDrive - Orion Systems Integrators, LLC\\Desktop\\Agentic Test\\.claude"
     ]
   }
 }

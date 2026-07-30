@@ -1,0 +1,13 @@
+{
+  "_source": "CADM-LPM-2826 is a map zoom/pan interaction test, not a filter-criteria test like CADM-LPM-2825, so there is no numeric wide_range/narrow_range filter data to derive. The values below come from live discovery (artifacts/discovery/CADM-LPM-2826-discovery.json): repeatedly clicking the real 'Zoom in' control (page.get_by_role('button', name='Zoom in')) and reading the zoom level from the tile.openstreetmap.org/{z}/{x}/{y}.png requests the map actually issued.",
+  "datasets": {
+    "map_zoom": {
+      "description": "Real, observed zoom behavior bounds for the BSA Finder map.",
+      "min_required_zoom_level": 16,
+      "confirmed_max_zoom_level_reached": 22,
+      "zoom_in_control_locator": "page.get_by_role('button', name='Zoom in')",
+      "zoom_out_control_locator": "page.get_by_role('button', name='Zoom out')",
+      "zoom_level_observation_method": "tile.openstreetmap.org/{z}/{x}/{y}.png request path's z segment"
+    }
+  }
+}

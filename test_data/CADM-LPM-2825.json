@@ -1,5 +1,5 @@
 {
-  "_source": "Values derived from real discovery data captured in artifacts/CADM-LPM-2825-discovery.json and artifacts/opensearch_response_sample.json (a live GET /api/cadm-lpm/bsa-custom-criteria-filter-options response and a live POST /internal/search/opensearch response). None of these values are randomly guessed.",
+  "_source": "Values derived from real discovery data captured in artifacts/discovery/CADM-LPM-2825-discovery.json and artifacts/discovery/CADM-LPM-2825-opensearch_response_sample.json (a live GET /api/cadm-lpm/bsa-custom-criteria-filter-options response and a live POST /internal/search/opensearch response). None of these values are randomly guessed.",
   "datasets": {
     "wide_range": {
       "description": "Covers close to the full real aggregated bounds for the numeric fields (from bsa-custom-criteria-filter-options), combined with select values taken from a real matching record so the combination is known to co-occur in real data.",
@@ -29,7 +29,7 @@
       "antenna_range_min": 7000,
       "antenna_range_max": 8000,
       "known_matching_record": {
-        "_id": "sourced from artifacts/opensearch_response_sample.json hits[]",
+        "_id": "sourced from artifacts/discovery/CADM-LPM-2825-opensearch_response_sample.json hits[]",
         "AntLat": "46.452151",
         "AntLong": "-122.844793",
         "TxPower": 64.48,

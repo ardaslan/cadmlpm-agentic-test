@@ -27,8 +27,9 @@ sys.path.insert(0, str(ROOT))
 
 load_dotenv(ROOT / ".env")
 
-ARTIFACT_PATH = ROOT / "artifacts" / "CADM-LPM-2825-discovery.json"
-SCREENSHOT_DIR = ROOT / "artifacts"
+ARTIFACT_PATH = ROOT / "artifacts" / "discovery" / "CADM-LPM-2825-discovery.json"
+SCREENSHOT_DIR = ROOT / "artifacts" / "discovery"
+SCREENSHOT_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def log(msg: str):

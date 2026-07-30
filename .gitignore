@@ -3,8 +3,15 @@ __pycache__/
 *.pyc
 .pytest_cache/
 test-results/
-artifacts/*.png
-artifacts/*.zip
-artifacts/trace-*
 .venv/
 venv/
+
+# Heavy per-run artifacts: keep the folders (via .gitkeep) but not the
+# generated binaries. Discovery/execution JSON and reports ARE tracked --
+# they're the evidence trail, not throwaway output.
+artifacts/screenshots/*
+!artifacts/screenshots/.gitkeep
+artifacts/traces/*
+!artifacts/traces/.gitkeep
+artifacts/videos/*
+!artifacts/videos/.gitkeep

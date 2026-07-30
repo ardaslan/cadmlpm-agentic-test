@@ -1,127 +1,137 @@
-# CADM-LPM-2825 — BSA Finder Custom Criteria UI Automation
+# Agentic Test — manual-test-case-to-Playwright automation
 
-Python + Playwright + pytest automation for manual test case **CADM-LPM-2825**
-("User can filter date with 'Reference Date' component [Version: 1]") against
-the BSA Finder dashboard.
+Generic, extensible infrastructure that turns manual test cases into
+automated Python/Playwright/pytest UI tests via a four-agent chain:
+
+```
+discover-agent -> test-writer-agent -> test-runner-agent -> report-agent
+```
+
+orchestrated by `/automate-test-case test_cases/<TEST_CASE_ID>.md`.
+
+See `CLAUDE.md` for the project-wide rules every agent and every generated
+test must follow (Python-only, real data only, deterministic waits, no
+hidden failures, etc).
 
 ## Stack
 
 - Python 3.11+
 - Playwright for Python
 - pytest / pytest-playwright
+- python-dotenv
+
+No TypeScript/JavaScript anywhere in this repo.
+
+## Project layout
+
+```
+.claude/
+├── agents/
+│   ├── discover-agent.md       # explores the app, writes discovery + test data
+│   ├── test-writer-agent.md    # writes the pytest test from discovery + test data
+│   ├── test-runner-agent.md    # runs the test, fixes automation defects, records execution result
+│   └── report-agent.md         # reads artifacts, writes the human-readable report
+├── commands/
+│   └── automate-test-case.md   # orchestrates the four agents in sequence
+└── settings.json
+
+CLAUDE.md                        # rules every agent/test must follow
+
+test_cases/
+├── README.md                    # how to add a new test case (format spec)
+├── examples/example-test-case.md
+└── <TEST_CASE_ID>.md             # one file per manual test case
+
+pages/                            # Page Object Model, reusable across test cases
+├── base_page.py                  # generic locator/wait helpers, no app-specific code
+├── login_page.py
+└── bsa_finder_page.py
+
+tests/                            # generated pytest files, one per test case
+test_data/                        # <TEST_CASE_ID>.json, real data derived by discover-agent
+scripts/
+├── test_case_utils.py            # test case parsing, ID normalization, env var helpers
+└── discover_cadm_lpm_2825.py     # concrete discovery script for CADM-LPM-2825
+
+reports/                          # <TEST_CASE_ID>-report.md, one per test case
+artifacts/
+├── discovery/                    # <TEST_CASE_ID>-discovery.json + discovery screenshots
+├── screenshots/                  # failure screenshots from test runs
+├── traces/                       # Playwright traces from failed test runs
+├── videos/                       # videos from failed test runs (if enabled)
+└── execution/                    # <TEST_CASE_ID>-execution.json, machine-readable run result
+
+requirements.txt / pytest.ini / conftest.py / .env.example / .gitignore
+```
 
 ## Setup
 
 ```bash
 python -m pip install -r requirements.txt
 python -m playwright install chromium
-cp .env.example .env   # then fill in OPENSEARCH_USERNAME / OPENSEARCH_PASSWORD
+cp .env.example .env   # then fill in credentials for whichever apps you'll test
 ```
 
-Required environment variables (see `.env.example`):
+Every test case's frontmatter names the env vars it needs
+(`base_url_env`, `username_env`, `password_env`) — add a matching block to
+`.env.example`/`.env` for each application under test. Credentials are
+never hardcoded or committed.
 
-```
-OPENSEARCH_BASE_URL=https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/
-OPENSEARCH_USERNAME=
-OPENSEARCH_PASSWORD=
-```
+## Adding a new test case
 
-No credentials are hardcoded anywhere in the repo. The app uses an internal
-CA certificate, so the browser context is created with
-`ignore_https_errors=True` (see `conftest.py`).
+See `test_cases/README.md` for the full format spec. Short version:
 
-## Run
+1. Copy `test_cases/examples/example-test-case.md` to
+   `test_cases/<YOUR_ID>.md` and fill it in.
+2. Make sure its env vars exist in `.env`.
+3. Run:
+   ```
+   /automate-test-case test_cases/<YOUR_ID>.md
+   ```
+4. Read `reports/<YOUR_ID>-report.md`.
+
+The pipeline produces (and owns) everything else:
+`artifacts/discovery/<id>-discovery.json`, `test_data/<id>.json`,
+`tests/test_<normalized_id>.py`,
+`artifacts/execution/<id>-execution.json`,
+`reports/<id>-report.md`.
+
+## What each agent is responsible for
+
+| Agent | Does | Never does |
+|---|---|---|
+| `discover-agent` | Opens the real app, finds real locators/control types/data, writes discovery + test-data JSON | Write test code, run tests, invent data |
+| `test-writer-agent` | Writes the pytest file + page objects from discovery/test-data only | Open a browser, invent locators, run tests |
+| `test-runner-agent` | Runs the test, fixes automation-only bugs, collects artifacts, classifies failures | Weaken assertions, hide application defects |
+| `report-agent` | Reads existing artifacts, writes the Markdown report | Open the app, change code, re-run tests |
+
+Each has its own `.claude/agents/*.md` definition with a strict output
+contract — see those files for the full detail (discovery JSON schema,
+execution JSON schema, report structure).
+
+## Running an already-generated test directly
 
 ```bash
-# 1. Re-run discovery against the live app (writes artifacts/CADM-LPM-2825-discovery.json
-#    and artifacts/opensearch_response_sample.json)
-python scripts/discover_cadm_lpm_2825.py
+python -m pytest tests/test_<normalized_test_case_id>.py -v
+```
 
-# 2. Run the test suite
+e.g. for `CADM-LPM-2825`:
+
+```bash
 python -m pytest tests/test_cadm_lpm_2825.py -v
 ```
 
-## Project layout
+## Running discovery directly
 
-```
-requirements.txt                        # Python deps
-pytest.ini                               # pytest config
-conftest.py                              # env loading, browser context, login fixture
-pages/login_page.py                      # login page object
-pages/bsa_finder_page.py                 # BSA Finder dashboard page object
-scripts/discover_cadm_lpm_2825.py        # exploratory discovery script (not part of CI)
-tests/test_cadm_lpm_2825.py              # the actual test case automation
-test_data/CADM-LPM-2825.criteria.json    # wide_range / narrow_range datasets
-artifacts/CADM-LPM-2825-discovery.json   # discovery findings (structure, locators, notes)
-artifacts/opensearch_response_sample.json# sample raw backend response used to derive test data
-.env.example / .gitignore / README.md
+```bash
+python scripts/discover_cadm_lpm_2825.py
 ```
 
-## What discovery found (see `artifacts/CADM-LPM-2825-discovery.json` for full detail)
+(writes/refreshes `artifacts/discovery/CADM-LPM-2825-discovery.json`)
 
-- **Login**: OpenSearch Dashboards Security login form. Two elements share
-  `data-test-subj="submit"` (basic-auth button + SSO link) — automation
-  scopes to `get_by_role("button", name="basicauth_login_button")`.
-- **Navigation to BSA Finder**: Home → dismiss the "new look & feel" modal →
-  open the global nav → **Dashboards** → click the **BSA Finder** dashboard
-  tile. It is a saved dashboard, not a top-level nav item.
-- **Custom Criteria panel** (`BSA Finder Custom Criteria`): EUI dual-range
-  controls (two `<input type=number name="...-minValue"/"...-maxValue">`
-  per field, no stable id/test-subj) for **Antenna Latitude**, **Antenna
-  Longitude**, **Antenna Range**, and **TxPower**; and `<select>` controls
-  for **Network Band**, **Contains Repeaters** (values `"0"`/`"1"`, not a
-  checkbox), and **PRS Bandwidth**. Real labels differ slightly from the
-  test case prose ("TX Power" → `TxPower`, "Contains Repeater" →
-  `Contains Repeaters`).
-- **Results**: an `EuiDataGrid` panel titled **BSA Finder Results**
-  (`data-test-subj="dataGridWrapper"`), virtualized (ARIA rows only exist
-  for currently-rendered rows) with an "`<N> items`" counter and pagination.
-- **Map**: Mapbox GL (WebGL canvas), no DOM marker elements — filtered
-  record locations cannot be asserted via the DOM.
-- **Ground truth network call**: `POST /internal/search/opensearch` is the
-  backend query that populates both the grid and the map. Its response body
-  (`rawResponse.hits`) is the strongest available signal to validate that
-  filtered results match the applied criteria, and that each result's
-  coordinates (`AntPoint`, `AntLat`, `AntLong`) are the same data the map
-  layer consumes. The test suite waits on this response deterministically
-  (`page.expect_response`, no `sleep`/`wait_for_timeout`) after every filter
-  change, since the dashboard auto-applies filters on change (debounced) —
-  there is no explicit "Apply" button.
-- **`Reference Date` component**: exists as its own dashboard panel
-  (a single date-picker input, default `09/09/2025`), separate from "BSA
-  Finder Custom Criteria" and not one of the 8 fields the test case's steps
-  list. See **Test case ambiguity** below.
+## Documentation
 
-## Test case ambiguity: Reference Date
-
-The test case's **title** references filtering by "Reference Date", but its
-**preconditions/steps** never mention a date criterion, and the Custom
-Criteria field list we were given doesn't include one either.
-
-Discovery confirms a Reference Date component genuinely exists on the
-dashboard. `tests/test_cadm_lpm_2825.py::test_reference_date_component_discovery_only`
-documents its presence and default value without asserting any invented
-date-filtering behavior — we do not fabricate an expected date value or
-outcome for it. The main Custom Criteria filtering test
-(`test_custom_criteria_filters_bsa_cells`) does not depend on Reference Date
-and is not blocked by this gap; it leaves the field at its default. If a
-specific date-filtering behavior is intended, the test case needs to be
-updated with concrete steps/expected values before it can be automated.
-
-## Test data
-
-`test_data/CADM-LPM-2825.criteria.json` has two datasets, both derived from
-live discovery data (never randomly generated):
-
-- **`wide_range`**: numeric bounds close to the real aggregated min/max from
-  `GET /api/cadm-lpm/bsa-custom-criteria-filter-options`, combined with
-  select values taken from a real matching record.
-- **`narrow_range`**: tight bounds built around one specific real hit's
-  `_source` (captured in `artifacts/opensearch_response_sample.json`),
-  guaranteeing at least that record matches.
-
-Note: the Custom Criteria dual-range inputs only fire a new (debounced)
-search when the filled value differs meaningfully from the field's current
-value — setting a value equal/near-equal to the current default is a silent
-no-op. `wide_range` bounds are therefore kept with a small margin inside the
-true min/max rather than exactly at them.
+See `docs/QA.md` for a plain-language walkthrough of the CADM-LPM-2825
+test case specifically (what `wide_range`/`narrow_range` mean, how each
+Custom Criteria field is filled, how results are validated, and proof
+that filtering actually narrows results step by step).
