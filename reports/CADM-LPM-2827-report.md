@@ -1,6 +1,6 @@
 # Test Execution Report
 
-Test Case: CADM-LPM-2826
+Test Case: CADM-LPM-2827
 Title: User can zoom and navigate the BSA Finder map
 Status: FAILED
 
@@ -17,8 +17,8 @@ independent tests were generated:
 
 ## Discovery Summary
 
-Source: `artifacts/discovery/CADM-LPM-2826-discovery.json`
-(`scripts/discover_cadm_lpm_2826.py`).
+Source: `artifacts/discovery/CADM-LPM-2827-discovery.json`
+(`scripts/discover_cadm_lpm_2827.py`).
 
 - Login and navigation to the BSA Finder dashboard reuse the path already
   confirmed for CADM-LPM-2825 (Home -> dismiss "new look & feel" modal ->
@@ -50,7 +50,7 @@ Source: `artifacts/discovery/CADM-LPM-2826-discovery.json`
 
 ## Applied Test Data
 
-`test_data/CADM-LPM-2826.json` -- no filter criteria apply to this test
+`test_data/CADM-LPM-2827.json` -- no filter criteria apply to this test
 case; the recorded data is the real, observed zoom bounds:
 
 ```json
@@ -62,7 +62,7 @@ case; the recorded data is the real, observed zoom bounds:
 
 ## Assertions
 
-See `artifacts/execution/CADM-LPM-2826-execution.json` -> `assertions` for
+See `artifacts/execution/CADM-LPM-2827-execution.json` -> `assertions` for
 the full list. Summary:
 
 - Map visible on load: PASSED
@@ -96,7 +96,7 @@ instead:
 
 ## Test Case Ambiguities
 
-From `artifacts/discovery/CADM-LPM-2826-discovery.json` -> `ambiguities`
+From `artifacts/discovery/CADM-LPM-2827-discovery.json` -> `ambiguities`
 (cross-referenced with the test case's own "Known Ambiguities" section,
 which already flagged that zoom-level display and out-of-view region lists
 were unspecified):
@@ -149,15 +149,15 @@ test documenting the click-to-navigate-to-state gap (steps 8-11).
 
 ## Artifacts
 
-- Discovery: `artifacts/discovery/CADM-LPM-2826-discovery.json`
-- Discovery screenshots: `artifacts/discovery/2826_*.png`
-- Test data: `test_data/CADM-LPM-2826.json`
-- Test file: `tests/test_cadm_lpm_2826.py`
-- Execution result: `artifacts/execution/CADM-LPM-2826-execution.json`
+- Discovery: `artifacts/discovery/CADM-LPM-2827-discovery.json`
+- Discovery screenshots: `artifacts/discovery/2827_*.png`
+- Test data: `test_data/CADM-LPM-2827.json`
+- Test file: `tests/test_cadm_lpm_2827.py`
+- Execution result: `artifacts/execution/CADM-LPM-2827-execution.json`
 - Failure screenshot:
-  `artifacts/screenshots/tests_test_cadm_lpm_2826_py_test_click_state_to_navigate_is_not_observed_chromium.png`
+  `artifacts/screenshots/tests_test_cadm_lpm_2827_py_test_click_state_to_navigate_is_not_observed_chromium.png`
 - Failure trace:
-  `artifacts/traces/tests_test_cadm_lpm_2826_py_test_click_state_to_navigate_is_not_observed_chromium.zip`
+  `artifacts/traces/tests_test_cadm_lpm_2827_py_test_click_state_to_navigate_is_not_observed_chromium.zip`
   (open with `playwright show-trace <path>`)
 
 ## Automation defects found and fixed during this run

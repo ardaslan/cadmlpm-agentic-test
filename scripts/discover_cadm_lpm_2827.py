@@ -1,4 +1,4 @@
-"""Discovery script for CADM-LPM-2826 ("User can zoom and navigate the
+"""Discovery script for CADM-LPM-2827 ("User can zoom and navigate the
 BSA Finder map").
 
 Reuses the login + BSA Finder navigation path already confirmed by
@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 load_dotenv(ROOT / ".env")
 
-ARTIFACT_PATH = ROOT / "artifacts" / "discovery" / "CADM-LPM-2826-discovery.json"
+ARTIFACT_PATH = ROOT / "artifacts" / "discovery" / "CADM-LPM-2827-discovery.json"
 SCREENSHOT_DIR = ROOT / "artifacts" / "discovery"
 SCREENSHOT_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -28,7 +28,7 @@ TILE_ZOOM_RE = re.compile(r"tile\.openstreetmap\.org/(\d+)/(\d+)/(\d+)\.png")
 
 
 def log(msg: str):
-    print(f"[discover-2826] {msg}")
+    print(f"[discover-2827] {msg}")
 
 
 def main():
@@ -47,7 +47,7 @@ def main():
     base_url = base_url.rstrip("/") + "/"
 
     findings = {
-        "test_case_id": "CADM-LPM-2826",
+        "test_case_id": "CADM-LPM-2827",
         "application_url": base_url,
         "login_required": True,
         "target_page": "BSA Finder dashboard",
@@ -143,7 +143,7 @@ def main():
         )
         page.wait_for_load_state("networkidle", timeout=30000)
         log("Reached BSA Finder dashboard with results loaded.")
-        page.screenshot(path=str(SCREENSHOT_DIR / "2826_00_initial.png"))
+        page.screenshot(path=str(SCREENSHOT_DIR / "2827_00_initial.png"))
 
         # ---- Map component + control discovery ----
         map_canvas = page.locator(".mapboxgl-map canvas").first
@@ -191,7 +191,7 @@ def main():
             page.wait_for_load_state("networkidle", timeout=5000)
         except Exception:
             pass
-        page.screenshot(path=str(SCREENSHOT_DIR / "2826_01_max_zoom.png"))
+        page.screenshot(path=str(SCREENSHOT_DIR / "2827_01_max_zoom.png"))
         max_zoom_reached = max(tile_zoom_requests) if tile_zoom_requests else None
         findings["map_or_visual_components"]["zoom_in_clicks_until_disabled_or_25_cap"] = clicks_done
         findings["map_or_visual_components"]["tile_zoom_levels_seen_while_zooming_in"] = sorted(set(tile_zoom_requests))
@@ -217,7 +217,7 @@ def main():
             page.wait_for_load_state("networkidle", timeout=5000)
         except Exception:
             pass
-        page.screenshot(path=str(SCREENSHOT_DIR / "2826_02_after_zoom_out.png"))
+        page.screenshot(path=str(SCREENSHOT_DIR / "2827_02_after_zoom_out.png"))
         zoom_out_levels = sorted(set(tile_zoom_requests))
         findings["map_or_visual_components"]["tile_zoom_levels_seen_while_zooming_out"] = zoom_out_levels
         findings["map_or_visual_components"]["zoom_out_widens_view"] = bool(
@@ -255,7 +255,7 @@ def main():
             page.wait_for_load_state("networkidle", timeout=5000)
         except Exception:
             pass
-        page.screenshot(path=str(SCREENSHOT_DIR / "2826_03_after_state_click.png"))
+        page.screenshot(path=str(SCREENSHOT_DIR / "2827_03_after_state_click.png"))
         scale_after = page.locator(".maplibregl-ctrl-scale").first.inner_text()
         state_click_result = {
             "click_coordinates_relative_to_canvas": {"x_fraction": 0.11, "y_fraction": 0.55},

@@ -1,9 +1,9 @@
-"""CADM-LPM-2826: User can zoom and navigate the BSA Finder map
+"""CADM-LPM-2827: User can zoom and navigate the BSA Finder map
 
 Automation of the manual test case's steps 1-7 (map displays result
 locations, zoom in reaches at least level 16, zoom out widens the view),
-which discovery (scripts/discover_cadm_lpm_2826.py,
-artifacts/discovery/CADM-LPM-2826-discovery.json) confirmed are real,
+which discovery (scripts/discover_cadm_lpm_2827.py,
+artifacts/discovery/CADM-LPM-2827-discovery.json) confirmed are real,
 working behaviors of the BSA Finder dashboard's MapLibre GL map.
 
 Test case ambiguity/gap (reported, not silently resolved): steps 8-11 and
@@ -29,7 +29,7 @@ MIN_REQUIRED_ZOOM_LEVEL = 16
 
 
 @pytest.mark.ui
-@pytest.mark.manual_case("CADM-LPM-2826")
+@pytest.mark.manual_case("CADM-LPM-2827")
 def test_map_displays_results_and_supports_zoom(logged_in_page):
     page = logged_in_page
     bsa = BsaFinderPage(page)
@@ -86,7 +86,7 @@ def test_map_displays_results_and_supports_zoom(logged_in_page):
 
 
 @pytest.mark.ui
-@pytest.mark.manual_case("CADM-LPM-2826")
+@pytest.mark.manual_case("CADM-LPM-2827")
 def test_click_state_to_navigate_is_not_observed(logged_in_page):
     """Documents the real (negative) result of testing test case steps
     8-11 without inventing the expected "zooms into the selected state"
@@ -112,7 +112,7 @@ def test_click_state_to_navigate_is_not_observed(logged_in_page):
             "BSA Finder map (test case steps 8-9, Expected Results 'Clicking a visible state zooms "
             "into the selected state') produced no observable change -- no new tile zoom-level "
             "requests and no change in the scale control text. The map has no separate clickable "
-            "state/choropleth layer (see artifacts/discovery/CADM-LPM-2826-discovery.json). "
+            "state/choropleth layer (see artifacts/discovery/CADM-LPM-2827-discovery.json). "
             "Steps 10-11 (out-of-view territory auto-navigation, e.g. Alaska) were not attempted "
             "since the prerequisite plain-state-click behavior already does not work. This needs "
             "either an application fix or a corrected test case describing the real interaction."

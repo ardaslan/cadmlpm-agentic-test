@@ -1,5 +1,5 @@
 {
-  "test_case_id": "CADM-LPM-2826",
+  "test_case_id": "CADM-LPM-2827",
   "application_url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/",
   "login_required": true,
   "target_page": "BSA Finder dashboard",

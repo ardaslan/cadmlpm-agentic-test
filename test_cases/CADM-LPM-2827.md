@@ -1,5 +1,5 @@
 ---
-id: CADM-LPM-2826
+id: CADM-LPM-2827
 title: User can zoom and navigate the BSA Finder map
 application: opensearch-dashboard
 base_url_env: OPENSEARCH_BASE_URL

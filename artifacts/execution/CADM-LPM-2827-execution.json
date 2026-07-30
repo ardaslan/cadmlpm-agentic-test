@@ -1,5 +1,5 @@
 {
-  "test_case_id": "CADM-LPM-2826",
+  "test_case_id": "CADM-LPM-2827",
   "overall_status": "FAILED",
   "parameter_results": {
     "test_map_displays_results_and_supports_zoom": "PASSED",
@@ -78,10 +78,10 @@
   "failure_classification": "Test case ambiguity",
   "last_successful_step": "test_map_displays_results_and_supports_zoom fully passed (map displays results, zoom in reaches >=16, zoom out widens view -- test case steps 1-7). Failure occurred in the separate, intentionally-honest test documenting steps 8-11 (click a visible state / an out-of-view territory to auto-navigate): no observable map change was found when clicking a state-covered area, and the map has no separate clickable state/choropleth layer to support this interaction as described.",
   "screenshots": [
-    "artifacts/screenshots/tests_test_cadm_lpm_2826_py_test_click_state_to_navigate_is_not_observed_chromium.png"
+    "artifacts/screenshots/tests_test_cadm_lpm_2827_py_test_click_state_to_navigate_is_not_observed_chromium.png"
   ],
   "traces": [
-    "artifacts/traces/tests_test_cadm_lpm_2826_py_test_click_state_to_navigate_is_not_observed_chromium.zip"
+    "artifacts/traces/tests_test_cadm_lpm_2827_py_test_click_state_to_navigate_is_not_observed_chromium.zip"
   ],
   "videos": [],
   "automation_defects_found_and_fixed": [

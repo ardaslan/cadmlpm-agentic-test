@@ -21,7 +21,7 @@ baked in below (do not hand-guess around them without re-running discovery):
   POST /internal/search/opensearch network response (see
   wait_for_search_response below) rather than DOM/canvas inspection.
 - Map zoom/pan controls are sourced from
-  artifacts/discovery/CADM-LPM-2826-discovery.json (MapLibre GL raster-tile
+  artifacts/discovery/CADM-LPM-2827-discovery.json (MapLibre GL raster-tile
   map, tiles from tile.openstreetmap.org). "Zoom in"/"Zoom out" are real
   <button aria-label="Zoom in"/"Zoom out"> elements from MapLibre's default
   NavigationControl. There is no DOM/UI element or exposed JS map instance
