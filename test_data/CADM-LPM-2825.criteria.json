@@ -1,0 +1,45 @@
+{
+  "_source": "Values derived from real discovery data captured in artifacts/CADM-LPM-2825-discovery.json and artifacts/opensearch_response_sample.json (a live GET /api/cadm-lpm/bsa-custom-criteria-filter-options response and a live POST /internal/search/opensearch response). None of these values are randomly guessed.",
+  "datasets": {
+    "wide_range": {
+      "description": "Covers close to the full real aggregated bounds for the numeric fields (from bsa-custom-criteria-filter-options), combined with select values taken from a real matching record so the combination is known to co-occur in real data.",
+      "tx_power_min": 15,
+      "tx_power_max": 78,
+      "network_band": "13",
+      "contains_repeaters": "0",
+      "prs_bandwidth": "bw50",
+      "antenna_latitude_min": 20,
+      "antenna_latitude_max": 64,
+      "antenna_longitude_min": -159,
+      "antenna_longitude_max": -68,
+      "antenna_range_min": 5,
+      "antenna_range_max": 24000
+    },
+    "narrow_range": {
+      "description": "Tight bounds built around one real hit's _source values (NetworkBand=13, ContainsRepeaters=0, PRSBandwidth=bw50, TxPower=64.48, AntLat=46.452151, AntLong=-122.844793, AntHorizontalRange=7500), guaranteeing at least that one record matches.",
+      "tx_power_min": 60,
+      "tx_power_max": 70,
+      "network_band": "13",
+      "contains_repeaters": "0",
+      "prs_bandwidth": "bw50",
+      "antenna_latitude_min": 46,
+      "antenna_latitude_max": 47,
+      "antenna_longitude_min": -123,
+      "antenna_longitude_max": -122,
+      "antenna_range_min": 7000,
+      "antenna_range_max": 8000,
+      "known_matching_record": {
+        "_id": "sourced from artifacts/opensearch_response_sample.json hits[]",
+        "AntLat": "46.452151",
+        "AntLong": "-122.844793",
+        "TxPower": 64.48,
+        "NetworkBand": "13",
+        "ContainsRepeaters": 0,
+        "PRSBandwidth": "bw50",
+        "AntHorizontalRange": 7500,
+        "State": "WA",
+        "County": "Lewis"
+      }
+    }
+  }
+}

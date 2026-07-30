@@ -1,0 +1,10 @@
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+test-results/
+artifacts/*.png
+artifacts/*.zip
+artifacts/trace-*
+.venv/
+venv/

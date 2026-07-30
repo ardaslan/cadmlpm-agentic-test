@@ -1,0 +1,359 @@
+{
+  "test_case": "CADM-LPM-2825",
+  "base_url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/",
+  "login_flow": {
+    "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/app/login?",
+    "username_locator": "get_by_test_id('user-name')",
+    "password_locator": "get_by_test_id('password')",
+    "submit_locator": "get_by_test_id('submit')",
+    "found_via_test_id": true,
+    "post_login_url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/app/login?"
+  },
+  "bsa_finder_navigation": {
+    "post_login_url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/app/home#/",
+    "nav_panel_text": "Home\nHelp\na\nHome\nAdd data\nManage\nDev tools\nPick your solution\nCADM-LPM\n\nVisualize & analyze \n\nAnalyze data in dashboards.\n\nSearch and find insights.\n\nIngest your data\nAdd sample data\n\nGet started with sample data, visualizations, and dashboards.\n\nManage your data\nInteract with the OpenSearch API\n\nSkip cURL and use a JSON interface to work with your data in Console.\n\nDisplay a different page on log in\nView app directory\n\nA new notification appears\n\nYou are currently on DevOps\nRecently viewed\n\nNo recently viewed items\n\nOpenSearch Dashboards\nOverview\nDiscover\nDashboards\nVisualize\nObservability\nApplications\nLogs\nMetrics\nTraces\nNotebooks\nDashboards\nOpenSearch Plugins\nQuery Workbench\nReporting\nAlerting\nOpenSearch Flow\nAnomaly Detection\nQuery Insights\nMaps\nSecurity Analytics\nSearch Relevance\nMachine Learning\nManagement\nOverview\nIndex Management\nSnapshot Management\nIntegrations\nDashboards Management\nSecurity\nNotifications\nDev Tools\nSettings\nDock navigation",
+    "dashboards_listing_url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/app/dashboards#/list?_g=(filters:!(),refreshInterval:(pause:!t,value:0),time:(from:now-15m,to:now))",
+    "dashboards_listing_text": "Dashboards\nHelp\na\nDashboards\nCreate\nThis table contains 20 rows out of 21 rows; Page 1 of 2.\n\t\nTitle\n\t\nType\n\t\nDescription\n\t\nLast updated\nLast update of the saved object\n\t\nActions\n\n\n\t\nAccuracy Analysis Dashboard\n\t\nDashboard\n\t\n\t\nApr 30, 2026 @ 11:04:47.468\n\t\n\n\n\t\nAd hoc Accuracy Analysis\n\t\nDashboard\n\t\n\t\nApr 30, 2026 @ 11:04:49.328\n\t\n\n\n\t\nBSA Finder\n\t\nDashboard\n\t\n\t\nApr 30, 2026 @ 11:04:51.191\n\t\n\n\n\t\nCDR Dashboard\n\t\nDashboard\n\t\n\t\nApr 30, 2026 @ 11:04:54.949\n\t\n\n\n\t\nEnhanced Accuracy Analysis Dashboard\n\t\nDashboard\n\t\n\t\nJul 27, 2026 @ 08:38:29.951\n\t\n\n\n\t\nFile Upload Statistics Dashboard\n\t\nDashboard\n\t\n\t\nApr 30, 2026 @ 11:05:02.215\n\t\n\n\n\t\nKPI Distribution\n\t\nDashboard\n\t\n\t\nApr 30, 2026 @ 11:05:05.781\n\t\n\n\n\t\nKPI Distribution - LBS\n\t\nDashboard\n\t\n\t\nApr 30, 2026 @ 11:05:04.019\n\t\n\n\n\t\nKPI Drilldown\n\t\nDashboard\n\t\n\t\nApr 30, 2026 @ 11:05:11.124\n\t\n\n\n\t\nKPI Drilldown - LBS\n\t\nDashboard\n\t\n\t\nApr 30, 2026 @ 11:05:08.083\n\t\n\n\n\t\nKPI Trending\n\t\nDashboard\n\t\n\t\nApr 30, 2026 @ 11:05:15.225\n\t\n\n\n\t\nKPI Trending - LBS\n\t\nDashboard\n\t\n\t\nApr 30, 2026 @ 11:05:13.084\n\t\n\n\n\t\nLRA Phase2 County Dashboard\n\t\nDashboard\n\t\n\t\nJul 16, 2026 @ 13:55:43.392\n\t\n\n\n\t\nPSAP Finder\n\t\nDashboard\n\t\n\t\nApr 30, 2026 @ 11:05:39.895\n\t\n\n\n\t\nPerformance Monitoring\n\t\nDashboard\n\t\n\t\nApr 30, 2026 @ 11:05:22.968\n\t\n\n\n\t\nPerformance Monitoring - LBS\n\t\nDashboard\n\t\n\t\nApr 30, 2026 @ 11:05:21.051\n\t\n\n\n\t\nPhase2 County Dashboard\n\t\nDashboard\n\t\n\t\nJul 21, 2026 @ 09:19:27.259\n\t\n\n\n\t\nPosition Finder\n\t\nDashboard\n\t\n\t\nJun 17, 2026 @ 12:44:37.212\n\t\n\n\n\t\nPosition Finder - LBS\n\t\nDashboard\n\t\n\t\nApr 30, 2026 @ 11:05:35.385\n\t\n\n\n\t\nReporting Dashboard\n\t\nDashboard\n\t\n\t\nApr 30, 2026 @ 11:05:41.828\n\t\nRows per page: 20\n1\n2\n\nA new notification appears\n\nYou are currently on DevOps",
+    "method": "clicked link/text 'BSA Finder'",
+    "resulting_url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/app/dashboards#/view/25355f50-5619-11ee-98f8-5bd69a7a85d4?_g=(filters:!(),refreshInterval:(pause:!t,value:0),time:(from:'2025-09-09T00:00:00.000Z',to:'2025-09-09T00:00:00.000Z'))&_a=(description:'',filters:!(),fullScreenMode:!f,options:(hidePanelTitles:!f,useMargins:!t),query:(language:kuery,query:''),timeRestore:!t,title:'BSA%20Finder',viewMode:view)"
+  },
+  "custom_criteria": {
+    "fields": [
+      {
+        "label": "Antenna Latitude",
+        "tag": "input",
+        "type": null,
+        "inputs": [
+          {
+            "type": "number",
+            "placeholder": "",
+            "value": "19",
+            "min": "19",
+            "max": "64",
+            "testSubj": null,
+            "ariaLabel": null
+          },
+          {
+            "type": "number",
+            "placeholder": "",
+            "value": "64",
+            "min": "19",
+            "max": "64",
+            "testSubj": null,
+            "ariaLabel": null
+          }
+        ],
+        "options": null
+      },
+      {
+        "label": "Antenna Longitude",
+        "tag": "input",
+        "type": null,
+        "inputs": [
+          {
+            "type": "number",
+            "placeholder": "",
+            "value": "-160",
+            "min": "-160",
+            "max": "-67",
+            "testSubj": null,
+            "ariaLabel": null
+          },
+          {
+            "type": "number",
+            "placeholder": "",
+            "value": "-67",
+            "min": "-160",
+            "max": "-67",
+            "testSubj": null,
+            "ariaLabel": null
+          }
+        ],
+        "options": null
+      },
+      {
+        "label": "Antenna Range",
+        "tag": "input",
+        "type": null,
+        "inputs": [
+          {
+            "type": "number",
+            "placeholder": "",
+            "value": "2",
+            "min": "2",
+            "max": "25000",
+            "testSubj": null,
+            "ariaLabel": null
+          },
+          {
+            "type": "number",
+            "placeholder": "",
+            "value": "25000",
+            "min": "2",
+            "max": "25000",
+            "testSubj": null,
+            "ariaLabel": null
+          }
+        ],
+        "options": null
+      },
+      {
+        "label": "TxPower",
+        "tag": "input",
+        "type": null,
+        "inputs": [
+          {
+            "type": "number",
+            "placeholder": "",
+            "value": "12",
+            "min": "12",
+            "max": "80",
+            "testSubj": null,
+            "ariaLabel": null
+          },
+          {
+            "type": "number",
+            "placeholder": "",
+            "value": "80",
+            "min": "12",
+            "max": "80",
+            "testSubj": null,
+            "ariaLabel": null
+          }
+        ],
+        "options": null
+      },
+      {
+        "label": "Network Band",
+        "tag": "select",
+        "type": null,
+        "inputs": [],
+        "options": [
+          "Select..",
+          "1",
+          "2",
+          "4",
+          "5",
+          "12",
+          "13",
+          "46",
+          "48",
+          "66",
+          "n101",
+          "n2",
+          "n260",
+          "n261",
+          "n48",
+          "n5",
+          "n66",
+          "n77"
+        ]
+      },
+      {
+        "label": "Contains Repeaters",
+        "tag": "select",
+        "type": null,
+        "inputs": [],
+        "options": [
+          "Select..",
+          "0",
+          "1"
+        ]
+      },
+      {
+        "label": "PRS Bandwidth",
+        "tag": "select",
+        "type": null,
+        "inputs": [],
+        "options": [
+          "Select..",
+          "bw100",
+          "bw15",
+          "bw25",
+          "bw50",
+          "bw75"
+        ]
+      }
+    ],
+    "container_found": true,
+    "panel_html_snippet": "<div class=\"euiPanel euiPanel--borderRadiusMedium euiPanel--plain euiPanel--hasShadow embPanel\" data-test-subj=\"embeddablePanel\" data-test-embeddable-id=\"ddd4cc5f-0209-4e65-9a57-f4c4b398102e\" role=\"figure\" aria-labelledby=\"ie4e22956-8c08-11f1-9e70-2f0e21fbc84b\"><figcaption class=\"embPanel__header\" data-test-subj=\"embeddablePanelHeading-BSAFinderCustomCriteria\"><h2 data-test-subj=\"dashboardPanelTitle\" class=\"embPanel__title embPanel__dragger\"><span id=\"ie4e22956-8c08-11f1-9e70-2f0e21fbc84b\" class=\"euiScreenReaderOnly\">Dashboard panel: BSA Finder Custom Criteria</span><span class=\"embPanel__titleInner\"><span class=\"embPanel__titleText\">BSA Finder Custom Criteria</span></span></h2><div class=\"euiPopover euiPopover--anchorDownRight embPanel__optionsMenuPopover\" data-test-subj=\"embeddablePanelContextMenuClosed\"><div class=\"euiPopover__anchor\"><button class=\"euiButtonIcon euiButtonIcon--text euiButtonIcon--empty euiButtonIcon--xSmall embPanel__optionsMenuButton\" type=\"button\" aria-label=\"Panel options for BSA Finder Custom Criteria\" data-test-subj=\"embeddablePanelToggleMenuIcon\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" class=\"euiIcon euiIcon--medium euiIcon--inherit euiIcon-isLoaded euiButtonIcon__icon\" focusable=\"false\" role=\"img\" aria-hidden=\"true\"><path d=\"M0 6h4v4H0V6Zm1 1v2h2V7H1Zm5-1h4v4H6V6Zm1 1v2h2V7H7Zm5-1h4v4h-4V6Zm1 3h2V7h-2v2Z\"></path></svg></button></div></div></figcaption><div class=\"embPanel__content\"><div class=\"euiFlexGroup euiFlexGroup--gutterLarge euiFlexGroup--directionColumn euiFlexGroup--responsive\" style=\"margin: 0px; flex-direction: column; overflow: auto; scrollbar-width: thin;\"><div class=\"euiFlexItem\" style=\"align-items: flex-end; margin-bottom: 0px; margin-top: 0px;\"><button class=\"euiButtonEmpty euiButtonEmpty--primary euiButtonEmpty--xSmall\" type=\"button\" style=\"height: 16px;\"><span class=\"euiButtonContent euiButtonEmpty__content\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" class=\"euiIcon euiIcon--small euiIcon--inherit euiIcon-isLoaded euiButtonContent__icon\" focusable=\"false\" role=\"img\" aria-hidden=\"true\"><path d=\"M11 3h5v1H0V3h5V1a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2Zm-7.056 8H7v1H4.1l.392 2.519c.042.269.254.458.493.458h6.03c.239 0 .451-.189.493-.458l1.498-9.576H14l-1.504 9.73c-.116.747-.74 1.304-1.481 1.304h-6.03c-.741 0-1.365-.557-1.481-1.304l-1.511-9.73H9V5.95H3.157L3.476 8H8v1H3.632l.312 2ZM6 3h4V1H6v2Z\"></path></svg><span class=\"euiButtonEmpty__text\">Reset Filters</span></span></button></div><div class=\"euiFlexItem\"><div class=\"euiFormRow euiFormRow--fullWidth\" id=\"ie500fbf1-8c08-11f1-9e70-2f0e21fbc84b-row\"><div class=\"euiFormRow__labelWrapper\"><label class=\"euiFormLabel euiFormRow__label\" for=\"ie500fbf1-8c08-11f1-9e70-2f0e21fbc84b\">Antenna Latitude</label></div><div class=\"euiFormRow__fieldWrapper\"><div class=\"euiPopover euiPopover--anchorDownLeft euiPopover--displayBlock euiInputPopover euiInputPopover--fullWidth euiRange__popover\"><div class=\"euiPopover__anchor\"><div><div class=\"euiFormControlLayout euiFormControlLayout--fullWidth euiFormControlLayout--group euiFormControlLayoutDelimited\"><label class=\"euiFormLabel euiFormControlLayout__prepend\">Min (19)</label><div class=\"euiFormControlLayout__childrenWrapper\"><input type=\"number\" min=\"19\" max=\"64\" name=\"undefined-minValue\" class=\"euiFieldNumber euiFormControlLayoutDelimited__input euiFieldNumber--fullWidth\" step=\"1\" value=\"19\" style=\"\"><div class=\"euiText euiText--small euiFormControlLayoutDelimited__delimeter\"><div class=\"euiTextColor euiTextColor--subdued\">\u2192</div></div><input type=\"number\" min=\"19\" max=\"64\" name=\"undefined-maxValue\" class=\"euiFieldNumber euiFormControlLayoutDelimited__input euiFieldNumber--fullWidth\" step=\"1\" value=\"64\" style=\"\"></div><label class=\"euiFormLabel euiFormControlLayout__append\">Max (64)</label><label class=\"euiFormLabel euiFormControlLayout__append\"> </label><div class=\"euiFormControlLayout__append\" style=\"background-color: rgb(255, 255, 255); width: 5px;\"></div><span class=\"euiToolTipAnchor\"><button class=\"euiButtonIcon euiButtonIcon--danger euiButtonIcon--empty euiButtonIcon--medium\" type=\"button\" aria-label=\"Reset Filter\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" class=\"euiIcon euiIcon--medium euiIcon--inherit euiButtonIcon__icon\" focusable=\"false\" role=\"img\" aria-hidden=\"true\"><path d=\"M11 3h5v1H0V3h5V1a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2Zm-7.056 8H7v1H4.1l.392 2.519c.042.269.254.458.493.458h6.03c.239 0 .451-.189.493-.458l1.498-9.576H14l-1.504 9.73c-.116.747-.74 1.304-1.481 1.304h-6.03c-.741 0-1.365-.557-1.481-1.304l-1.511-9.73H9V5.95H3.157L3.476 8H8v1H3.632l.312 2ZM6 3h4V1H6v2Z\"></path></svg></button></span></div></div></div></div></div></div></div><div class=\"euiFlexItem\"><div class=\"euiFormRow euiFormRow--fullWidth\" id=\"ie5017123-8c08-11f1-9e70-2f0e21fbc84b-row\"><div class=\"euiFormRow__labelWrapper\"><label class=\"euiFormLabel euiFormRow__label\" for=\"ie5017123-8c08-11f1-9e70-2f0e21fbc84b\">Antenna Longitude</label></div><div class=\"euiFormRow__fieldWrapper\"><div class=\"euiPopover euiPopover--anchorDownLeft euiPopover--displayBlock euiInputPopover euiInputPopover--fullWidth euiRange__popover\"><div class=\"euiPopover__anchor\"><div><div class=\"euiFormControlLayout euiFormControlLayout--fullWidth euiFormControlLayout--group euiFormControlLayoutDelimited\"><label class=\"euiFormLabel euiFormControlLayout__prepend\">Min (-160)</label><div class=\"euiFormControlLayout__childrenWrapper\"><input type=\"number\" min=\"-160\" max=\"-67\" name=\"undefined-minValue\" class=\"euiFieldNumber euiFormControlLayoutDelimited__input euiFieldNumber--fullWidth\" step=\"1\" value=\"-160\" style=\"\"><div class=\"euiText euiText--small euiFormControlLayoutDelimited__delimeter\"><div class=\"euiTextColor euiTextColor--subdued\">\u2192</div></div><input type=\"number\" min=\"-160\" max=\"-67\" name=\"undefined-maxValue\" class=\"euiFieldNumber euiFormControlLayoutDelimited__input euiFieldNumber--fullWidth\" step=\"1\" value=\"-67\" style=\"\"></div><label class=\"euiFormLabel euiFormControlLayout__append\">Max (-67)</label><label class=\"euiFormLabel euiFormControlLayout__append\"> </label><div class=\"euiFormControlLayout__append\" style=\"background-color: rgb(255, 255, 255); width: 5px;\"></div><span class=\"euiToolTipAnchor\"><button class=\"euiButtonIcon euiButtonIcon--danger euiButtonIcon--empty euiButtonIcon--medium\" type=\"button\" aria-label=\"Reset Filter\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" class=\"euiIcon euiIcon--medium euiIcon--inherit euiButtonIcon__icon\" focusable=\"false\" role=\"img\" aria-hidden=\"true\"><path d=\"M11 3h5v1H0V3h5V1a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2Zm-7.056 8H7v1H4.1l.392 2.519c.042.269.254.458.493.458h6.03c.239 0 .451-.189.493-.458l1.498-9.576H14l-1.504 9.73c-.116.747-.74 1.304-1.481 1.304h-6.03c-.741 0-1.365-.557-1.481-1.304l-1.511-9.73H9V5.95H3.157L3.476 8H8v1H3.632l.312 2ZM6 3h4V1H6v2Z\"></path></svg></button></span></div></div></div></div></div></div></div><div class=\"euiFlexItem\"><div class=\"euiFormRow euiFormRow--fullWidth\" id=\"ie5019833-8c08-11f1-9e70-2f0e21fbc84b-row\"><div class=\"euiFormRow__labelWrapper\"><label class=\"euiFormLabel euiFormRow__label\" for=\"ie5019833-8c08-11f1-9e70-2f0e21fbc84b\">Antenna Range</label></div><div class=\"euiFormRow__fieldWrapper\"><div class=\"euiPopover euiPopover--anchorDownLeft euiPopover--displayBlock euiInputPopover euiInputPopover--fullWidth euiRange__popover\"><div class=\"euiPopover__anchor\"><div><div class=\"euiFormControlLayout euiFormControlLayout--fullWidth euiFormControlLayout--group euiFormControlLayoutDelimited\"><label class=\"euiFormLabel euiFormControlLayout__prepend\">Min (2)</label><div class=\"euiFormControlLayout__childrenWrapper\"><input type=\"number\" min=\"2\" max=\"25000\" name=\"undefined-minValue\" class=\"euiFieldNumber euiFormControlLayoutDelimited__input euiFieldNumber--fullWidth\" step=\"1\" value=\"2\" style=\"\"><div class=\"euiText euiText--small euiFormControlLayoutDelimited__delimete"
+  },
+  "results_area": {
+    "dashboard_panel_titles": [
+      "Dashboard panel: Reference Date\nReference Date",
+      "Dashboard panel: Report Generation\nReport Generation",
+      "Dashboard panel: Search Criteria\nSearch Criteria",
+      "Dashboard panel: BSA Finder Custom Criteria\nBSA Finder Custom Criteria",
+      "Dashboard panel: BSA Finder Results\nBSA Finder Results",
+      "Dashboard panel: Version\nVersion"
+    ],
+    "table_found": false,
+    "grid_found": true,
+    "grid_test_subj": "dataGridWrapper",
+    "column_headers": [
+      "",
+      "",
+      "ReferenceDate",
+      "LRAMarketId",
+      "LRAPartner",
+      "MNC",
+      "MCC",
+      "TAC",
+      "KPIRegion",
+      "BSARegion",
+      "Region",
+      "Morphology",
+      "Environment",
+      "LandUse",
+      "State",
+      "County",
+      "MarketId",
+      "PSAP",
+      "PSAPPhase",
+      "Technology",
+      "NetworkBand",
+      "ENBVendor",
+      "SiteName",
+      "CellName",
+      "CellId",
+      "SiteId",
+      "SectorId",
+      "DecodedCellId",
+      "HexCellId",
+      "CellType",
+      "DLOnly",
+      "PhysicalCellID",
+      "AntHorizontalRange",
+      "EnodeBToAntennaDelay",
+      "EARFCN",
+      "PRSSupported",
+      "PRSMutingConfigLength",
+      "PRSConfigurationIndex",
+      "PRSMutingConfigPattern",
+      "PRSBandwidth",
+      "TAOffset",
+      "AntLong",
+      "AntLat",
+      "AntHeight",
+      "AntOpening",
+      "AntOrientation",
+      "AntAlt",
+      "AntBaseAlt",
+      "AntPoint",
+      "AntTilt",
+      "ContainsRepeaters",
+      "TxPower",
+      "GNBVendor",
+      "GNBIdLength",
+      "ServingAreaAverageAlt",
+      "ServingAreaAverageAltUncert",
+      "ServingAreaAverageAltUncertOffset",
+      "SubcarrierSpacing",
+      "FrequencyRangeDesignation",
+      "DuplexMode",
+      "NRARFCN"
+    ],
+    "item_count_text": "500 items",
+    "row_count_incl_header": 1
+  },
+  "map_component": {
+    "candidate_count": 19,
+    "is_leaflet": false,
+    "is_mapboxgl": true,
+    "marker_candidate_count": 0
+  },
+  "reference_date": {
+    "heading_found": true,
+    "input_found": true,
+    "input_value": "09/09/2025",
+    "input_placeholder": "Select..",
+    "editable": true
+  },
+  "network_responses_of_interest": [
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/saved_objects/_find?fields=title&per_page=1&search=%2A&search_fields=title&type=index-pattern",
+      "method": "GET",
+      "status": 200,
+      "body_len": 324,
+      "body_snippet": "{\"page\":1,\"per_page\":1,\"total\":16,\"saved_objects\":[{\"type\":\"index-pattern\",\"id\":\"dd3af8f0-4504-11ef-927b-43fa3cc44e90\",\"attributes\":{\"title\":\"cdma_site_vendor\"},\"references\":[],\"migrationVersion\":{\"index-pattern\":\"7.6.0\"},\"updated_at\":\"2026-04-30T08:06:00.084Z\",\"version\":\"WzEwNDMsOV0=\",\"namespaces\":[\"default\"],\"score\":1}]}"
+    },
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/saved_objects/_find?default_search_operator=AND&fields=title&fields=type&fields=description&fields=updated_at&page=1&per_page=1000&search_fields=title%5E3&search_fields=type&search_fields=description&type=dashboard&type=observability-panel",
+      "method": "GET",
+      "status": 200,
+      "body_len": 15772,
+      "body_snippet": "{\"page\":1,\"per_page\":1000,\"total\":23,\"saved_objects\":[{\"type\":\"dashboard\",\"id\":\"c7d71a30-c0c4-11ee-a02f-413e60d893e5\",\"attributes\":{\"description\":\"\",\"title\":\"Ad hoc Accuracy Analysis\"},\"references\":[{\"name\":\"panel_1\",\"id\":\"9a09f620-1409-11ef-83d4-e1eb1396b78d\",\"type\":\"visualization\"},{\"name\":\"panel_2\",\"id\":\"022532a0-1348-11ef-a6ff-0d836b04383a\",\"type\":\"visualization\"},{\"name\":\"panel_3\",\"id\":\"7ea91d00-1348-11ef-a6ff-0d836b04383a\",\"type\":\"visualization\"},{\"name\":\"panel_5\",\"id\":\"26c44d60-920b-11f0-8273-1960c4547663\",\"type\":\"visualization\"},{\"name\":\"panel_6\",\"id\":\"869b0750-cb16-11ee-b442-8f3e8755134d\",\"type\":\"visualization\"}],\"migrationVersion\":{\"dashboard\":\"7.9.3\"},\"updated_at\":\"2026-04-30T08:04:49.328Z\",\"version\":\"WzkwNiw5XQ==\",\"namespaces\":[\"default\"],\"score\":0},{\"type\":\"dashboard\",\"id\":\"4b726920-9439-11ee-b78c-57e18ba65d22\",\"attributes\":{\"description\":\"\",\"title\":\"Accuracy Analysis Dashboard\"},\"references\":[{\"name\":\"kibanaSavedObjectMeta.searchSourceJSON.index\",\"id\":\"a6b480a0-221c-11ee-83ef-39d73b3412c4\",\"type\":\"index-pattern\"},{\"name\":\"panel_1\",\"id\":\"56989520-94d1-11ee-80c0-3dc4318725bc\",\"type\":\"visualization\"}],\"migrationVersion\":{\"dashboard\":\"7.9.3\"},\"updated_at\":\"2026-04-30T08:04:47.468Z\",\"version\":\"Wzg5OSw5XQ==\",\"namespaces\":[\"default\"],\"score\":0},{\"type\":\"dashboard\",\"id\":\"7b390f90-009c-11ef-94e0-01d58f96439c\",\"attributes\":{\"description\":\"\",\"title\":\"CDR Dashboard\"},\"references\":[{\"name\":\"panel_0\",\"id\":\"e0db1010-13a1-11ef-83d4-e1eb1396b78d\",\"type\":\"visualization\"},{\"name\":\"panel_1\",\"id\":\"3bcfab70-13a2-11ef-83d4-e1eb1396b78d\",\"type\":\"visualization\"}],\"migrationVersion\":{\"dashboard\":\"7.9.3\"},\"updated_at\":\"2026-04-30T08:04:54.949Z\",\"version\":\"WzkxNiw5XQ==\",\"namespaces\":[\"default\"],\"score\":0},{\"type\":\"dashboard\",\"id\":\"25355f50-5619-11ee-98f8-5bd69a7a85d4\",\"attributes\":{\"description\":\"\",\"title\":\"BSA Finder\"},\"references\":[{\"name\":\"panel_5\",\"id\":\"d9c6c280-fc02-11ee-97e8-d5318aad2db2\",\"type\":\"visualization\"},{\"name\":\"panel_6\",\"id\":\"3eaecc30-94d2-11ee-80c0-3dc4318725bc\",\"type\":\"visualization\"}],\"migrationVersion\":{\"dashboard\":\"7.9.3\"},\"updated_at\":\"2026-04-30T08:04:51.191Z\",\"version\":\"WzkwOSw5XQ==\",\"namespaces\":[\"default\"],\"score\":0},{\"type\":\"dashboard\",\"id\":\"1381c3f0-8a8c-11ee-a980-27e14950fc0f\",\"attributes\":{\"description\":\"\",\"title\":\"KPI Distribution\"},\"references\":[{\"name\":\"panel_0\",\"id\":\"3d1022e0-8ab7-11ee-a980-27e14950fc0f\",\"type\":\"visualization\"},{\"name\":\"panel_3\",\"id\":\"52f8f510-8a9d-11ee-a980-27e14950fc0f\",\"type\":\"visualization\"},{\"name\":\"panel_4\",\"id\":\"b36c2b20-48f6-11ef-a91f-25e5e659c745\",\"type\":\"visualization\"},{\"name\":\"panel_5\",\"id\":\"ff756340-4b1e-11ef-a91f-25e5e659c745\",\"type\":\"visualization\"},{\"name\":\"panel_6\",\"id\":\"00758900-8a9f-11ee-a980-27e14950fc0f\",\"type\":\"visualization\"},{\"name\":\"panel_7\",\"id\":\"812c3750-4b20-11ef-a91f-25e5e659c745\",\"type\":\"visualization\"},{\"name\":\"panel_8\",\"id\":\"106b82e0-4b21-11ef-a91f-25e5e659c745\",\"type\":\"visualization\"},{\"name\":\"panel_9\",\"id\":\"15744a80-8a9f-11ee-a980-27e14950fc0f\",\"type\":\"visualization\"},{\"name\":\"panel_10\",\"id\":\"c63dcaa0-497e-11ef-a91f-25e5e659c745\",\"type\":\"visualization\"},{\"name\":\"panel_11\",\"id\":\"143c00f0-4b23-11ef-a91f-25e5e659c745\",\"type\":\"visualization\"},{\"name\":\"panel_12\",\"id\":\"f14ae6a0-cb3f-11ee-b442-8f3e8755134d\",\"type\":\"visualization\"},{\"name\":\"panel_13\",\"id\":\"4648c480-4b22-11ef-a91f-25e5e659c745\",\"type\":\"visualization\"},{\"name\":\"panel_14\",\"id\":\"e590ad50-4b22-11ef-a91f-25e5e659c745\",\"type\":\"visualization\"},{\"name\":\"panel_15\",\"id\":\"204b6b20-8983-11f0-9962-bb55b0fff437\",\"type\":\"visualization\"},{\"name\":\"panel_16\",\"id\":\"1c12f3a0-4b47-11ef-a91f-25e5e659c745\",\"type\":\"visualization\"},{\"name\":\"panel_17\",\"id\":\"abc9e030-4b47-11ef-a91f-25e5e659c745\",\"type\":\"visualization\"},{\"name\":\"panel_18\",\"id\":\"2ebacac0-8983-11f0-9962-bb55b0fff437\",\"type\":\"visualization\"},{\"name\":\"panel_19\",\"id\":\"48f3eda0-94d3-11ee-80c0-3dc4318725bc\",\"type\":\"visualization\"}],\"migrationVersion\":{\"dashboard\":\"7.9.3\"},\"updated_at\":\"2026-04-30T08:05:05.781Z\",\"version\":\"Wzk1Niw5XQ==\",\"namespaces\":[\"default\"],\"score"
+    },
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/cadm-lpm/bsa-custom-criteria-filter-options",
+      "method": "GET",
+      "status": 200,
+      "body_len": 1295,
+      "body_snippet": "{\"minAntLat\":{\"value\":19.0368726},\"unique_contains_repeaters\":{\"doc_count_error_upper_bound\":0,\"sum_other_doc_count\":0,\"buckets\":[{\"key\":0,\"doc_count\":2218140},{\"key\":1,\"doc_count\":89746}]},\"unique_network_band\":{\"doc_count_error_upper_bound\":0,\"sum_other_doc_count\":0,\"buckets\":[{\"key\":\"n261\",\"doc_count\":868139},{\"key\":\"4\",\"doc_count\":398157},{\"key\":\"13\",\"doc_count\":309451},{\"key\":\"2\",\"doc_count\":272834},{\"key\":\"48\",\"doc_count\":238543},{\"key\":\"n77\",\"doc_count\":230169},{\"key\":\"5\",\"doc_count\":211165},{\"key\":\"66\",\"doc_count\":160756},{\"key\":\"n260\",\"doc_count\":111846},{\"key\":\"n5\",\"doc_count\":74897},{\"key\":\"n2\",\"doc_count\":15082},{\"key\":\"46\",\"doc_count\":7713},{\"key\":\"n66\",\"doc_count\":832},{\"key\":\"1\",\"doc_count\":425},{\"key\":\"12\",\"doc_count\":46},{\"key\":\"n48\",\"doc_count\":21},{\"key\":\"n101\",\"doc_count\":4}]},\"minTxPowerRange\":{\"value\":12},\"maxTxPowerRange\":{\"value\":80.68},\"minAntHorzRange\":{\"value\":2},\"minAntLong\":{\"value\":-159.78816},\"unique_prs_bandwidths\":{\"doc_count_error_upper_bound\":0,\"sum_other_doc_count\":0,\"buckets\":[{\"key\":\"bw50\",\"doc_count\":587156},{\"key\":\"bw100\",\"doc_count\":250737},{\"key\":\"bw75\",\"doc_count\":91502},{\"key\":\"bw25\",\"doc_count\":90060},{\"key\":\"bw15\",\"doc_count\":99}]},\"maxAntHorzRange\":{\"value\":25000},\"maxAntLat\":{\"value\":64.96707},\"maxAntLong\":{\"value\":-66.975977}}"
+    },
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/saved_objects/_find?default_search_operator=AND&has_reference=%7B%22type%22%3A%22visualization%22%2C%22id%22%3A%223eaecc30-94d2-11ee-80c0-3dc4318725bc%22%7D&page=1&per_page=100&search_fields=title%5E3&search_fields=description&type=augment-vis",
+      "method": "GET",
+      "status": 200,
+      "body_len": 54,
+      "body_snippet": "{\"page\":1,\"per_page\":100,\"total\":0,\"saved_objects\":[]}"
+    },
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/saved_objects/_find?default_search_operator=AND&has_reference=%7B%22type%22%3A%22visualization%22%2C%22id%22%3A%22d9c6c280-fc02-11ee-97e8-d5318aad2db2%22%7D&page=1&per_page=100&search_fields=title%5E3&search_fields=description&type=augment-vis",
+      "method": "GET",
+      "status": 200,
+      "body_len": 54,
+      "body_snippet": "{\"page\":1,\"per_page\":100,\"total\":0,\"saved_objects\":[]}"
+    },
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/internal/search/opensearch",
+      "method": "POST",
+      "status": 200,
+      "body_len": 719697,
+      "body_snippet": "{\"isPartial\":false,\"isRunning\":false,\"rawResponse\":{\"took\":356,\"timed_out\":false,\"_shards\":{\"total\":1,\"successful\":1,\"skipped\":0,\"failed\":0},\"hits\":{\"total\":2900080,\"max_score\":null,\"hits\":[{\"_index\":\"bsa\",\"_id\":\"2025-09-09@311+480+47681617972\",\"_score\":null,\"_source\":{\"SubcarrierSpacing\":120,\"SiteName\":\"fake site name\",\"MarketId\":\"291\",\"AntHorizontalRange\":1200,\"PhysicalCellID\":710,\"MarketCode\":\"CMA012\",\"CellName\":\"fake cell name\",\"FrequencyRangeDesignation\":\"FR2\",\"AntTilt\":0,\"AntOpening\":109,\"Technology\":\"5G\",\"DecodedCellId\":\"255\",\"GNBVendor\":\"ERIC\",\"SectorId\":\"3\",\"DuplexMode\":\"TDD\",\"ServingAreaAverageAltUncert\":100,\"CellId\":\"47681617972\",\"AntBaseAlt\":204,\"TxPower\":50,\"AntPoint\":\"POINT (-83.155481 42.516159)\",\"DataSource\":\"NrCell_2025-09-09_06-31-25.csv\",\"AntOrientation\":280,\"GNBIdLength\":\"22\",\"State\":\"MI\",\"Environment\":\"s\",\"ServingAreaAverageAlt\":204,\"SiteId\":\"2910255\",\"MNC\":480,\"County\":\"Oakland\",\"NRARFCN\":2077905,\"SupportedTechnologies\":\"2147483647\",\"AntLong\":\"-83.155481\",\"NetworkBand\":\"n261\",\"Bandwidth\":50,\"PSAP\":\"3544\",\"LandUseDesc\":\"VLL\",\"MultipleTransmissionPointMask\":0,\"AntHeight\":13,\"LandUse\":\"Airport\",\"HexCellId\":\"b1a0bc034\",\"LastUpdatedTime\":\"2026-05-03T10:44:22.564976857Z\",\"MCC\":311,\"Geotype\":\"arc\",\"KPISubRegion\":\"Michigan\",\"ServingAreaAverageAltUncertOffset\":50,\"CellType\":\"normal\",\"AntLat\":\"42.516159\",\"TAC\":57346,\"ReferenceDate\":\"2025-09-09\"},\"fields\":{\"LastUpdatedTime\":[\"2026-05-03T10:44:22.564Z\"],\"ReferenceDate\":[\"2025-09-09T00:00:00.000Z\"]},\"sort\":[1757376000000]},{\"_index\":\"bsa\",\"_id\":\"2025-09-09@311+480+47678046225\",\"_score\":null,\"_source\":{\"SubcarrierSpacing\":120,\"SiteName\":\"fake site name\",\"MarketId\":\"291\",\"AntHorizontalRange\":1200,\"PhysicalCellID\":153,\"MarketCode\":\"CMA012\",\"CellName\":\"fake cell name\",\"FrequencyRangeDesignation\":\"FR2\",\"AntTilt\":0,\"AntOpening\":92,\"Technology\":\"5G\",\"DecodedCellId\":\"37\",\"GNBVendor\":\"ERIC\",\"SectorId\":\"1\",\"DuplexMode\":\"TDD\",\"ServingAreaAverageAltUncert\":100,\"CellId\":\"47678046225\",\"AntBaseAlt\":240,\"TxPower\":51,\"AntPoint\":\"POINT (-83.12316 42.697709)\",\"DataSource\":\"NrCell_2025-09-09_06-31-25.csv\",\"AntOrientation\":60,\"GNBIdLength\":\"22\",\"State\":\"MI\",\"Environment\":\"s\",\"ServingAreaAverageAlt\":240,\"SiteId\":\"2910037\",\"MNC\":480,\"County\":\"Oakland\",\"NRARFCN\":2073333,\"SupportedTechnologies\":\"2147483647\",\"AntLong\":\"-83.12316\",\"NetworkBand\":\"n261\",\"Bandwidth\":100,\"PSAP\":\"3536\",\"MultipleTransmissionPointMask\":0,\"AntHeight\":11,\"LandUse\":\"OpenSky\",\"HexCellId\":\"b19d54011\",\"LastUpdatedTime\":\"2026-05-03T10:44:22.565025894Z\",\"MCC\":311,\"Geotype\":\"arc\",\"KPISubRegion\":\"Michigan\",\"ServingAreaAverageAltUncertOffset\":50,\"CellType\":\"normal\",\"AntLat\":\"42.697709\",\"TAC\":57600,\"ReferenceDate\":\"2025-09-09\"},\"fields\":{\"LastUpdatedTime\":[\"2026-05-03T10:44:22.565Z\"],\"ReferenceDate\":[\"2025-09-09T00:00:00.000Z\"]},\"sort\":[1757376000000]},{\"_index\":\"bsa\",\"_id\":\"2025-09-09@311+480+47679586342\",\"_score\":null,\"_source\":{\"SubcarrierSpacing\":120,\"SiteName\":\"fake site name\",\"MarketId\":\"291\",\"AntHorizontalRange\":1200,\"PhysicalCellID\":25,\"MarketCode\":\"CMA012\",\"CellName\":\"fake cell name\",\"FrequencyRangeDesignation\":\"FR2\",\"AntTilt\":0,\"AntOpening\":109,\"Technology\":\"5G\",\"DecodedCellId\":\"131\",\"GNBVendor\":\"ERIC\",\"SectorId\":\"2\",\"DuplexMode\":\"TDD\",\"ServingAreaAverageAltUncert\":100,\"CellId\":\"47679586342\",\"AntBaseAlt\":215,\"TxPower\":50,\"AntPoint\":\"POINT (-83.16037 42.553471)\",\"DataSource\":\"NrCell_2025-09-09_06-31-25.csv\",\"AntOrientation\":120,\"GNBIdLength\":\"22\",\"State\":\"MI\",\"Environment\":\"s\",\"ServingAreaAverageAlt\":215,\"SiteId\":\"2910131\",\"MNC\":480,\"County\":\"Oakland\",\"NRARFCN\":2082499,\"SupportedTechnologies\":\"2147483647\",\"AntLong\":\"-83.16037\",\"NetworkBand\":\"n261\",\"Bandwidth\":100,\"PSAP\":\"3571\",\"LandUseDesc\":\"VLL\",\"MultipleTransmissionPointMask\":0,\"AntHeight\":15,\"LandUse\":\"Airport\",\"HexCellId\":\"b19ecc026\",\"LastUpdatedTime\":\"2026-05-03T10:44:22.565059541Z\",\"MCC\":311,\"Geotype\":\"arc\",\"KPISubRegion\":\"Michigan\",\"ServingAreaAverageAltUncertOffset\":50,\"CellType\":\"normal\",\"AntLat\":\"42.553471\",\"TAC\":57346,\"ReferenceDate\":\"2025-09-09\"},\"fields\":{\"L"
+    },
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/saved_objects/_find?default_search_operator=AND&has_reference=%7B%22type%22%3A%22visualization%22%2C%22id%22%3A%223eaecc30-94d2-11ee-80c0-3dc4318725bc%22%7D&page=1&per_page=100&search_fields=title%5E3&search_fields=description&type=augment-vis",
+      "method": "GET",
+      "status": 200,
+      "body_len": 54,
+      "body_snippet": "{\"page\":1,\"per_page\":100,\"total\":0,\"saved_objects\":[]}"
+    },
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/saved_objects/_find?default_search_operator=AND&has_reference=%7B%22type%22%3A%22visualization%22%2C%22id%22%3A%22d9c6c280-fc02-11ee-97e8-d5318aad2db2%22%7D&page=1&per_page=100&search_fields=title%5E3&search_fields=description&type=augment-vis",
+      "method": "GET",
+      "status": 200,
+      "body_len": 54,
+      "body_snippet": "{\"page\":1,\"per_page\":100,\"total\":0,\"saved_objects\":[]}"
+    },
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/internal/search/opensearch",
+      "method": "POST",
+      "status": 200,
+      "body_len": 719697,
+      "body_snippet": "{\"isPartial\":false,\"isRunning\":false,\"rawResponse\":{\"took\":611,\"timed_out\":false,\"_shards\":{\"total\":1,\"successful\":1,\"skipped\":0,\"failed\":0},\"hits\":{\"total\":2890081,\"max_score\":null,\"hits\":[{\"_index\":\"bsa\",\"_id\":\"2025-09-09@311+480+47681617972\",\"_score\":null,\"_source\":{\"SubcarrierSpacing\":120,\"SiteName\":\"fake site name\",\"MarketId\":\"291\",\"AntHorizontalRange\":1200,\"PhysicalCellID\":710,\"MarketCode\":\"CMA012\",\"CellName\":\"fake cell name\",\"FrequencyRangeDesignation\":\"FR2\",\"AntTilt\":0,\"AntOpening\":109,\"Technology\":\"5G\",\"DecodedCellId\":\"255\",\"GNBVendor\":\"ERIC\",\"SectorId\":\"3\",\"DuplexMode\":\"TDD\",\"ServingAreaAverageAltUncert\":100,\"CellId\":\"47681617972\",\"AntBaseAlt\":204,\"TxPower\":50,\"AntPoint\":\"POINT (-83.155481 42.516159)\",\"DataSource\":\"NrCell_2025-09-09_06-31-25.csv\",\"AntOrientation\":280,\"GNBIdLength\":\"22\",\"State\":\"MI\",\"Environment\":\"s\",\"ServingAreaAverageAlt\":204,\"SiteId\":\"2910255\",\"MNC\":480,\"County\":\"Oakland\",\"NRARFCN\":2077905,\"SupportedTechnologies\":\"2147483647\",\"AntLong\":\"-83.155481\",\"NetworkBand\":\"n261\",\"Bandwidth\":50,\"PSAP\":\"3544\",\"LandUseDesc\":\"VLL\",\"MultipleTransmissionPointMask\":0,\"AntHeight\":13,\"LandUse\":\"Airport\",\"HexCellId\":\"b1a0bc034\",\"LastUpdatedTime\":\"2026-05-03T10:44:22.564976857Z\",\"MCC\":311,\"Geotype\":\"arc\",\"KPISubRegion\":\"Michigan\",\"ServingAreaAverageAltUncertOffset\":50,\"CellType\":\"normal\",\"AntLat\":\"42.516159\",\"TAC\":57346,\"ReferenceDate\":\"2025-09-09\"},\"fields\":{\"LastUpdatedTime\":[\"2026-05-03T10:44:22.564Z\"],\"ReferenceDate\":[\"2025-09-09T00:00:00.000Z\"]},\"sort\":[1757376000000]},{\"_index\":\"bsa\",\"_id\":\"2025-09-09@311+480+47678046225\",\"_score\":null,\"_source\":{\"SubcarrierSpacing\":120,\"SiteName\":\"fake site name\",\"MarketId\":\"291\",\"AntHorizontalRange\":1200,\"PhysicalCellID\":153,\"MarketCode\":\"CMA012\",\"CellName\":\"fake cell name\",\"FrequencyRangeDesignation\":\"FR2\",\"AntTilt\":0,\"AntOpening\":92,\"Technology\":\"5G\",\"DecodedCellId\":\"37\",\"GNBVendor\":\"ERIC\",\"SectorId\":\"1\",\"DuplexMode\":\"TDD\",\"ServingAreaAverageAltUncert\":100,\"CellId\":\"47678046225\",\"AntBaseAlt\":240,\"TxPower\":51,\"AntPoint\":\"POINT (-83.12316 42.697709)\",\"DataSource\":\"NrCell_2025-09-09_06-31-25.csv\",\"AntOrientation\":60,\"GNBIdLength\":\"22\",\"State\":\"MI\",\"Environment\":\"s\",\"ServingAreaAverageAlt\":240,\"SiteId\":\"2910037\",\"MNC\":480,\"County\":\"Oakland\",\"NRARFCN\":2073333,\"SupportedTechnologies\":\"2147483647\",\"AntLong\":\"-83.12316\",\"NetworkBand\":\"n261\",\"Bandwidth\":100,\"PSAP\":\"3536\",\"MultipleTransmissionPointMask\":0,\"AntHeight\":11,\"LandUse\":\"OpenSky\",\"HexCellId\":\"b19d54011\",\"LastUpdatedTime\":\"2026-05-03T10:44:22.565025894Z\",\"MCC\":311,\"Geotype\":\"arc\",\"KPISubRegion\":\"Michigan\",\"ServingAreaAverageAltUncertOffset\":50,\"CellType\":\"normal\",\"AntLat\":\"42.697709\",\"TAC\":57600,\"ReferenceDate\":\"2025-09-09\"},\"fields\":{\"LastUpdatedTime\":[\"2026-05-03T10:44:22.565Z\"],\"ReferenceDate\":[\"2025-09-09T00:00:00.000Z\"]},\"sort\":[1757376000000]},{\"_index\":\"bsa\",\"_id\":\"2025-09-09@311+480+47679586342\",\"_score\":null,\"_source\":{\"SubcarrierSpacing\":120,\"SiteName\":\"fake site name\",\"MarketId\":\"291\",\"AntHorizontalRange\":1200,\"PhysicalCellID\":25,\"MarketCode\":\"CMA012\",\"CellName\":\"fake cell name\",\"FrequencyRangeDesignation\":\"FR2\",\"AntTilt\":0,\"AntOpening\":109,\"Technology\":\"5G\",\"DecodedCellId\":\"131\",\"GNBVendor\":\"ERIC\",\"SectorId\":\"2\",\"DuplexMode\":\"TDD\",\"ServingAreaAverageAltUncert\":100,\"CellId\":\"47679586342\",\"AntBaseAlt\":215,\"TxPower\":50,\"AntPoint\":\"POINT (-83.16037 42.553471)\",\"DataSource\":\"NrCell_2025-09-09_06-31-25.csv\",\"AntOrientation\":120,\"GNBIdLength\":\"22\",\"State\":\"MI\",\"Environment\":\"s\",\"ServingAreaAverageAlt\":215,\"SiteId\":\"2910131\",\"MNC\":480,\"County\":\"Oakland\",\"NRARFCN\":2082499,\"SupportedTechnologies\":\"2147483647\",\"AntLong\":\"-83.16037\",\"NetworkBand\":\"n261\",\"Bandwidth\":100,\"PSAP\":\"3571\",\"LandUseDesc\":\"VLL\",\"MultipleTransmissionPointMask\":0,\"AntHeight\":15,\"LandUse\":\"Airport\",\"HexCellId\":\"b19ecc026\",\"LastUpdatedTime\":\"2026-05-03T10:44:22.565059541Z\",\"MCC\":311,\"Geotype\":\"arc\",\"KPISubRegion\":\"Michigan\",\"ServingAreaAverageAltUncertOffset\":50,\"CellType\":\"normal\",\"AntLat\":\"42.553471\",\"TAC\":57346,\"ReferenceDate\":\"2025-09-09\"},\"fields\":{\"L"
+    }
+  ],
+  "console_errors": [
+    "Executing inline script violates the following Content Security Policy directive 'script-src 'unsafe-eval' 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-75XtnrpDA0UHDMcl7S8lvswryIOd0RqgacRh0AMOgdk='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "HttpFetchError: Unauthorized\n    at fetch_Fetch.fetchResponse (https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/20127/bundles/core/core.entry.js:15:411759)\n    at async interceptResponse (https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/20127/bundles/core/core.entry.js:15:406632)\n    at async https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/20127/bundles/core/core.entry.js:15:409466",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "Executing inline script violates the following Content Security Policy directive 'script-src 'unsafe-eval' 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-75XtnrpDA0UHDMcl7S8lvswryIOd0RqgacRh0AMOgdk='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked."
+  ],
+  "notes": [
+    "BSA Finder is reached via: Home -> (dismiss 'new look & feel' modal) -> toggle global nav -> Dashboards -> click 'BSA Finder' dashboard tile. It is a saved OpenSearch Dashboards dashboard, not a top-level nav item.",
+    "Custom Criteria panel (data-test-subj='embeddablePanel', heading 'BSA Finder Custom Criteria') renders EuiDualRange controls for Antenna Latitude / Antenna Longitude / Antenna Range / TxPower (two <input type=number name='...-minValue'/'...-maxValue'> per field, no stable id/test-subj) and EuiSelect controls for Network Band, Contains Repeaters (values '0'/'1', not a boolean checkbox), and PRS Bandwidth. Real field names differ slightly from the test case's prose: 'TX Power' -> label 'TxPower', 'Contains Repeater' -> label 'Contains Repeaters'.",
+    "Reference Date component DOES exist (panel 'Reference Date', a single EuiDatePicker input, default value 09/09/2025) contradicting the test case body which lists no date criteria under 'Custom Criteria alanlar\u0131'. It is a separate dashboard panel from 'BSA Finder Custom Criteria' and is not one of the 8 explicitly listed custom-criteria fields. We leave it untouched (default value) for the main test and report this ambiguity separately per instructions -- we do not invent an expected date-filtering behavior.",
+    "Results are rendered in an EuiDataGrid panel titled 'BSA Finder Results' (data-test-subj='dataGridWrapper'), showing '<N> items' and 'Page X of Y' pagination. The grid is virtualized: role=row/gridcell only exist in the DOM for currently-rendered visible rows, so counting via ARIA roles is unreliable. The '<N> items' text and the raw OpenSearch response (see network_responses_of_interest / opensearch_response_sample.json) are the reliable sources for result count and field values.",
+    "The dashboard's data ultimately comes from POST /internal/search/opensearch, whose rawResponse.hits.total.value is the true match count (the grid caps rendered/returned hits at 500) and rawResponse.hits.hits[]._source contains every field shown in the grid (AntLat, AntLong, TxPower, NetworkBand, ContainsRepeaters, PRSBandwidth, AntHorizontalRange, AntPoint 'POINT (lon lat)', etc). A full sample was saved to artifacts/opensearch_response_sample.json. This network response is the strongest available signal to validate both 'filtered results match criteria' and 'result locations reached the map', since the map is rendered via Mapbox GL (WebGL canvas, candidate_count reported under map_component) with no DOM marker elements to assert on directly.",
+    "GET /api/cadm-lpm/bsa-custom-criteria-filter-options returns the true aggregated bounds/enums backing the Custom Criteria controls: minAntLat=19.0368726, maxAntLat=64.96707, minAntLong=-159.78816, maxAntLong=-66.975977, minAntHorzRange=2, maxAntHorzRange=25000, minTxPowerRange=12, maxTxPowerRange=80.68, plus bucketed enums for NetworkBand, ContainsRepeaters (0/1), and PRSBandwidth. Test data in test_data/CADM-LPM-2825.criteria.json's wide_range values are sourced from these real bounds; narrow_range values are sourced from a real matching hit's _source (NetworkBand=13, ContainsRepeaters=0, PRSBandwidth=bw50, TxPower=64.48, AntLat=46.452151, AntLong=-122.844793, AntHorizontalRange=7500) so both datasets are guaranteed to match at least one real record, never randomly guessed.",
+    "Custom Criteria dual-range fields only fire a new search request when the filled value differs meaningfully from the field's current value (setting a value equal or very close to the current default is a silent no-op, no debounced request fires). test_data values were chosen with a margin away from the real aggregated min/max bounds to reliably trigger the app's change detection."
+  ]
+}
