@@ -1,0 +1,40 @@
+{
+  "_source": "Dashboard ids/titles from GET /api/saved_objects/_find?type=dashboard (live, observed 2026-08-03). Detailed Map View's default State=TX/County=Austin filters are the dashboard's own saved default (observed by opening it with no filters supplied and reading the resulting _a filters in the URL). Zoom levels observed by parsing tile.openstreetmap.org/{z}/{x}/{y}.png request URLs while clicking the real 'Zoom in' control 5 times. No numeric/select filter criteria exist on the Detailed Map View dashboard itself worth a wide_range/narrow_range split in the CADM-LPM-2825 sense; the two datasets below instead capture the two viable navigation entry points (only 2 of the 3 named source dashboards exist) plus the direct-URL fallback needed because the real drill-through button could not be enabled with any available data.",
+  "datasets": {
+    "wide_range": {
+      "description": "Broadest viable navigation attempt: source dashboard with widened time range to maximize chance of a selectable/ground-truth-bearing row (still unconfirmed to enable the Detailed Map button in this environment).",
+      "source_dashboard_title": "Position Finder",
+      "source_dashboard_id": "6c46a4e0-5785-11ee-98f8-5bd69a7a85d4",
+      "source_dashboard_url_template": "{base_url}/app/dashboards#/view/6c46a4e0-5785-11ee-98f8-5bd69a7a85d4?_g=(filters:!(),refreshInterval:(pause:!t,value:0),time:(from:'2000-01-01T00:00:00.000Z',to:'2030-01-01T00:00:00.000Z'))",
+      "expected_result_count_at_this_time_range": 500,
+      "detailed_map_button_locator": "page.get_by_role('button', name='Detailed Map', exact=True)",
+      "row_selection_locator": "page.get_by_role('checkbox', name='Select row 0')"
+    },
+    "narrow_range": {
+      "description": "Second real, existing source dashboard (Ad hoc Accuracy Analysis) with its default 'Last 1 year' time range and default (no) Search Criteria -- narrower than wide_range's all-time window.",
+      "source_dashboard_title": "Ad hoc Accuracy Analysis",
+      "source_dashboard_id": "c7d71a30-c0c4-11ee-a02f-413e60d893e5",
+      "source_dashboard_url_template": "{base_url}/app/dashboards#/view/c7d71a30-c0c4-11ee-a02f-413e60d893e5?_g=(filters:!(),refreshInterval:(pause:!t,value:0),time:(from:now-1y,to:now))",
+      "expected_result_count_at_this_time_range": 500,
+      "detailed_map_button_locator": "page.get_by_role('button', name='Detailed Map', exact=True)",
+      "row_selection_locator": "page.get_by_role('checkbox', name='Select row 0')",
+      "real_test_location_filter_values": ["elif_space", "zzzz"]
+    },
+    "not_available": {
+      "description": "Third source named in the test case does not exist in this environment; no test data can be derived for it.",
+      "source_dashboard_title": "Accuracy Analysis - Detailed Analysis",
+      "exists": false
+    }
+  },
+  "target_dashboard_direct_fallback": {
+    "description": "Direct URL used by discovery to reach and inspect the Detailed Map View dashboard when the real drill-through button could not be enabled with any available data. test-writer-agent should decide, per CLAUDE.md's rule against inventing behavior, whether to use this as an honest documented fallback (with the drill-through limitation clearly noted) or to write steps 1-2 as blocked.",
+    "dashboard_id": "a65deab0-cc8a-11ee-b442-8f3e8755134d",
+    "dashboard_title": "Detailed Map View",
+    "url_template": "{base_url}/app/dashboards#/view/a65deab0-cc8a-11ee-b442-8f3e8755134d?_g=(filters:!(),refreshInterval:(pause:!t,value:0),time:(from:now-1y,to:now))",
+    "default_saved_filters_observed": {"State": "TX", "County": "Austin"},
+    "zoom_in_control": "page.get_by_role('button', name='Zoom in')",
+    "zoom_out_control": "page.get_by_role('button', name='Zoom out')",
+    "zoom_levels_observed_after_5_zoom_in_clicks": [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16],
+    "tile_url_pattern_for_zoom_parsing": "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+  }
+}

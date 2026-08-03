@@ -1,0 +1,156 @@
+{
+  "test_case_id": "CADM-LPM-2776",
+  "application_url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/",
+  "login_required": true,
+  "target_page": "Detailed Map View dashboard",
+  "components": [
+    {
+      "name": "source_dashboard_existence_check",
+      "result": {
+        "Position Finder": "EXISTS (title in saved_objects, real dashboard tile in listing)",
+        "Accuracy Analysis - Detailed Analysis": "DOES NOT EXIST -- no dashboard with this exact title (or close variant) exists in the environment. Closest real titles are 'Accuracy Analysis Dashboard' and 'Enhanced Accuracy Analysis Dashboard', neither of which contains a 'Detailed Map' drill-through button (only Position Finder and Ad hoc Accuracy Analysis do).",
+        "Ad hoc Accuracy Analysis": "EXISTS (title in saved_objects, real dashboard tile in listing)",
+        "method": "Logged in, opened Dashboards listing, read the 'This table contains N rows' EuiTable text (page 1 of 2, 21 total dashboards) and cross-checked against the full title list from GET /api/saved_objects/_find?type=dashboard (returns all 23 dashboard/observability-panel saved objects regardless of pagination)."
+      }
+    },
+    {
+      "name": "target_dashboard_existence_check",
+      "result": {
+        "exact_title_'Detailed Map View Dashboard'": "DOES NOT EXIST verbatim",
+        "closest_real_match": "'Detailed Map View' (dashboard id a65deab0-cc8a-11ee-b442-8f3e8755134d) -- note: no trailing word 'Dashboard' in the real title, same naming-convention gap as CADM-LPM-2825's 'BSA Finder Custom Criteria' vs test case prose.",
+        "other_related_dashboard": "'Detailed Map - LBS' also exists (likely an LBS variant of the same dashboard, analogous to the 'X' / 'X - LBS' pairs seen throughout this app's dashboard listing)."
+      }
+    },
+    {
+      "name": "navigation_mechanism_from_Position_Finder",
+      "result": {
+        "button_found": true,
+        "button_text": "Detailed Map",
+        "button_role": "button",
+        "button_locator": "page.get_by_role('button', name='Detailed Map', exact=True)",
+        "button_dom": "<button class=\"euiButton euiButton--primary euiButton-isDisabled\" disabled type=\"button\"><span class=\"euiButtonContent euiButton__content\">...<span class=\"euiButton__text\">Detailed Map</span></span></button>",
+        "location": "Toolbar directly above the 'Position Finder Results' EuiDataGrid, alongside 'Change Status', 'Translogs', 'Export' buttons.",
+        "enabled_state_observed": "DISABLED in every configuration tried: (a) default dashboard load (0 result rows in the default now-1y..now / no-criteria state), (b) after widening the time filter to 2000-01-01..2030-01-01 which produced 500 real result rows and selecting row 0's checkbox (aria-label='Select row 0'), (c) same after selecting a different row. The button never became enabled during discovery.",
+        "row_selection_side_effect": "Clicking a row's 'Select row N' checkbox in the results grid does NOT just toggle a checkbox -- it also adds two new dashboard filters, 'MLPLon: <range>' and 'MLPLat: <range>', scoped tightly around that record's own computed MLP (measured) position. This is real, observed app behavior, but it is a by-product of selection, not evidence the 'Detailed Map' button became clickable.",
+        "likely_reason_for_disabled_state": "The visible grid columns 'GTLat'/'GTLon' (Ground Truth Latitude/Longitude) showed '-' (empty) for every one of the 500 sampled result rows across the full available time range. The underlying POST /internal/search/opensearch response's raw hit _source objects were also searched directly for a 'GTLat' key and none was found in any hit. This strongly suggests the 'Detailed Map' button is gated on the selected row having non-null ground-truth coordinates, and no record currently available in this environment/dataset has ground-truth coordinates populated."
+      }
+    },
+    {
+      "name": "navigation_mechanism_from_Ad_hoc_Accuracy_Analysis",
+      "result": {
+        "button_found": true,
+        "button_text": "Detailed Map",
+        "button_role": "button",
+        "button_locator": "page.get_by_role('button', name='Detailed Map', exact=True)",
+        "location": "Toolbar above the 'Ad hoc Accuracy Analysis Results' EuiDataGrid, alongside two unlabeled link-icon buttons, 'Change Location Information', and 'Export'.",
+        "enabled_state_observed": "DISABLED in every configuration tried, same pattern as Position Finder: default load (500 items, last-1-year window), after selecting row 0's checkbox, after widening time range to 2000-2030 and reselecting, and after filtering by each of the two real 'Test Location' dropdown options ('elif_space', 'zzzz' -- both real values sourced from the LocationIdentifier.raw aggregation, but 'elif_space' returned 0 matching rows in the queried time windows).",
+        "additional_search_criteria_available_on_this_dashboard": ["State", "IMSI", "HorzError (numeric range, default Min 0 / Max 20M)", "Test Location", "County", "MSISDN", "VertError (numeric range, default Min 0 / Max 10000)", "WiFi Position"],
+        "conclusion": "Same root cause suspected as Position Finder: the grid's GTLat/GTLon columns show '-' for all 500 sampled rows in every criteria combination tried; no ground-truth-bearing record was found to select, so the button could not be verified as clickable live."
+      }
+    },
+    {
+      "name": "target_dashboard_reached_directly",
+      "result": {
+        "method": "Since the row-selection drill-through could not be exercised live (button stayed disabled -- see above), the 'Detailed Map View' dashboard was instead opened directly via its saved-object id (resolved via GET /api/saved_objects/_find?type=dashboard) to inspect its own map/UI in isolation. This is NOT the documented user navigation path from the test case, but it is the only way discovery could reach and inspect the target page's real DOM/network behavior.",
+        "dashboard_id": "a65deab0-cc8a-11ee-b442-8f3e8755134d",
+        "resulting_url_pattern": "https://<base>/app/dashboards#/view/a65deab0-cc8a-11ee-b442-8f3e8755134d?_g=(...)&_a=(filters:!((State:TX),(County:Austin)),...,title:'Detailed%20Map%20View',viewMode:view)",
+        "note_on_default_filters": "The dashboard, opened with no filters supplied by us, resolved to its own SAVED default state which already includes two filter pills: 'State: TX' and 'County: Austin'. This is strong indirect confirmation of the intended drill-through contract: the source dashboards are expected to pass a selected record's State and County (not just lat/lon) as filters into this dashboard when the 'Detailed Map' button is used, matching the test case's 'states or counties are visible' / 'boundaries are displayed' expected results."
+      }
+    },
+    {
+      "name": "map_component",
+      "result": {
+        "map_found": true,
+        "is_maplibregl": true,
+        "canvas_count": 1,
+        "tile_source": "tile.openstreetmap.org (raster XYZ tiles) -- SAME base tile source as BSA Finder (CADM-LPM-2827)",
+        "zoom_in_control": "page.get_by_role('button', name='Zoom in') -- found, count=1, same MapLibre GL default control markup as BSA Finder",
+        "zoom_out_control": "page.get_by_role('button', name='Zoom out') -- found, count=1",
+        "zoom_levels_observed_after_5_zoom_in_clicks": [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16],
+        "zoom_observation_method": "Same as CADM-LPM-2827: parsed the {z} path segment from tile.openstreetmap.org/{z}/{x}/{y}.png network requests. No window.map/window._map global instance was exposed and no on-screen numeric zoom readout exists, so this remains the only reliable deterministic zoom signal.",
+        "map_details_remain_usable_after_zoom": "Confirmed visually and via DOM: after zooming from level 5 to level 16, real street-level content (road name labels 'FM 949', 'Pless Road', 'Track Road', 'Jackson Avenue', a distance scale control reading '1000 ft', and the standard MapLibre attribution/compass controls) all remained rendered and legible. No blank/broken tiles were observed at any zoom level reached.",
+        "boundary_layer_present": "YES, and this IS the key difference from BSA Finder. At the default State:TX/County:Austin view, a thick BLACK county boundary polygon outline is clearly rendered over the base map, distinct from any street/label baked into the OSM raster tiles themselves (the OSM base tiles under BSA Finder never render a black administrative boundary of this weight/style). The map panel also has a real Legend (collapsible, 'Legend' heading) listing 'Cell Points' / 'GT Points' and a 7-bucket color-coded scale ('0 < 3 (m)' through '>= 300 (m)'), plus checkboxes for 'Cells' / 'Macro Cells' / 'Horizontal Error Distances' / 'Drive Test Routes' layer toggles, and a 'Fix Coloring Metric' radio group (MLPRadius / HorzError). None of this exists on the BSA Finder map.",
+        "boundary_layer_network_signal": "NOT FOUND as a discrete fetched GeoJSON/vector-tile/topojson network response despite deliberately watching all responses for '.geojson', 'topojson', '.pbf', 'boundary', 'county', 'polygon' substrings and inspecting bodies for 'POLYGON'/'MULTIPOLYGON' WKT during zoom interactions. All network map-tile traffic observed was still plain tile.openstreetmap.org raster PNGs. This means the boundary polygon is most likely added to the MapLibre GL map programmatically (e.g. via map.addSource with GeoJSON data already embedded in a bundled static asset or computed client-side from a small filter-derived response we didn't happen to capture), not via a discrete XHR/fetch this discovery could isolate as a strong network-response validation signal.",
+        "honest_conclusion_on_validation_strength": "The boundary IS real and visually/DOM-confirmable (legend + filter-driven boundary distinct from BSA Finder's point-only map), but -- unlike CADM-LPM-2825's OpenSearch-response-based validation -- there is no equally strong 'raw JSON with polygon coordinates' network artifact discovery could isolate for this specific layer. test-writer-agent should treat 'boundary displayed' as a canvas/DOM-observable-but-not-network-provable assertion (e.g., screenshot diffing, or asserting the Legend/'Cells'/'Macro Cells' controls and State/County filter pills are present, which are real DOM elements), and should not fabricate a network-response assertion for the boundary geometry itself."
+      }
+    }
+  ],
+  "locators": {
+    "login": {
+      "username": "page.get_by_placeholder('Username')",
+      "password": "page.get_by_placeholder('Password')",
+      "submit": "page.get_by_test_id('submit') (fallback: page.locator('button', has_text='Log in').first) -- get_by_role('button', name='Log in', exact=True) was tried and reliably timed out/never fired the login in this environment even though the button is visibly labeled 'Log in'; get_by_test_id('submit') (confirmed present from CADM-LPM-2825 discovery) is the reliable locator.",
+      "note": "Login was flaky/intermittent across repeated script runs in this session -- some runs redirected back to the login page mid-navigation for no code-visible reason (session/token churn under repeated automation, not a UI locator problem). test-writer-agent and test-runner-agent should build in a re-login/retry guard rather than assuming a single login lasts the whole test."
+    },
+    "dashboards_listing": {
+      "navigate": "page.goto(base_url + '/app/dashboards#/list')",
+      "position_finder_tile": "page.get_by_text('Position Finder', exact=True)",
+      "adhoc_accuracy_tile": "page.get_by_text('Ad hoc Accuracy Analysis', exact=True)",
+      "detailed_map_view_tile": "page.get_by_text('Detailed Map View', exact=True) -- NOTE: this locator hung/timed out (30s) when the dashboards-listing search box was used to filter first; it worked when reached via direct saved-object id URL instead. If test-writer-agent needs to click the tile from the listing UI (rather than a direct URL), it should scroll/paginate to find it since the listing is paginated (21+ dashboards across 2 pages) and not rely on the listing's free-text search box, whose filtering behavior was inconsistent during discovery.",
+      "search_box_placeholder": "page.get_by_placeholder(re.compile('Search', re.I)) -- present but filtering via Enter did not reliably narrow the list during discovery; treat as unreliable."
+    },
+    "detailed_map_button_on_source_dashboards": {
+      "locator": "page.get_by_role('button', name='Detailed Map', exact=True)",
+      "found": true,
+      "state": "disabled by default; requires a row selection with populated ground-truth coordinates to enable -- NOT achievable with currently available data (see components/navigation_mechanism_from_* above)",
+      "row_selection_checkbox_locator": "page.get_by_role('checkbox', name=re.compile('Select row')) e.g. aria-label='Select row 0'"
+    },
+    "detailed_map_view_dashboard": {
+      "zoom_in": "page.get_by_role('button', name='Zoom in')",
+      "zoom_out": "page.get_by_role('button', name='Zoom out')",
+      "state_filter_pill": "page.get_by_text('State: TX') (dashboard's own saved default filter, structural -- text-based, no stable test-id found)",
+      "county_filter_pill": "page.get_by_text('County: Austin') (dashboard's own saved default filter)",
+      "legend_heading": "page.get_by_text('Legend', exact=True)",
+      "cells_checkbox": "page.get_by_text('Cells', exact=True) (checkbox label, no stable test-id found -- structural locator noted deliberately)",
+      "note_on_stability": "No data-test-subj or similar stable attribute was found on the map panel's side-filter controls (Cells/Macro Cells checkboxes, Reference Date, Cell Technology/Cell Filter/Transaction Technology selects, Fix Coloring Metric radios); these are text/label-based locators only, consistent with the pattern already documented in CADM-LPM-2825's discovery for this application's EUI-based forms."
+    }
+  },
+  "initial_data": {
+    "dashboards_listing_total_count": 21,
+    "dashboards_listing_pages": 2,
+    "full_dashboard_title_list_from_api": [
+      "Accuracy Analysis Dashboard", "Ad hoc Accuracy Analysis", "BSA Finder", "CDR Dashboard",
+      "Detailed Map - LBS", "Detailed Map View", "Enhanced Accuracy Analysis Dashboard",
+      "File Upload Statistics Dashboard", "KPI Distribution", "KPI Distribution - LBS",
+      "KPI Drilldown", "KPI Drilldown - LBS", "KPI Trending", "KPI Trending - LBS",
+      "LRA Phase2 County  Dashboard", "PSAP Finder", "Performance Monitoring",
+      "Performance Monitoring - LBS", "Phase2 County Dashboard", "Position Finder",
+      "Position Finder - LBS", "Reporting Dashboard", "TDR and CDR Data Integrity"
+    ],
+    "position_finder_default_state": "0 result rows with default now-1y..now time filter and no Search Criteria set; 500 result rows (grid-capped) once time filter widened to 2000-2030.",
+    "adhoc_accuracy_default_state": "500 result rows with default 'Last 1 year' time filter, no criteria set.",
+    "detailed_map_view_default_state": "Opens with saved default filters State:TX, County:Austin pre-applied, showing a real county boundary polygon and dozens of colored point markers (Cell Points / GT Points) across two panel rows within Austin County, TX."
+  },
+  "map_or_visual_components": {
+    "detailed_map_view": {
+      "is_maplibregl": true,
+      "tile_source": "tile.openstreetmap.org (raster XYZ)",
+      "boundary_layer_present": true,
+      "boundary_layer_description": "Black county polygon outline (Austin County, TX at default state), visually distinct from BSA Finder's point-only map; not confirmed via a discrete network vector-tile/GeoJSON response (see components.map_component above for full honest caveat)",
+      "zoom_levels_observed": [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16],
+      "zoom_in_control": "page.get_by_role('button', name='Zoom in')",
+      "zoom_out_control": "page.get_by_role('button', name='Zoom out')",
+      "zoom_observation_method": "Parse {z} from tile.openstreetmap.org/{z}/{x}/{y}.png request URLs (same technique as CADM-LPM-2827)"
+    }
+  },
+  "console_errors": [
+    "Executing inline script violates the following Content Security Policy directive 'script-src 'unsafe-eval' 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-75XtnrpDA0UHDMcl7S8lvswryIOd0RqgacRh0AMOgdk='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized) (multiple occurrences, consistent with CADM-LPM-2825/2827 discoveries -- known benign pattern from a background 401'd bootstrap call, not something the tested dashboards depend on)"
+  ],
+  "page_errors": [],
+  "failed_requests": [],
+  "http_errors": [
+    {"note": "Same recurring set of 401s on /api/ism/accountInfo, /api/v1/restapiinfo, /api/v1/configuration/account*, /api/v1/auth/*, /api/role-base-button-settings as documented in CADM-LPM-2827-discovery.json; consistent across this session too and not tied to Detailed Map View specifically."}
+  ],
+  "ambiguities": [
+    "'Accuracy Analysis - Detailed Analysis' (one of the three named Navigation Sources in the test case) DOES NOT EXIST as a dashboard in this environment under that title or any close variant. The two real, closest dashboards ('Accuracy Analysis Dashboard' and 'Enhanced Accuracy Analysis Dashboard') do not contain a 'Detailed Map' drill-through button. test-writer-agent must not fabricate a navigation path for this source; it should be documented as unavailable/not-applicable, consistent with the test case's own Known Ambiguity 'does not specify whether navigation from all three source dashboards is mandatory'.",
+    "The target dashboard's real title is 'Detailed Map View' (no trailing 'Dashboard'), a naming-convention mismatch with the test case's 'Detailed Map View Dashboard', matching the pattern already seen in CADM-LPM-2825 ('BSA Finder Custom Criteria' vs the test case's looser prose).",
+    "CRITICAL FINDING: the real, in-app 'Detailed Map' drill-through button that both existing source dashboards (Position Finder, Ad hoc Accuracy Analysis) expose is disabled by default and could not be enabled during discovery -- it appears gated on the selected result row having non-null Ground Truth (GTLat/GTLon) coordinates, and no record found across 500-row samples, multiple time ranges (default and widened 2000-2030), and all available Search Criteria/Test Location filter combinations had such ground-truth coordinates populated in this environment. This means test steps 1-2 ('Open one of the supported source dashboards' -> 'Navigate to the Detailed Map View Dashboard') could NOT be exercised end-to-end live via the documented UI drill-through with any test data discovery could find. This directly touches the test case's own precondition 'Map data is available' -- which, for the *drill-through* mechanism specifically, does not currently hold for either real source dashboard in this environment.",
+    "Because of the above, discovery instead reached the Detailed Map View dashboard directly via its saved-object id to still gather real map/zoom/boundary data for steps 3-9 of the test case (map displayed, states/counties visible, boundaries displayed, zoom in/out). This is an honest deviation from the documented navigation path and must be flagged to test-writer-agent: any automated test built on this discovery should either (a) test steps 3-9 by navigating directly to the Detailed Map View dashboard URL/id and clearly document that this bypasses the real row-selection drill-through because no qualifying data exists, or (b) mark steps 1-2 as blocked/skipped with an honest 'Test data problem' classification rather than asserting a drill-through that cannot currently be exercised.",
+    "'Boundaries are accurate' (test case Known Ambiguity, unchanged from the source test case) still has no defined reference dataset here either; discovery only confirms a boundary polygon is genuinely rendered (distinct from BSA Finder), not that its shape is geometrically correct.",
+    "No minimum/maximum zoom level is specified by the test case (unchanged known ambiguity); discovery observed real zoom levels 5 through 16 after 5 zoom-in clicks on Detailed Map View, comparable to the 5-22 range seen on BSA Finder in CADM-LPM-2827.",
+    "The boundary layer's rendering could not be tied to a discrete, capturable network response containing polygon geometry (see map_or_visual_components / components.map_component for the full explanation) -- unlike CADM-LPM-2825's strong OpenSearch-response-based validation signal, 'boundary displayed' here is best validated via DOM/visual signals (Legend, State/County filter pills, Cells/Macro Cells layer toggles) rather than a raw JSON payload.",
+    "Login/session behavior was intermittently flaky during this discovery session (some navigations unexpectedly bounced back to the login page mid-script with no application error surfaced); this is noted as an environment characteristic test-runner-agent should be prepared to handle with retries, not evidence of a locator problem."
+  ],
+  "blocking_issues": []
+}

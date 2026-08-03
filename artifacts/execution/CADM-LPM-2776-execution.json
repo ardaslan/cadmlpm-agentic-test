@@ -1,0 +1,95 @@
+{
+  "test_case_id": "CADM-LPM-2776",
+  "overall_status": "FAILED",
+  "parameter_results": {
+    "test_detailed_map_view_shows_map_boundaries_and_supports_zoom": "PASSED",
+    "test_detailed_map_button_is_disabled_no_ground_truth_data[wide_range]": "FAILED",
+    "test_detailed_map_button_is_disabled_no_ground_truth_data[narrow_range]": "FAILED"
+  },
+  "initial_result_count": null,
+  "filtered_result_count": null,
+  "assertions": [
+    {
+      "test": "test_detailed_map_view_shows_map_boundaries_and_supports_zoom",
+      "assertion": "map canvas is visible after direct navigation to Detailed Map View (saved-object id a65deab0-cc8a-11ee-b442-8f3e8755134d)",
+      "result": "PASSED"
+    },
+    {
+      "test": "test_detailed_map_view_shows_map_boundaries_and_supports_zoom",
+      "assertion": "State: TX filter pill is visible (states/counties visible)",
+      "result": "PASSED"
+    },
+    {
+      "test": "test_detailed_map_view_shows_map_boundaries_and_supports_zoom",
+      "assertion": "County: Austin filter pill is visible (states/counties visible)",
+      "result": "PASSED"
+    },
+    {
+      "test": "test_detailed_map_view_shows_map_boundaries_and_supports_zoom",
+      "assertion": "'Legend' heading is visible (boundary/layer-driven map view)",
+      "result": "PASSED"
+    },
+    {
+      "test": "test_detailed_map_view_shows_map_boundaries_and_supports_zoom",
+      "assertion": "'Cells' layer-toggle checkbox is visible",
+      "result": "PASSED"
+    },
+    {
+      "test": "test_detailed_map_view_shows_map_boundaries_and_supports_zoom",
+      "assertion": "zoom level >= 16 reachable via Zoom in control (observed via tile.openstreetmap.org/{z}/{x}/{y}.png requests)",
+      "result": "PASSED"
+    },
+    {
+      "test": "test_detailed_map_view_shows_map_boundaries_and_supports_zoom",
+      "assertion": "map remains visible after zooming in",
+      "result": "PASSED"
+    },
+    {
+      "test": "test_detailed_map_view_shows_map_boundaries_and_supports_zoom",
+      "assertion": "zooming out reaches a lower zoom level than the max reached zooming in",
+      "result": "PASSED"
+    },
+    {
+      "test": "test_detailed_map_view_shows_map_boundaries_and_supports_zoom",
+      "assertion": "map remains visible after zooming out",
+      "result": "PASSED"
+    },
+    {
+      "test": "test_detailed_map_button_is_disabled_no_ground_truth_data[wide_range]",
+      "assertion": "'Detailed Map' button is present on Position Finder",
+      "result": "PASSED"
+    },
+    {
+      "test": "test_detailed_map_button_is_disabled_no_ground_truth_data[wide_range]",
+      "assertion": "'Detailed Map' button becomes enabled after selecting row 0 (step 1-2 drill-through exercisable)",
+      "result": "FAILED",
+      "detail": "Button remained disabled after row selection, confirming discovery's finding: no sampled record (500 rows, widened 2000-2030 time range) has populated ground-truth GTLat/GTLon coordinates. Test intentionally fails via pytest.fail to document this as a real, honest finding rather than being silently skipped or worked around."
+    },
+    {
+      "test": "test_detailed_map_button_is_disabled_no_ground_truth_data[narrow_range]",
+      "assertion": "'Detailed Map' button is present on Ad hoc Accuracy Analysis",
+      "result": "PASSED"
+    },
+    {
+      "test": "test_detailed_map_button_is_disabled_no_ground_truth_data[narrow_range]",
+      "assertion": "'Detailed Map' button becomes enabled after selecting row 0 (step 1-2 drill-through exercisable)",
+      "result": "FAILED",
+      "detail": "Button remained disabled after row selection, confirming discovery's finding: no sampled record (500 rows, default 'Last 1 year' time range) has populated ground-truth GTLat/GTLon coordinates. Test intentionally fails via pytest.fail to document this as a real, honest finding rather than being silently skipped or worked around."
+    }
+  ],
+  "console_errors": [],
+  "page_errors": [],
+  "failed_requests": [],
+  "http_errors": [],
+  "failure_classification": "Test data problem",
+  "last_successful_step": "test_detailed_map_view_shows_map_boundaries_and_supports_zoom fully passed (map displayed, state/county boundaries visible via filter pills/Legend/Cells checkbox, zoom in reaches >=16, zoom out reaches a lower level -- test case steps 3-9), reached via the same direct saved-object-id navigation discovery itself had to use. The two test_detailed_map_button_is_disabled_no_ground_truth_data scenarios (wide_range: Position Finder, narrow_range: Ad hoc Accuracy Analysis) failed as intentionally designed: the real 'Detailed Map' drill-through button is present on both real source dashboards but stays disabled in every configuration because no result record currently available in this environment has populated ground-truth (GTLat/GTLon) coordinates, so test case steps 1-2 (open source dashboard -> navigate to Detailed Map View Dashboard via the button) cannot be exercised end-to-end with live data. This is a confirmed environment/test-data limitation, not an automation defect -- no locator, wait-strategy, or navigation bug was found; re-running discovery would be required to detect if ground-truth-bearing data becomes available.",
+  "screenshots": [
+    "artifacts/screenshots/tests_test_cadm_lpm_2776_py_test_detailed_map_button_is_disabled_no_ground_truth_data_chromium-wide_range.png",
+    "artifacts/screenshots/tests_test_cadm_lpm_2776_py_test_detailed_map_button_is_disabled_no_ground_truth_data_chromium-narrow_range.png"
+  ],
+  "traces": [
+    "artifacts/traces/tests_test_cadm_lpm_2776_py_test_detailed_map_button_is_disabled_no_ground_truth_data_chromium-wide_range.zip",
+    "artifacts/traces/tests_test_cadm_lpm_2776_py_test_detailed_map_button_is_disabled_no_ground_truth_data_chromium-narrow_range.zip"
+  ],
+  "videos": []
+}
