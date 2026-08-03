@@ -1,0 +1,34 @@
+{
+  "test_case_id": "CADM-LPM-2773",
+  "overall_status": "PASSED",
+  "parameter_results": {
+    "test_technology_and_area_criteria_filters[wide_range]": "PASSED",
+    "test_technology_and_area_criteria_filters[narrow_range]": "PASSED",
+    "test_reset_filters_clears_search_criteria[wide_range]": "PASSED",
+    "test_reset_filters_clears_search_criteria[narrow_range]": "PASSED",
+    "test_reference_date_component_discovery_only": "PASSED",
+    "test_generate_audit_report[wide_range]": "PASSED",
+    "test_generate_audit_report[narrow_range]": "PASSED"
+  },
+  "initial_result_count": null,
+  "filtered_result_count": null,
+  "assertions": [
+    "test_technology_and_area_criteria_filters: initial raw record count > 0 and map visible before filtering",
+    "test_technology_and_area_criteria_filters: Technology filter result count <= initial count and every hit's Technology field matches the applied filter; map remains visible",
+    "test_technology_and_area_criteria_filters: Area Criteria (category+value) filter result count <= Technology-only count; every hit still matches Technology and matching Area Criteria source field; map remains visible; rendered item count >= 1",
+    "test_reset_filters_clears_search_criteria: Search Criteria Technology and Area Criteria category values match applied filters before Reset Filters is clicked",
+    "test_reset_filters_clears_search_criteria: Search Criteria Technology and Area Criteria category values revert to '' after Reset Filters is clicked",
+    "test_reference_date_component_discovery_only: 'Reference Date' heading and date input control are present; default date value matches discovery-observed default",
+    "test_generate_audit_report: POST /api/cadm-lpm/generate-audit-report response contains a non-empty reportId and reportName equal to the submitted Report Name",
+    "test_generate_audit_report: request payload's bsaAuditReportOptionsDto.technology equals the previously selected Report Generation Technology filter"
+  ],
+  "console_errors": [],
+  "page_errors": [],
+  "failed_requests": [],
+  "http_errors": [],
+  "failure_classification": "",
+  "last_successful_step": "test_generate_audit_report[narrow_range] completed: Generate Report POST response and request payload validated",
+  "screenshots": [],
+  "traces": [],
+  "videos": []
+}

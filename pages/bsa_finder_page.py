@@ -140,6 +140,117 @@ class BsaFinderPage:
         )
         panel.get_by_role("button", name="Reset Filters").click()
 
+    # ---- Search Criteria panel (Technology / Area Criteria / Reset) -----
+
+    def _panel_by_heading(self, heading_text: str):
+        """Scope to the [data-test-subj='embeddablePanel'] whose
+        dashboardPanelTitle matches `heading_text`, the same pattern
+        documented/used throughout artifacts/discovery/CADM-LPM-2773-discovery.json
+        to disambiguate the two "Technology" selects and two "Reset
+        Filters" buttons that exist on this dashboard."""
+        return self.page.locator("[data-test-subj='embeddablePanel']").filter(
+            has=self.page.locator("[data-test-subj='dashboardPanelTitle']", has_text=heading_text)
+        )
+
+    def search_criteria_technology_select(self):
+        """Search Criteria panel's Technology select (options: Select../5G/
+        CDMA/LTE, default ''). Structural locator (no test-id) per
+        discovery: first <select> in the Search Criteria panel."""
+        return self._panel_by_heading("Search Criteria").locator("select").nth(0)
+
+    def select_search_criteria_technology(self, value: str):
+        self.search_criteria_technology_select().select_option(value)
+
+    def get_search_criteria_technology_value(self) -> str:
+        return self.search_criteria_technology_select().input_value()
+
+    def area_criteria_category_select(self):
+        """Search Criteria panel's Area Criteria category select (options:
+        Select../FCC Compliance Area/Network Area/Decoded Market/KPI
+        Region/BSA Region). Structural locator: second <select> in the
+        Search Criteria panel."""
+        return self._panel_by_heading("Search Criteria").locator("select").nth(1)
+
+    def get_area_criteria_category_value(self) -> str:
+        return self.area_criteria_category_select().input_value()
+
+    def select_area_criteria_category(self, category: str):
+        """Choosing a category alone does not trigger a search (confirmed
+        by discovery); it only reveals the category-specific secondary
+        value select(s)."""
+        self.area_criteria_category_select().select_option(category)
+
+    def area_criteria_value_select_for(self, category: str, value: str):
+        """Return the secondary Area Criteria value <select> that is
+        actually visible after choosing `category`, matched by containing
+        `value` as one of its options. All secondary selects for all
+        categories are simultaneously present in the DOM (CSS-shown/hidden
+        per discovery's documented ambiguity), so callers must select only
+        the one that is currently visible."""
+        panel = self._panel_by_heading("Search Criteria")
+        candidates = panel.locator("select").filter(has=self.page.locator(f"option[value='{value}']"))
+        visible = candidates.locator("visible=true")
+        return visible
+
+    def select_area_criteria_value(self, category: str, value: str):
+        """Select the category, wait for its secondary value select to
+        become visible, then choose `value` in it. Selecting a concrete
+        value is what actually triggers a new results search (confirmed
+        by discovery)."""
+        self.select_area_criteria_category(category)
+        value_select = self.area_criteria_value_select_for(category, value)
+        expect(value_select.first).to_be_visible(timeout=10000)
+        value_select.first.select_option(value)
+
+    def reset_search_criteria_filters(self):
+        """The Search-Criteria-scoped Reset Filters button (distinct from
+        the BSA Finder Custom Criteria panel's own Reset Filters button;
+        discovery confirmed exactly 2 such buttons exist on the dashboard,
+        disambiguated here by panel heading)."""
+        self._panel_by_heading("Search Criteria").get_by_role("button", name="Reset Filters").click()
+
+    # ---- Report Generation panel ----------------------------------------
+
+    def report_generation_technology_select(self):
+        """Report Generation panel's Technology select (html id='technology',
+        options: LTE/5G/LTE_5G, default 'LTE'). This is a distinct control
+        from the Search Criteria panel's Technology select -- see
+        discovery's ambiguities/test_case_mapping notes."""
+        return self._panel_by_heading("Report Generation").locator("select#technology")
+
+    def select_report_generation_technology(self, value: str):
+        self.report_generation_technology_select().select_option(value)
+
+    def get_report_generation_technology_value(self) -> str:
+        return self.report_generation_technology_select().input_value()
+
+    def report_name_input(self):
+        return self._panel_by_heading("Report Generation").locator("input[type='text']")
+
+    def fill_report_name(self, name: str):
+        self.report_name_input().fill(name)
+
+    def generate_report_button(self):
+        return self._panel_by_heading("Report Generation").get_by_role("button", name="Generate Report")
+
+    def click_generate_report_and_wait_for_response(self) -> tuple[dict, dict | None]:
+        """Clicks Generate Report and captures the deterministic POST
+        /api/cadm-lpm/generate-audit-report request payload and response
+        body (both parsed JSON; request payload is None if it wasn't valid
+        JSON). Discovery confirmed this POST (200, {reportName, reportId})
+        is the strongest deterministic signal available -- the follow-up
+        completion-polling endpoint (.../archive-reports/{reportId}/exists)
+        stayed pending (202) for 60s across two live discovery attempts, so
+        we do not wait for report completion here."""
+        with self.page.expect_response(
+            lambda resp: "/api/cadm-lpm/generate-audit-report" in resp.url and resp.status < 400,
+            timeout=30000,
+        ) as response_info:
+            self.generate_report_button().click()
+        response = response_info.value
+        request_payload = response.request.post_data_json
+        return response.json(), request_payload
+
     # ---- Reference Date --------------------------------------------------
 
     def reference_date_input(self):
@@ -271,7 +382,7 @@ class BsaFinderPage:
 
     # ---- Network-backed validation --------------------------------------
 
-    def wait_for_search_response(self, action):
+    def wait_for_search_response(self, action, _retries=2):
         """Trigger `action` (a no-arg callable) and capture the resulting
         POST /internal/search/opensearch response as parsed JSON.
 
@@ -280,14 +391,29 @@ class BsaFinderPage:
         strongest available source to validate that filtered records match
         the applied criteria and that their coordinates reached the map,
         since the map itself is a WebGL canvas with no DOM markers.
+
+        Occasionally the captured response's body becomes unavailable by
+        the time .json() is called ("No data found for resource with given
+        identifier" -- a transient CDP/browser-side eviction, not an
+        application behavior). That is retried a bounded number of times by
+        re-running `action` and re-arming the wait, rather than treated as
+        a hard failure on the first occurrence.
         """
-        with self.page.expect_response(
-            lambda resp: SEARCH_RESPONSE_URL_SUBSTRING in resp.url and resp.status < 400,
-            timeout=30000,
-        ) as response_info:
-            action()
-        response = response_info.value
-        return response.json()
+        last_error = None
+        for attempt in range(_retries + 1):
+            try:
+                with self.page.expect_response(
+                    lambda resp: SEARCH_RESPONSE_URL_SUBSTRING in resp.url and resp.status < 400,
+                    timeout=30000,
+                ) as response_info:
+                    action()
+                response = response_info.value
+                return response.json()
+            except Exception as exc:
+                last_error = exc
+                if attempt == _retries:
+                    raise
+        raise last_error
 
     @staticmethod
     def extract_hits(search_response_json: dict) -> list:

@@ -1,0 +1,208 @@
+{
+  "test_case_id": "CADM-LPM-2773",
+  "application_url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/",
+  "login_required": true,
+  "target_page": "BSA Finder dashboard",
+  "login_flow": {
+    "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/app/login?",
+    "username_locator": "page.get_by_placeholder('Username')",
+    "password_locator": "page.get_by_placeholder('Password')",
+    "submit_locator": "page.locator('button', has_text='Log in').first (or page.get_by_role('button', name='Log in', exact=True) once fully rendered)",
+    "note": "get_by_test_id('user-name')/('password')/('submit') used successfully in CADM-LPM-2825's discovery did NOT work reliably in this run (Locator.fill timeout) -- the login form only exposes placeholder text 'Username'/'Password' and a plain <button> with text 'Log in', no stable test-id was found live this time. Recorded here as the more reliable locator for this run; test-writer-agent should try test-id first per priority order but have this placeholder-based fallback documented.",
+    "post_login_url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/app/home#/"
+  },
+  "bsa_finder_navigation": {
+    "method": "After login, dismiss the 'Introducing new OpenSearch Dashboards look & feel' modal via page.get_by_role('button', name='Dismiss', exact=True), then navigate directly to the Dashboards listing URL (https://<base>/app/dashboards#/list?_g=(filters:!(),refreshInterval:(pause:!t,value:0),time:(from:now-15m,to:now))) and click page.get_by_role('link', name='BSA Finder', exact=True).",
+    "note": "Clicking a generic 'Dashboards' nav link/hamburger-menu-toggle sequence (as used for CADM-LPM-2825/2827) was flaky/timed out in this live run; going straight to the dashboards list URL was reliable. The resulting dashboard URL matches the one recorded in CADM-LPM-2825 (https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/app/dashboards#/view/25355f50-5619-11ee-98f8-5bd69a7a85d4?...).",
+    "resulting_url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/app/dashboards#/view/25355f50-5619-11ee-98f8-5bd69a7a85d4?_g=(filters:!(),refreshInterval:(pause:!t,value:0),time:(from:'2025-09-09T00:00:00.000Z',to:'2025-09-09T00:00:00.000Z'))&_a=(description:'',filters:!(),fullScreenMode:!f,options:(hidePanelTitles:!f,useMargins:!t),query:(language:kuery,query:''),timeRestore:!t,title:'BSA%20Finder',viewMode:view)",
+    "dashboard_panel_titles": [
+      "Dashboard panel: Reference Date\nReference Date",
+      "Dashboard panel: Report Generation\nReport Generation",
+      "Dashboard panel: Search Criteria\nSearch Criteria",
+      "Dashboard panel: BSA Finder Custom Criteria\nBSA Finder Custom Criteria",
+      "Dashboard panel: BSA Finder Results\nBSA Finder Results",
+      "Dashboard panel: Version\nVersion"
+    ]
+  },
+  "components": [
+    {
+      "name": "Search Criteria - Technology select",
+      "panel": "Search Criteria",
+      "control_type": "select (single-select, EuiSelect)",
+      "label": "Technology",
+      "options": ["Select..", "5G", "CDMA", "LTE"],
+      "default_value": "",
+      "locator": "page.locator(\"[data-test-subj='embeddablePanel']\").filter(has=page.locator(\"[data-test-subj='dashboardPanelTitle']\", has_text='Search Criteria')).locator('select').nth(0)",
+      "locator_stability_note": "No test-id/aria-label on the <select> itself; located structurally as 'the first <select> inside the panel whose heading text is Search Criteria'. Its generated DOM id (e.g. 'i612cca11-8f10-11f1-9195-87c38719efc2') is a random/session-specific EUI id and NOT stable across page loads, so it must not be used as a locator.",
+      "confirmed_change_triggers_search": true,
+      "confirmed_by": "Selecting 'LTE' from this select fired a new POST /internal/search/opensearch request (confirmed empirically); item count text remained '500 items' (the grid caps rendered/returned hits at 500, same behavior as CADM-LPM-2825)."
+    },
+    {
+      "name": "Report Generation - Technology select",
+      "panel": "Report Generation",
+      "control_type": "select (single-select, EuiSelect)",
+      "label": "Technology",
+      "html_id": "technology",
+      "options": ["LTE", "5G", "LTE_5G"],
+      "default_value": "LTE",
+      "locator": "page.locator('select#technology') scoped inside the Report Generation panel, e.g. page.locator(\"[data-test-subj='embeddablePanel']\").filter(has=page.locator(\"[data-test-subj='dashboardPanelTitle']\", has_text='Report Generation')).locator('select#technology')",
+      "locator_stability_note": "This select DOES have a stable, human-readable html id ('technology') unlike the Search Criteria Technology select -- this is a genuinely distinct control from the Search Criteria panel's Technology select (different DOM node, different id, different options list: this one has no 'Select..' placeholder option and defaults to 'LTE', not empty).",
+      "test_case_mapping": "Test case step 12 ('Select a valid Technology option', immediately preceding step 13 'Click Generate Report') refers to THIS Report Generation panel Technology select, not the Search Criteria one, because it is the field co-located with the Generate Report button. Steps 2-3 ('Select a valid option from the Technology field' / 'Apply the Technology filter') refer to the Search Criteria panel's Technology select, since that is the one that filters the results table/map (confirmed to trigger /internal/search/opensearch); the Report Generation Technology select has no independent 'Apply' action and does not itself trigger a search -- it only feeds the Generate Report call."
+    },
+    {
+      "name": "Area Criteria select",
+      "panel": "Search Criteria",
+      "control_type": "select (single-select, EuiSelect) -- selects WHICH area-criteria category to filter by; selecting a category then reveals one or more secondary value select(s) specific to that category",
+      "label": "Area Criteria",
+      "options": ["Select..", "FCC Compliance Area", "Network Area", "Decoded Market", "KPI Region", "BSA Region"],
+      "default_value": "",
+      "locator": "page.locator(\"[data-test-subj='embeddablePanel']\").filter(has=page.locator(\"[data-test-subj='dashboardPanelTitle']\", has_text='Search Criteria')).locator('select').nth(1)",
+      "locator_stability_note": "Same structural-locator caveat as the Search Criteria Technology select -- no test-id, located by position within the panel.",
+      "all_5_options_present": true,
+      "confirmation_note": "All 5 Area Criteria options named in the test case's Criteria section (FCC Compliance Area, Network Area, Decoded Market, BSA Region, KPI Region) exist for real, verbatim, in this select -- a 1:1 match. This differs from other test cases in this project that had partial/mismatched criteria lists.",
+      "secondary_value_selects_by_category": {
+        "note": "Choosing a category in this select does not itself trigger a search (confirmed: selecting 'KPI Region' alone produced zero new /internal/search/opensearch calls). A search is only triggered once a concrete VALUE is chosen in the secondary select that appears for that category (confirmed for KPI Region -> selecting 'Great Lakes KPI Region' fired a new /internal/search/opensearch call).",
+        "KPI Region -> secondary select options": ["Select..", "Great Lakes KPI Region", "North Central KPI Region", "North EAST KPI Region", "Pacific KPI Region", "South Central KPI Region", "South East KPI Region"],
+        "BSA Region -> secondary select options (city-based names, 56 total)": ["Select..", "Alaska", "Albuquerque", "Atlanta", "Austin", "Bismarck", "BocaRaton", "Boise", "Carolinas", "CentralIllinois", "Chicago", "Cincinnati", "Cleveland", "Dallas", "Denver", "DesMoines", "Detroit", "Dublin", "Eugene", "Fargo", "Hawaii", "Houston", "Indianapolis", "Jacksonville", "Kansas", "LasVegas", "LosAngeles", "Louisville", "Milwaukee", "Minneapolis", "Montana", "Nashville", "NewEnglandEast", "NewEnglandWest", "NewJersey", "NewOrleans", "NYMetro", "Omaha", "Orlando", "Philadelphia", "Phoenix", "Pittsburgh", "Portland", "Rockford", "Sacramento", "SaltLake", "SanDiego", "SanFrancisco", "Seattle", "Southbend", "SouthCentral", "SouthDakora", "Spokane", "StLouis", "Tampa", "UpstateNY", "Virginia", "Washington"],
+        "Decoded Market -> revealed selects (State/County pair; State options are all 50 states + DC/territories, County options empty ('Select..' only) until a State is chosen)": true,
+        "Network Area -> revealed selects": "Top Cellular Market Area (options: Top 25 CMAs, Top 50 CMAs) and Specific CMA (options: CMA001..CMA050)",
+        "FCC Compliance Area -> revealed selects": "Monitoring Region (options: Atlanta, Chicago, Denver, NewYork, Philadelphia, SF_SF) plus State/County pair",
+        "ambiguity": "All secondary selects for all 5 categories were present simultaneously in the DOM after any single category choice (they are all rendered in the panel, likely CSS-shown/hidden by category, not conditionally mounted) -- the DOM dump used to enumerate options queried ALL <select> elements in the Search Criteria panel at once rather than only the ones visibly relevant to 'KPI Region', so the option lists for Decoded Market/Network Area/FCC Compliance Area's secondary selects above were captured incidentally, not from an isolated per-category check. test-writer-agent should verify visibility (not just DOM presence) of the specific secondary select relevant to whichever category it exercises."
+      }
+    },
+    {
+      "name": "Reset Filters (Search Criteria scope)",
+      "panel": "Search Criteria",
+      "control_type": "button (EuiButtonEmpty)",
+      "label": "Reset Filters",
+      "locator": "page.locator(\"[data-test-subj='embeddablePanel']\").filter(has=page.locator(\"[data-test-subj='dashboardPanelTitle']\", has_text='Search Criteria')).get_by_role('button', name='Reset Filters')",
+      "test_case_mapping": "This is the Reset Filters button test case step 8 refers to: it resets the Search Criteria panel's own Technology and Area Criteria selects (confirmed empirically -- after setting Technology='LTE' and Area Criteria='KPI Region'+'Great Lakes KPI Region' then clicking this button, page.locator(...).input_value() for both the Technology and Area Criteria selects returned '' again).",
+      "confirmed_reset_behavior": "Technology select value after reset: '' (was 'LTE'). Area Criteria select value after reset: '' (was 'KPI Region')."
+    },
+    {
+      "name": "Reset Filters (BSA Finder Custom Criteria scope)",
+      "panel": "BSA Finder Custom Criteria",
+      "control_type": "button (EuiButtonEmpty)",
+      "label": "Reset Filters",
+      "locator": "page.locator(\"[data-test-subj='embeddablePanel']\").filter(has=page.locator(\"[data-test-subj='dashboardPanelTitle']\", has_text='BSA Finder Custom Criteria')).get_by_role('button', name='Reset Filters')",
+      "note": "A second, separately-scoped 'Reset Filters' button exists on the same dashboard (already documented in CADM-LPM-2825-discovery.json), resetting the dual-range/select fields Antenna Latitude/Longitude/Range, TxPower, Network Band, Contains Repeaters, PRS Bandwidth. This test case (CADM-LPM-2773) does not touch that panel's fields, so its Reset Filters button is NOT the one relevant to step 8 -- included here only to disambiguate. There are exactly 2 'Reset Filters' buttons on the whole dashboard, confirmed by page.get_by_role('button', name='Reset Filters').count() == 2."
+    },
+    {
+      "name": "Reference Date picker",
+      "panel": "Reference Date",
+      "control_type": "single-value date picker (react-datepicker via EuiDatePicker), free-text-looking input but with disabled/enabled calendar days",
+      "label": "Reference Date",
+      "default_value": "09/09/2025",
+      "input_placeholder": "Select..",
+      "locator": "page.locator(\"[data-test-subj='embeddablePanel']\").filter(has=page.locator(\"[data-test-subj='dashboardPanelTitle']\", has_text='Reference Date')).locator('input.euiDatePicker')",
+      "same_component_as_CADM_LPM_2825": true,
+      "available_dates_finding": "CRITICAL: In the calendar month view shown by default (September 2025, matching the current value), only ONE day is selectable/enabled: day 9 (i.e. 09/09/2025, the current default value). All other 34 visible day cells in that month view are disabled (.react-datepicker__day--disabled). This was confirmed by counting .react-datepicker__day:not(.react-datepicker__day--disabled):not(.react-datepicker__day--outside-month) == 1, whose only text is '9'.",
+      "implication_for_test_data": "There is currently no OTHER selectable Reference Date in this environment besides the existing default 09/09/2025. Test step 10 ('Select an available date from Reference Date') can only be exercised meaningfully by re-selecting 09/09/2025 itself (a no-op with respect to value change) unless test-writer-agent also navigates to a different calendar month and finds another enabled day -- this was not explored further within this discovery run's time budget. Recorded as an ambiguity below."
+    },
+    {
+      "name": "Report Type select (Audit Report)",
+      "panel": "Report Generation",
+      "control_type": "select (single option only)",
+      "label": "(unlabeled select immediately left of the Generate Report button)",
+      "html_id": "bsaAuditReports",
+      "options": ["Audit Report"],
+      "default_value": "audit-report",
+      "locator": "page.locator('select#bsaAuditReports') scoped inside the Report Generation panel",
+      "note": "Only one report type exists ('Audit Report', value='audit-report'); there is no other option to choose from, so this select cannot be meaningfully changed -- it is effectively fixed/pre-selected."
+    },
+    {
+      "name": "Report Name input",
+      "panel": "Report Generation",
+      "control_type": "text input",
+      "label": "Report Name",
+      "default_value": "",
+      "help_text": "Optional. You can provide a custom name for your report. This will be used as the filename of the report.",
+      "locator": "page.locator(\"[data-test-subj='embeddablePanel']\").filter(has=page.locator(\"[data-test-subj='dashboardPanelTitle']\", has_text='Report Generation')).locator(\"input[type='text']\")"
+    },
+    {
+      "name": "Generate Report button",
+      "panel": "Report Generation",
+      "control_type": "button (EuiButton primary)",
+      "label": "Generate Report",
+      "locator": "page.locator(\"[data-test-subj='embeddablePanel']\").filter(has=page.locator(\"[data-test-subj='dashboardPanelTitle']\", has_text='Report Generation')).get_by_role('button', name='Generate Report')",
+      "confirmed_behavior_on_click": "Clicking it does NOT trigger a browser file download and does NOT open a new tab/window (confirmed: Playwright page.expect_download timed out after 8s with no download event; context 'page' event listener recorded zero new pages). Instead: (1) it fires POST https://<base>/api/cadm-lpm/generate-audit-report with body {reportName, technology,...} and receives 200 with JSON {\"reportName\":\"<name>\",\"reportId\":\"<uuid>\"}; (2) an EuiToast appears with heading 'Report Status', text \"Your report is being generated. A download link will be shown here once it's ready.\" and \"Report Name: <name>\"; (3) the app polls GET https://<base>/api/cadm-lpm/archive-reports/{reportId}/exists roughly every ~2s, which returned HTTP 202 (report not yet ready) on every one of ~30 polls observed over a 60-second window in this environment -- the report never became ready (no 200/download-link) within that window in this run.",
+      "deterministic_assertion_signal": "The strongest deterministic, non-flaky signal available for 'an Audit Report is generated' (test case step 14) is the POST /api/cadm-lpm/generate-audit-report response itself: status 200 and JSON body containing a non-empty 'reportId' (a uuid) and 'reportName' matching what was typed/defaulted. Waiting for the report to actually finish generating (200 from the /exists polling endpoint, or a download link appearing) is NOT reliably deterministic within a normal test timeout in this environment -- it did not complete in 60 seconds in either of two live attempts."
+    }
+  ],
+  "locators": {
+    "note_on_structural_locators": "Both Technology selects and the Area Criteria select (plus its secondary value selects) have no test-id/aria-label/name attribute; they were located via 'nth <select> within the panel whose heading matches text X' (position-based, scoped to a stable panel-title text match). This is documented explicitly per instructions since it is a structural rather than role/label/placeholder/testid locator. The Report Generation panel's Technology select (html id='technology') and Report Type select (html id='bsaAuditReports') DO have stable, human-readable (if auto-generated-looking) html ids that are consistent across page loads (confirmed same ids 'technology'/'bsaAuditReports' across two separate live runs), so those are preferred over the positional locators where available."
+  },
+  "initial_data": {
+    "results_visible_before_any_interaction": true,
+    "initial_item_count_text": "500 items (grid caps rendered/returned hits; true total match count is in the /internal/search/opensearch response's rawResponse.hits.total.value, e.g. 2900080 with no filters applied, matching CADM-LPM-2825's baseline)",
+    "sample_record_technology_field": "5G (from a real hit's _source.Technology in the /internal/search/opensearch response, same sample record documented in CADM-LPM-2825-discovery.json)"
+  },
+  "generated_test_data": {
+    "_note": "Technology, Area Criteria, and Reference Date values below are all taken verbatim from real <select>/<input> options and default values observed live in the app; none were invented.",
+    "technology_search_criteria_value": "LTE",
+    "technology_report_generation_value": "LTE",
+    "area_criteria_category": "KPI Region",
+    "area_criteria_value": "Great Lakes KPI Region",
+    "reference_date_value": "09/09/2025",
+    "report_name": "DiscoveryTestReport"
+  },
+  "map_or_visual_components": {
+    "map_found": true,
+    "is_maplibregl": true,
+    "note": "Same MapLibre GL raster-tile map component already documented in detail in CADM-LPM-2827-discovery.json (candidate_count observation approach). No DOM marker elements to assert on directly; the /internal/search/opensearch response (hits[]._source.AntPoint 'POINT (lon lat)') is the strongest available validation signal for map content, same as CADM-LPM-2825's approach.",
+    "results_grid": {
+      "grid_test_subj": "dataGridWrapper",
+      "virtualized": true,
+      "item_count_display": "'<N> items' text, capped at 500 regardless of true match total",
+      "true_match_count_source": "POST /internal/search/opensearch response body's rawResponse.hits.total.value"
+    }
+  },
+  "network_responses_of_interest": [
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/internal/search/opensearch",
+      "method": "POST",
+      "status": 200,
+      "note": "Fires on Technology (Search Criteria) change and on Area Criteria secondary-value selection (both confirmed live in this discovery run). Same shape as documented in CADM-LPM-2825-discovery.json / CADM-LPM-2825-opensearch_response_sample.json."
+    },
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/cadm-lpm/generate-audit-report",
+      "method": "POST",
+      "status": 200,
+      "sample_body": "{\"reportName\":\"DiscoveryTestReport\",\"reportId\":\"4b1c705d-930d-4e94-ac06-34113eeddedf\"}",
+      "note": "Fired once when Generate Report is clicked. This is the deterministic signal for 'report generation was initiated'."
+    },
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/cadm-lpm/archive-reports/{reportId}/exists",
+      "method": "GET",
+      "status": 202,
+      "note": "Polled repeatedly (~every 2s) after Generate Report is clicked. Returned 202 (not-yet-ready) on every poll observed across two separate ~60s live attempts; a completed report (200 + download availability) was never observed within that window."
+    }
+  ],
+  "console_errors": [
+    "Executing inline script violates the following Content Security Policy directive 'script-src 'unsafe-eval' 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-75XtnrpDA0UHDMcl7S8lvswryIOd0RqgacRh0AMOgdk='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "HttpFetchError: Unauthorized (at core.entry.js, during the brief pre-login/redirect window)"
+  ],
+  "page_errors": [
+    "Unauthorized"
+  ],
+  "failed_requests": [],
+  "http_errors": [
+    {"url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/ism/accountInfo", "status": 401, "method": "POST"},
+    {"url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/v1/restapiinfo", "status": 401, "method": "GET"},
+    {"url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/v1/configuration/account?dataSourceId=", "status": 401, "method": "GET"},
+    {"url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/v1/auth/dashboardsinfo?dataSourceId=", "status": 401, "method": "GET"},
+    {"url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/role-base-button-settings", "status": 401, "method": "GET"},
+    {"url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/v1/auth/type?dataSourceId=", "status": 401, "method": "GET"},
+    {"url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/v1/configuration/account", "status": 401, "method": "GET"},
+    {"url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/v1/configuration/account?dataSourceId=", "status": 401, "method": "GET"}
+  ],
+  "ambiguities": [
+    "Test case's Known Ambiguities already flag: exact Technology/Area Criteria values not specified, combination-vs-independent testing of Area Criteria not specified, report format/filename/download behavior/required fields not specified, and the meaning of 'previously filtered values' given the reset-then-reselect step ordering. This discovery run's own findings sharpen several of these: (1) Report format/download behavior IS now characterized empirically -- Generate Report triggers an async server-side job (POST returns a reportId, then polling GET .../exists which stayed at 202/pending for 60+ seconds in two separate live attempts) with NO direct browser download or new tab observed; there is no confirmed way to deterministically observe a *completed*, downloadable Audit Report within a normal test timeout in this environment. test-writer-agent should assert on the POST response (200 + reportId) and the 'Report Status' toast text, and treat actually completing/downloading the report as an out-of-scope or separately-flagged assertion, per this project's rule against inventing unconfirmed behavior.",
+    "There are TWO distinct Technology selects on this dashboard: one in the 'Search Criteria' panel (options: Select../5G/CDMA/LTE, default '', drives the results table/map filter) and one in the 'Report Generation' panel (html id='technology', options: LTE/5G/LTE_5G, default 'LTE', feeds only the Generate Report call). The test case's Criteria section lists only one 'Technology' criterion and doesn't distinguish these two controls; steps 2-3 vs step 12 appear to refer to different ones (see components[].test_case_mapping above) but the test case text alone does not make this explicit -- this is a live-discovery-only finding, not stated in the test case.",
+    "Reference Date: in the current environment, the calendar's default-shown month (September 2025) has only ONE enabled/selectable day (day 9, i.e. the existing default value 09/09/2025); every other day in that month view is disabled. Whether other months contain any other enabled days was not explored within this discovery run's time budget. If no other date is ever selectable, test case step 10 ('Select an available date from Reference Date') can only be satisfied by re-selecting the current default, which would not actually change any filter state -- test-writer-agent should verify this again at write/run time and flag it as a Test data problem/Application defect/Test case ambiguity if confirmed, rather than assuming a value change is possible.",
+    "The Area Criteria select's five sub-flows (FCC Compliance Area, Network Area, Decoded Market, BSA Region, KPI Region) each reveal different secondary field(s) (e.g. State/County, Top CMA/Specific CMA, Monitoring Region, or a direct region-name select) rather than a single uniform 'select one or more values' control. The test case's Criteria section lists the 5 category names as if they were themselves the selectable options, but live behavior requires a two-step selection (category, then a category-specific value) for at least KPI Region and BSA Region. Only the KPI Region path (category + value = 'Great Lakes KPI Region') was empirically confirmed end-to-end to trigger a results-table-affecting network call within this discovery's time budget; the other 4 categories' secondary selects were only enumerated via DOM inspection, not click-tested.",
+    "The Search Criteria panel's Area Criteria select selecting a category alone (e.g. 'KPI Region') does NOT trigger any /internal/search/opensearch call by itself -- only selecting a concrete value in the resulting secondary select does. test-writer-agent must chain both actions (category then value) before asserting any table/map change, not just the category selection implied by test case step 5's wording ('Select one or more valid options from the Area Criteria field')."
+  ],
+  "blocking_issues": []
+}

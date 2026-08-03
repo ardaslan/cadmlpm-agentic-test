@@ -24,7 +24,8 @@
       "Bash(python -m pytest tests/test_cadm_lpm_2826.py::test_map_displays_results_and_supports_zoom -v)",
       "Bash(python -c \"import json; json.load\\(open\\('artifacts/execution/CADM-LPM-2826-execution.json', encoding='utf-8'\\)\\); print\\('valid JSON'\\)\")",
       "Bash(python -m py_compile conftest.py tests/conftest.py tests/test_cadm_lpm_2825.py tests/test_cadm_lpm_2826.py pages/base_page.py pages/login_page.py pages/bsa_finder_page.py scripts/test_case_utils.py scripts/discover_cadm_lpm_2825.py scripts/discover_cadm_lpm_2826.py)",
-      "Bash(python -m py_compile conftest.py tests/conftest.py tests/test_cadm_lpm_2825.py tests/test_cadm_lpm_2827.py pages/base_page.py pages/login_page.py pages/bsa_finder_page.py scripts/test_case_utils.py scripts/discover_cadm_lpm_2825.py scripts/discover_cadm_lpm_2827.py)"
+      "Bash(python -m py_compile conftest.py tests/conftest.py tests/test_cadm_lpm_2825.py tests/test_cadm_lpm_2827.py pages/base_page.py pages/login_page.py pages/bsa_finder_page.py scripts/test_case_utils.py scripts/discover_cadm_lpm_2825.py scripts/discover_cadm_lpm_2827.py)",
+      "Bash(python \"C:\\\\Users\\\\ardaa\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\c--Users-ardaa-OneDrive---Orion-Systems-Integrators--LLC-Desktop-Agentic-Test\\\\82d6b6fd-2654-4b90-8298-9ead5441391f\\\\scratchpad\\\\discover_2773.py\")"
     ],
     "additionalDirectories": [
       "c:\\Users\\ardaa\\OneDrive - Orion Systems Integrators, LLC\\Desktop\\Agentic Test\\.claude"

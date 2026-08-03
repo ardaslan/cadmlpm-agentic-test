@@ -1,0 +1,23 @@
+{
+  "_source": "All values observed live in the running BSA Finder dashboard's real <select>/<input> DOM elements and their default states -- see artifacts/discovery/CADM-LPM-2773-discovery.json components[] for the exact live DOM options each value was taken from. Technology='LTE' and Area Criteria category/value='KPI Region'/'Great Lakes KPI Region' were also confirmed empirically to trigger a new POST /internal/search/opensearch request (i.e. actually change the results filter), not just be present as options.",
+  "datasets": {
+    "wide_range": {
+      "_note": "This test case has no numeric/dual-range controls (unlike CADM-LPM-2825); 'wide_range' here is interpreted as the broadest/most generic real selectable criteria combination confirmed live.",
+      "search_criteria_technology": "LTE",
+      "area_criteria_category": "KPI Region",
+      "area_criteria_value": "Great Lakes KPI Region",
+      "reference_date": "09/09/2025",
+      "report_generation_technology": "LTE",
+      "report_name": "AuditReportWide"
+    },
+    "narrow_range": {
+      "_note": "A second, distinct real Technology value plus a different real Area Criteria category (BSA Region) to exercise a narrower/different combination than wide_range, using values observed live in the same selects.",
+      "search_criteria_technology": "5G",
+      "area_criteria_category": "BSA Region",
+      "area_criteria_value": "Atlanta",
+      "reference_date": "09/09/2025",
+      "report_generation_technology": "5G",
+      "report_name": "AuditReportNarrow"
+    }
+  }
+}
