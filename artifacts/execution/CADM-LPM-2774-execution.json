@@ -1,0 +1,43 @@
+{
+  "test_case_id": "CADM-LPM-2774",
+  "overall_status": "PASSED",
+  "parameter_results": {
+    "test_custom_criteria_filters_bsa_cells_and_map[wide_range]": "PASSED",
+    "test_custom_criteria_filters_bsa_cells_and_map[narrow_range]": "PASSED",
+    "test_reset_filters_clears_custom_criteria_and_restores_baseline": "PASSED",
+    "test_state_filter_via_decoded_market_area_criteria": "PASSED",
+    "test_map_click_viewport_filter_is_not_deterministic_state_select": "PASSED"
+  },
+  "initial_result_count": 2900080,
+  "filtered_result_count": null,
+  "assertions": [
+    "test_custom_criteria_filters_bsa_cells_and_map: Custom Criteria panel visible, unfiltered raw record count > 0, map visible before filtering",
+    "test_custom_criteria_filters_bsa_cells_and_map: each of the 7 Custom Criteria filter fields (TxPower, Antenna Latitude, Antenna Longitude, Antenna Range, Network Band, Contains Repeaters, PRS Bandwidth) never widens the result count when applied cumulatively",
+    "test_custom_criteria_filters_bsa_cells_and_map: filtered result count >= 1 and < unfiltered count, every returned hit's TxPower/NetworkBand/ContainsRepeaters/PRSBandwidth/AntLat/AntLong/AntHorizontalRange matches the applied criteria bounds, and AntPoint matches AntLat/AntLong; map and rendered item count remain valid -- PASSED for both wide_range and narrow_range after test data correction (see notes)",
+    "test_reset_filters_clears_custom_criteria_and_restores_baseline: applying all 7 Custom Criteria fields (each awaited individually) shrinks the result count from baseline; clicking Reset Filters returns the total to the exact unfiltered baseline and reverts the TxPower/Network Band field values",
+    "test_state_filter_via_decoded_market_area_criteria: selecting State='Michigan (MI)' via the Search Criteria panel's Area Criteria secondary State select shrinks the result count from baseline and every returned hit's State field equals 'MI'; map remains visible",
+    "test_map_click_viewport_filter_is_not_deterministic_state_select: at least one of 5 varied map-canvas clicks fired a new POST /internal/search/opensearch request; asserts only that a search fired and the map remained visible (not that the result set matches a single state/county, per documented non-determinism)"
+  ],
+  "console_errors": [],
+  "page_errors": [],
+  "failed_requests": [],
+  "http_errors": [],
+  "failure_classification": "",
+  "last_successful_step": "All 5 test functions (7 parametrized+standalone scenarios collapse to 5 pytest node ids) passed end to end: Custom Criteria filtering (wide_range and narrow_range), Reset Filters restoring baseline, state filtering via Area Criteria's FCC Compliance Area -> State select, and the map-click bounding-box filter firing at least once across 5 attempts.",
+  "screenshots": [],
+  "traces": [],
+  "videos": [],
+  "notes": {
+    "automation_fixes_applied": [
+      "pages/bsa_finder_page.py select_decoded_market_state(): live-verified the Search Criteria panel's Area Criteria category that actually reveals the State/County select pair is 'FCC Compliance Area', not 'Decoded Market' as discovery's prose stated. Corrected the category string used to locate the (unchanged) target State select; did not change what the test asserts.",
+      "tests/test_cadm_lpm_2774.py test_reset_filters_clears_custom_criteria_and_restores_baseline: replaced a single wait_for_search_response(apply_all) call wrapping all 7 field mutations with one wait_for_search_response(...) call per field, matching the idiom used in test_custom_criteria_filters_bsa_cells_and_map. Playwright's expect_response resolves on the FIRST matching response emitted after entering its context, so batching all 7 mutations under one wait only captured the TxPower-only response and left later requests racing. This was a race-condition automation defect in how the multi-step action was awaited, not a change to any assertion."
+    ],
+    "test_data_corrections_applied": [
+      "test_data/CADM-LPM-2774.json 'wide_range': tx_power_max=80.68 exceeded the live TxPower field's actual max=80 (step=1 <input type=number>), so no change/search event ever fired (30s timeout). Corrected to tx_power_min/max=15/78, the same proven-safe margin already used for CADM-LPM-2825/2827. network_band/contains_repeaters/prs_bandwidth changed from n261/0/bw50 to 13/0/bw50 to target a live-confirmed record type where all three fields are populated together (5G/NR band records like n261 frequently have null ContainsRepeaters/PRSBandwidth).",
+      "test_data/CADM-LPM-2774.json 'wide_range': antenna_latitude/longitude/range were originally set to the field's exact raw aggregated min/max bounds (e.g. 19.0368726/64.96707), which is a silent no-op since it equals the control's current default value -- no change event fires. Corrected to a margin inset from the true bounds (lat 20-64, long -159..-68, range 5-24000), the same pattern already proven for CADM-LPM-2825/2827.",
+      "test_data/CADM-LPM-2774.json 'narrow_range': the original numeric bounds (centered on a Michigan sample record) matched live records whose ContainsRepeaters/PRSBandwidth were actually null, so applying ContainsRepeaters='0' legitimately zeroed the result set. Replaced with the same live-reverified, fully-populated real record already used by CADM-LPM-2825/2827 (AntLat=46.452151, AntLong=-122.844793, AntHorizontalRange=7500, TxPower=64.48, NetworkBand=13, ContainsRepeaters=0, PRSBandwidth=bw50, State=WA, County=Lewis) -- reconfirmed live just before this run: 104 matching records.",
+      "test_data/CADM-LPM-2774.json 'state_county_selection.area_criteria_category': corrected from 'Decoded Market' to 'FCC Compliance Area' to match the automation fix above and keep the documented test data accurate.",
+      "All corrections were verified live (real network responses, real record counts) before being applied -- none were guessed."
+    ]
+  }
+}

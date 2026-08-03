@@ -1,0 +1,177 @@
+{
+  "test_case_id": "CADM-LPM-2774",
+  "application_url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/",
+  "login_required": true,
+  "target_page": "BSA Finder dashboard",
+  "login_flow": {
+    "url_pattern": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/app/login?",
+    "username_locator": "page.get_by_test_id('user-name') (fallback: page.get_by_placeholder('Username'))",
+    "password_locator": "page.get_by_test_id('password') (fallback: page.get_by_placeholder('Password'))",
+    "submit_locator": "page.get_by_test_id('submit') (fallback: page.locator('button', has_text='Log in').first)",
+    "post_login_url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/app/home#/",
+    "note": "test-id locators worked reliably in this run. Kept the placeholder-based fallback documented in CADM-LPM-2773's discovery as a backup since it was flaky in that run."
+  },
+  "bsa_finder_navigation": {
+    "method": "After login, dismiss the 'Introducing new OpenSearch Dashboards look & feel' modal via page.get_by_role('button', name='Dismiss', exact=True) (best-effort, only appears sometimes), then navigate directly to the Dashboards listing URL (https://<base>/app/dashboards#/list?_g=(filters:!(),refreshInterval:(pause:!t,value:0),time:(from:now-15m,to:now))) and click page.get_by_role('link', name='BSA Finder', exact=True).",
+    "resulting_url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/app/dashboards#/view/25355f50-5619-11ee-98f8-5bd69a7a85d4?_g=(filters:!(),refreshInterval:(pause:!t,value:0),time:(from:'2025-09-09T00:00:00.000Z',to:'2025-09-09T00:00:00.000Z'))&_a=(description:'',filters:!(),fullScreenMode:!f,options:(hidePanelTitles:!f,useMargins:!t),query:(language:kuery,query:''),timeRestore:!t,title:'BSA%20Finder',viewMode:view)",
+    "dashboard_panel_titles": [
+      "Dashboard panel: Reference Date\nReference Date",
+      "Dashboard panel: Report Generation\nReport Generation",
+      "Dashboard panel: Search Criteria\nSearch Criteria",
+      "Dashboard panel: BSA Finder Custom Criteria\nBSA Finder Custom Criteria",
+      "Dashboard panel: BSA Finder Results\nBSA Finder Results",
+      "Dashboard panel: Version\nVersion"
+    ]
+  },
+  "components": [
+    {
+      "name": "Antenna Latitude (dual range)",
+      "panel": "BSA Finder Custom Criteria",
+      "control_type": "EuiDualRange (two number inputs, min/max)",
+      "label": "Antenna Latitude",
+      "current_live_bounds": {"min": 19.0368726, "max": 64.96707},
+      "source": "GET /api/cadm-lpm/bsa-custom-criteria-filter-options, field minAntLat/maxAntLat -- re-verified live in this run, values UNCHANGED from CADM-LPM-2825's discovery",
+      "locator": "page.locator(\"[data-test-subj='embeddablePanel']\").filter(has=page.locator(\"[data-test-subj='dashboardPanelTitle']\", has_text='BSA Finder Custom Criteria')).locator(\"input[type='number']\") scoped to the row whose label text is 'Antenna Latitude' -- no test-id/aria-label on the input itself (structural: 'the row containing a <label> with this exact text, then its two <input type=number> children')."
+    },
+    {
+      "name": "Antenna Longitude (dual range)",
+      "panel": "BSA Finder Custom Criteria",
+      "control_type": "EuiDualRange (two number inputs, min/max)",
+      "label": "Antenna Longitude",
+      "current_live_bounds": {"min": -159.78816, "max": -66.975977},
+      "source": "GET /api/cadm-lpm/bsa-custom-criteria-filter-options, field minAntLong/maxAntLong -- re-verified live, UNCHANGED",
+      "locator": "same structural pattern as Antenna Latitude, row label 'Antenna Longitude'"
+    },
+    {
+      "name": "Antenna Range (dual range)",
+      "panel": "BSA Finder Custom Criteria",
+      "control_type": "EuiDualRange (two number inputs, min/max)",
+      "label": "Antenna Range",
+      "current_live_bounds": {"min": 2, "max": 25000},
+      "source": "GET /api/cadm-lpm/bsa-custom-criteria-filter-options, field minAntHorzRange/maxAntHorzRange -- re-verified live, UNCHANGED",
+      "locator": "same structural pattern, row label 'Antenna Range'"
+    },
+    {
+      "name": "TxPower (dual range)",
+      "panel": "BSA Finder Custom Criteria",
+      "control_type": "EuiDualRange (two number inputs, min/max)",
+      "label": "TxPower",
+      "current_live_bounds": {"min": 12, "max": 80.68},
+      "source": "GET /api/cadm-lpm/bsa-custom-criteria-filter-options, field minTxPowerRange/maxTxPowerRange -- re-verified live, UNCHANGED",
+      "locator": "same structural pattern, row label 'TxPower' (test case prose says 'TX Power')"
+    },
+    {
+      "name": "Network Band (select)",
+      "panel": "BSA Finder Custom Criteria",
+      "control_type": "EuiSelect (single-select)",
+      "label": "Network Band",
+      "current_live_options": ["Select..", "1", "2", "4", "5", "12", "13", "46", "48", "66", "n101", "n2", "n260", "n261", "n48", "n5", "n66", "n77"],
+      "current_live_bucket_counts_top5": [
+        {"key": "n261", "doc_count": 868139},
+        {"key": "4", "doc_count": 398157},
+        {"key": "13", "doc_count": 309451},
+        {"key": "2", "doc_count": 272834},
+        {"key": "48", "doc_count": 238543}
+      ],
+      "source": "GET /api/cadm-lpm/bsa-custom-criteria-filter-options, unique_network_band buckets -- re-verified live, UNCHANGED (same 17 values as CADM-LPM-2825)",
+      "locator": "same structural pattern, row label 'Network Band', tag <select>"
+    },
+    {
+      "name": "Contains Repeaters (select)",
+      "panel": "BSA Finder Custom Criteria",
+      "control_type": "EuiSelect (single-select)",
+      "label": "Contains Repeaters",
+      "current_live_options": ["Select..", "0", "1"],
+      "current_live_bucket_counts": [{"key": 0, "doc_count": 2218140}, {"key": 1, "doc_count": 89746}],
+      "source": "GET /api/cadm-lpm/bsa-custom-criteria-filter-options, unique_contains_repeaters buckets -- re-verified live, UNCHANGED",
+      "locator": "same structural pattern, row label 'Contains Repeaters' (test case prose says 'Contains Repeater', singular)"
+    },
+    {
+      "name": "PRS Bandwidth (select)",
+      "panel": "BSA Finder Custom Criteria",
+      "control_type": "EuiSelect (single-select)",
+      "label": "PRS Bandwidth",
+      "current_live_options": ["Select..", "bw100", "bw15", "bw25", "bw50", "bw75"],
+      "current_live_bucket_counts": [
+        {"key": "bw50", "doc_count": 587156},
+        {"key": "bw100", "doc_count": 250737},
+        {"key": "bw75", "doc_count": 91502},
+        {"key": "bw25", "doc_count": 90060},
+        {"key": "bw15", "doc_count": 99}
+      ],
+      "source": "GET /api/cadm-lpm/bsa-custom-criteria-filter-options, unique_prs_bandwidths buckets -- re-verified live, UNCHANGED",
+      "locator": "same structural pattern, row label 'PRS Bandwidth'"
+    },
+    {
+      "name": "Reset Filters (BSA Finder Custom Criteria scope)",
+      "panel": "BSA Finder Custom Criteria",
+      "control_type": "button (EuiButtonEmpty)",
+      "label": "Reset Filters",
+      "locator": "page.locator(\"[data-test-subj='embeddablePanel']\").filter(has=page.locator(\"[data-test-subj='dashboardPanelTitle']\", has_text='BSA Finder Custom Criteria')).get_by_role('button', name='Reset Filters')",
+      "confirmed_behavior_on_click": "Clicking it fires a new GET .../internal/search/opensearch (or equivalent) query and the results item-count text returns to '500 items' (the baseline/no-filter value), confirmed after applying a map-viewport bbox filter (see map_or_visual_components below) then clicking Reset Filters.",
+      "note": "There is a SECOND, separately-scoped 'Reset Filters' button in the 'Search Criteria' panel (documented in CADM-LPM-2773-discovery.json) that resets Technology/Area Criteria selects instead -- this test case's Criteria section maps to the BSA Finder Custom Criteria panel's button, per the 7 listed Criteria fields."
+    },
+    {
+      "name": "results grid / BSA Finder Results",
+      "panel": "BSA Finder Results",
+      "control_type": "EuiDataGrid, virtualized",
+      "grid_test_subj": "dataGridWrapper",
+      "item_count_display_text": "'<N> items' (observed baseline: '500 items')",
+      "column_headers_include_State_and_County": true,
+      "note": "Grid caps rendered/returned hits at 500 in the item-count text UI in most cases, but the TRUE match count and full field values are only reliably obtained from the underlying POST /internal/search/opensearch response body (rawResponse.hits.total.value and rawResponse.hits.hits[]._source), same as CADM-LPM-2825/2773. The item-count text sometimes reflects a SMALLER-than-500 true count directly (e.g. observed '132 items' after a map interaction) when the true match count is below 500 itself, and stays capped at '500 items' when the true count exceeds 500 (e.g. true count 232551 still showed '500 items')."
+    }
+  ],
+  "locators": {
+    "note_on_structural_locators": "The BSA Finder Custom Criteria panel's dual-range and select inputs have no test-id/aria-label; they are located structurally by 'the euiFormRow whose <label> text matches the field name, then its child <input>/<select>'. This matches the locator strategy already documented and confirmed reusable from CADM-LPM-2825-discovery.json. The map canvas is located via 'canvas.maplibregl-canvas, canvas.mapboxgl-canvas' (structural CSS class selector) since MapLibre GL renders to a bare <canvas> with no semantic role/label -- same caveat as CADM-LPM-2827-discovery.json."
+  },
+  "initial_data": {
+    "results_visible_before_any_interaction": true,
+    "initial_item_count_text": "500 items",
+    "sample_record_fields": {"State": "MI", "County": "Oakland", "NetworkBand": "n261", "TxPower": 50, "AntLat": "42.516159", "AntLong": "-83.155481"},
+    "sample_record_source": "POST /internal/search/opensearch response, same sample record documented previously in CADM-LPM-2825-discovery.json (baseline, unfiltered query, no time/reference-date change)."
+  },
+  "generated_test_data": {
+    "_note": "All values are taken verbatim from GET /api/cadm-lpm/bsa-custom-criteria-filter-options (re-fetched live in this run, values unchanged from CADM-LPM-2825) or from a real hit's _source in POST /internal/search/opensearch. wide_range uses the true aggregated min/max bounds (with a margin away from the field's current default so the app's change-detection actually fires a new search, per CADM-LPM-2825's documented no-op-on-near-default-value finding). narrow_range uses a real matching record's exact field values so it is guaranteed to match at least one real record."
+  },
+  "map_or_visual_components": {
+    "map_found": true,
+    "is_maplibregl": true,
+    "tile_source": "tile.openstreetmap.org (raster XYZ tiles), same component as CADM-LPM-2827",
+    "map_canvas_locator": "page.locator('canvas.maplibregl-canvas, canvas.mapboxgl-canvas').first",
+    "state_or_county_click_selection_finding": {
+      "summary": "Step 7's literal wording ('Select a specific state or county on the map') is NOT implemented as a discrete administrative-boundary click-select. There is NO separate clickable state/choropleth layer (confirms CADM-LPM-2827's finding). HOWEVER, unlike CADM-LPM-2827 (which only tested map zoom-level/scale-control side effects of a click), this discovery found that SOME map clicks DO change the results: they trigger the app's map 'moveend'-style handler, which issues a new POST /internal/search/opensearch query filtered by a geographic BOUNDING BOX built from the map's current visible viewport (query.bool.filter contains range clauses on AntLong and AntLat, e.g. {\"range\":{\"AntLong\":{\"gte\":-90.42,\"lt\":-82.41}}}, {\"range\":{\"AntLat\":{\"gte\":41.17,\"lt\":48.70}}}), NOT a clause matching a State/County field value directly.",
+      "reproducibility": "NOT reliably reproducible by clicking a fixed relative screen position: 5 sequential single clicks at fixed fractional coordinates (center, east-coast-area, west-area, midwest-area, south-area) on the SAME loaded map only fired a new search on 2 of 5 clicks in one run and 3 of 5 in another, with no consistent correlation between click position and whether a request fired. The most plausible explanation is that MapLibre GL's click handling can incidentally trigger a small recenter/inertia 'moveend' event depending on exact pixel/timing of the synthetic mouse click, which is what the app listens to -- not a deliberate 'select this administrative area' click target.",
+      "result_of_a_firing_click_is_not_a_single_state": "When a click DID trigger a new search (fixed pos [0.6, 0.35], i.e. Great-Lakes-area of the visible US map), the 100 sampled hits' State field contained TWO different values (IL and MI), and the true total match count was 232551 (out of ~2.9M unfiltered) -- i.e. it filtered to a broad geographic viewport rectangle spanning parts of multiple states, not one state or county.",
+      "reset_filters_effect": "Clicking the BSA Finder Custom Criteria panel's Reset Filters button after a map-viewport filter had been applied returned the item-count text to the baseline '500 items', i.e. it also clears the map-viewport (AntLong/AntLat range) filter, not just the 7 named Custom Criteria fields.",
+      "double_click_result": "Double-click at map center did not fire a new /internal/search/opensearch request within a 1.5s window in this run (single attempt only; CADM-LPM-2827 separately documented double-click/zoom-control clicks changing the raster tile zoom level, a different observable signal not re-tested here).",
+      "right_click_result": "Right-click produced no context menu / popup element (0 matches for [role='menu'], .euiContextMenu, .maplibregl-popup).",
+      "alternative_ui_controls_checked": "The 'Search Criteria' panel's Area Criteria select (documented in detail in CADM-LPM-2773-discovery.json) DOES include real, working 'State' and 'County' dropdowns -- reachable via Area Criteria='Decoded Market', which reveals a State select (all 50 states + DC/territories, e.g. 'Michigan (MI)') and a County select (populated only after a State is chosen). This IS a real, working, deterministic way to filter results by a specific state or county in this app, confirmed to exist structurally (though not click-tested for network-firing behavior in this run since CADM-LPM-2773 already confirmed the general Area Criteria -> secondary-select -> triggers-search pattern for the KPI Region path). The FCC Compliance Area category also reveals a State/County pair (in addition to Monitoring Region). After the click, the enumerated 'State' select in the Search Criteria panel remained empty ('') -- i.e. map clicks and the Decoded Market/FCC Compliance Area State/County selects are two SEPARATE, unlinked mechanisms; clicking the map does not populate the Search Criteria panel's State/County dropdowns."
+    }
+  },
+  "console_errors": [
+    "Executing inline script violates the following Content Security Policy directive 'script-src 'unsafe-eval' 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-75XtnrpDA0UHDMcl7S8lvswryIOd0RqgacRh0AMOgdk='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "HttpFetchError: Unauthorized (during the brief pre-login/redirect window, at core.entry.js)"
+  ],
+  "page_errors": ["Unauthorized"],
+  "failed_requests": [
+    {"url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/internal/search/opensearch", "method": "POST", "failure": "net::ERR_ABORTED", "note": "One in-flight search request was aborted, most likely superseded by a subsequent search request fired in quick succession during the reload used to capture the filter-options API response -- not itself an application defect signal, just request-cancellation from rapid re-querying."}
+  ],
+  "http_errors": [
+    {"url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/ism/accountInfo", "status": 401, "method": "POST"},
+    {"url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/v1/restapiinfo", "status": 401, "method": "GET"},
+    {"url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/v1/configuration/account?dataSourceId=", "status": 401, "method": "GET"},
+    {"url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/v1/auth/dashboardsinfo?dataSourceId=", "status": 401, "method": "GET"},
+    {"url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/role-base-button-settings", "status": 401, "method": "GET"},
+    {"url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/v1/auth/type?dataSourceId=", "status": 401, "method": "GET"},
+    {"url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/v1/configuration/account", "status": 401, "method": "GET"},
+    {"url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/v1/configuration/account?dataSourceId=", "status": 401, "method": "GET"}
+  ],
+  "ambiguities": [
+    "Test case step 7 ('Select a specific state or county on the map') and its Expected Result ('the result table contains only data matching the selected state or county') describe a discrete administrative-boundary click-select interaction that this discovery could NOT confirm exists. There is no separate clickable state/choropleth map layer (confirmed, matching CADM-LPM-2827's prior finding). What DOES exist and IS confirmed working: (a) clicking the map SOMETIMES (not deterministically tied to click position) triggers a geographic-bounding-box filter (AntLong/AntLat range query matching the current map viewport) that narrows results to whatever states/counties fall inside that rectangle -- this can span multiple states/counties or none cleanly, so asserting 'only data matching the selected state or county' would be false for this mechanism; (b) the Search Criteria panel's Area Criteria select, via the 'Decoded Market' (or 'FCC Compliance Area') category, reveals real State and County dropdowns that DO let a user pick one specific U.S. state (and then a county within it) as a deterministic, discrete filter -- this is very likely what the test case's prose imprecisely describes as 'select a specific state or county on the map', similar to how CADM-LPM-2773 found the Area Criteria panel's BSA Region/KPI Region selectors were the real mechanism behind test-case prose that read as if selectable directly on a map/list. test-writer-agent should treat these as two DISTINCT, separately-assertable behaviors and not invent a single click-to-select-administrative-area interaction that isn't confirmed to exist.",
+    "The map-viewport-bbox click filter's non-deterministic firing (2/5 and 3/5 clicks fired a query across two separate runs, no clear correlation with click position) makes it UNSUITABLE for a deterministic pass/fail assertion keyed on a specific click coordinate. If test-writer-agent chooses to exercise this mechanism at all, it should assert on the OBSERVABLE, confirmed-reliable signal (a new POST /internal/search/opensearch firing after the click, using page.expect_response with a generous timeout and treating a non-firing click as inconclusive/retry) rather than asserting a specific state name appears, since the sampled response after a firing click contained TWO different states (IL, MI), not one.",
+    "The Reference Date panel exists (default 09/09/2025) but is not one of the 7 listed Custom Criteria fields and is untouched by this test case's Criteria/steps; same standing ambiguity as documented in CADM-LPM-2825/2773 discoveries, restated here for completeness since the panel is present on the same dashboard.",
+    "The 'Contains Repeater' (test case Criteria wording, singular) and 'TX Power' (test case Criteria wording, spaced) do not exactly match the live UI labels 'Contains Repeaters' (plural) and 'TxPower' (no space) -- cosmetic wording mismatch only, same as already documented in CADM-LPM-2825's discovery; not a functional ambiguity."
+  ],
+  "blocking_issues": []
+}

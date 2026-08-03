@@ -1,0 +1,40 @@
+{
+  "_source": "wide_range values are the true live aggregated min/max bounds from GET /api/cadm-lpm/bsa-custom-criteria-filter-options (re-fetched fresh in this discovery run, unchanged from CADM-LPM-2825's earlier discovery), with select-field values chosen as the highest-doc_count bucket key from the same response. narrow_range values are taken verbatim from a real matching record's _source in POST /internal/search/opensearch (State=MI, County=Oakland sample hit, same baseline sample record documented in CADM-LPM-2825-discovery.json), so narrow_range is guaranteed to match at least one real record. State/county selection test data (for the Search Criteria panel's Area Criteria -> Decoded Market -> State/County path, the real working mechanism found for step 7/8, see discovery ambiguities) is derived from the live 'State' select's real options list and this same sample record's State='MI' (Michigan (MI)).",
+  "datasets": {
+    "wide_range": {
+      "antenna_latitude_min": 20,
+      "antenna_latitude_max": 64,
+      "antenna_longitude_min": -159,
+      "antenna_longitude_max": -68,
+      "antenna_range_min": 5,
+      "antenna_range_max": 24000,
+      "tx_power_min": 15,
+      "tx_power_max": 78,
+      "network_band": "13",
+      "contains_repeaters": "0",
+      "prs_bandwidth": "bw50",
+      "_correction": "Two rounds of live re-verification were needed. (1) tx_power_max=80.68 exceeded the live field's actual max=80 (step=1 <input type=number>), so the browser silently rejected the value and no change/search event ever fired. Corrected to 15-78 (proven margin from CADM-LPM-2825/2827). network_band/contains_repeaters/prs_bandwidth changed from n261/0/bw50 to 13/0/bw50 to match a record confirmed live to have ALL of these fields populated together (5G/NR records like n261 frequently have null ContainsRepeaters/PRSBandwidth). (2) After that fix, antenna_latitude/longitude/range were still set to the field's exact raw min/max bounds (19.0368726/64.96707 etc.), which is a silent no-op since it equals the current default -- no change event fires, causing a 30s timeout. Corrected to the same margin-from-real-bounds values already proven for CADM-LPM-2825/2827 (lat 20-64, long -159..-68, range 5-24000)."
+    },
+    "narrow_range": {
+      "antenna_latitude_min": 46,
+      "antenna_latitude_max": 47,
+      "antenna_longitude_min": -123,
+      "antenna_longitude_max": -122,
+      "antenna_range_min": 7000,
+      "antenna_range_max": 8000,
+      "tx_power_min": 60,
+      "tx_power_max": 70,
+      "network_band": "13",
+      "contains_repeaters": "0",
+      "prs_bandwidth": "bw50",
+      "note": "Re-derived and re-verified live (2 requests) after test-runner-agent found the original narrow_range's numeric bounds (centered on AntLat=42.516159/AntLong=-83.155481, a Michigan record) actually matched records with ContainsRepeaters=null/PRSBandwidth=null in current live data -- so the select_option('Contains Repeaters', '0') step legitimately returned 0 matches (a real Test data problem, not an automation bug). Replaced with the same known-good, freshly-reverified real record used by CADM-LPM-2825/2827 (AntLat=46.452151, AntLong=-122.844793, AntHorizontalRange=7500, TxPower=64.48, NetworkBand=13, ContainsRepeaters=0, PRSBandwidth=bw50, State=WA, County=Lewis) -- confirmed live just now: 104 matching records, all fields consistent."
+    },
+    "state_county_selection": {
+      "area_criteria_category": "FCC Compliance Area",
+      "state_option_text": "Michigan (MI)",
+      "county_option_note": "County select options are populated dynamically only after a State is chosen; not enumerated in this discovery run. test-writer-agent/test-runner-agent must select the State first, then read the live County options before choosing one.",
+      "source": "Search Criteria panel's Area Criteria select (real, working control; separate mechanism from the ambiguous/non-deterministic map-click bounding-box filter -- see discovery ambiguities). State option text and MI value are taken from the live 'State' select's real options list and the sample record's State field.",
+      "_correction": "area_criteria_category corrected from 'Decoded Market' to 'FCC Compliance Area' -- test-runner-agent found live that 'Decoded Market' reveals unrelated Market Id/LRAMarket Id/Cell Id/Sector Id fields, not State/County. pages/bsa_finder_page.py's select_decoded_market_state() already hardcodes the correct 'FCC Compliance Area' category internally (confirmed passing), this field is corrected here only to keep the documented test data accurate."
+    }
+  }
+}

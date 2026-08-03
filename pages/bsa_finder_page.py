@@ -202,6 +202,59 @@ class BsaFinderPage:
         expect(value_select.first).to_be_visible(timeout=10000)
         value_select.first.select_option(value)
 
+    def get_search_criteria_state_value(self) -> str:
+        """The Search Criteria panel's 'State' select value, reachable via
+        Area Criteria='Decoded Market' (or 'FCC Compliance Area'). Used to
+        confirm map clicks and this select are two separate, unlinked
+        mechanisms (per discovery)."""
+        row = self._panel_by_heading("Search Criteria").locator(".euiFormRow", has=self.page.get_by_text("State", exact=True))
+        select = row.first.locator("select")
+        if select.count() == 0:
+            return ""
+        return select.first.input_value()
+
+    def select_decoded_market_state(self, state_option_text: str):
+        """Select Area Criteria='FCC Compliance Area', then choose
+        `state_option_text` (e.g. 'Michigan (MI)') in the State select that
+        this reveals. Per discovery, choosing the category alone does not
+        trigger a search; choosing the State value does.
+
+        Note: CADM-LPM-2774-discovery.json's prose said the State/County
+        select pair is reachable via 'Decoded Market' (or 'FCC Compliance
+        Area'). Live verification during test execution found the State/
+        County pair is actually revealed only by 'FCC Compliance Area' --
+        'Decoded Market' instead reveals unrelated Market Id/LRAMarket
+        Id/Cell Id/Sector Id number fields, no State/County select. This
+        method name is kept for continuity with the test module/test data
+        that reference "decoded market" as the scenario label, but it now
+        selects the category that was empirically confirmed, live, to
+        actually contain the State select."""
+        self.select_area_criteria_category("FCC Compliance Area")
+        panel = self._panel_by_heading("Search Criteria")
+        state_select = panel.locator("select").filter(
+            has=self.page.locator("option", has_text=state_option_text)
+        ).locator("visible=true")
+        expect(state_select.first).to_be_visible(timeout=10000)
+        state_select.first.select_option(label=state_option_text)
+
+    def get_decoded_market_county_options(self) -> list[str]:
+        """After a State has been chosen via select_decoded_market_state,
+        returns the live option texts of the County select that appears
+        (populated dynamically only after a State is chosen, per
+        discovery/test data -- not enumerated ahead of time)."""
+        panel = self._panel_by_heading("Search Criteria")
+        county_row = panel.locator(".euiFormRow", has=self.page.get_by_text("County", exact=True))
+        select = county_row.first.locator("select").locator("visible=true")
+        expect(select.first).to_be_visible(timeout=10000)
+        return select.first.locator("option").all_inner_texts()
+
+    def select_decoded_market_county(self, county_option_text: str):
+        panel = self._panel_by_heading("Search Criteria")
+        county_row = panel.locator(".euiFormRow", has=self.page.get_by_text("County", exact=True))
+        select = county_row.first.locator("select").locator("visible=true")
+        expect(select.first).to_be_visible(timeout=10000)
+        select.first.select_option(label=county_option_text)
+
     def reset_search_criteria_filters(self):
         """The Search-Criteria-scoped Reset Filters button (distinct from
         the BSA Finder Custom Criteria panel's own Reset Filters button;
@@ -379,6 +432,29 @@ class BsaFinderPage:
         finally:
             page.remove_listener("request", on_request)
         return seen_levels
+
+    def click_map_and_check_for_search_response(self, x_fraction: float, y_fraction: float, timeout: int = 3000) -> dict | None:
+        """Clicks the map canvas at a fractional (0-1, 0-1) position and
+        checks whether it fires a new POST /internal/search/opensearch
+        request within `timeout` ms. Per discovery, this is NOT reliably
+        reproducible (observed ~2-3 firings out of 5 attempts across
+        different click positions, with no consistent correlation to
+        position) -- MapLibre GL's click handling can incidentally trigger
+        a small recenter/inertia 'moveend' event that the app listens to.
+        Returns the parsed JSON response body if a search request fired
+        within the timeout, else None (a non-firing click, which callers
+        must treat as inconclusive, not a failure, on any single attempt)."""
+        page = self.page
+        box = self.map_canvas().bounding_box()
+        try:
+            with page.expect_response(
+                lambda resp: SEARCH_RESPONSE_URL_SUBSTRING in resp.url and resp.status < 400,
+                timeout=timeout,
+            ) as response_info:
+                page.mouse.click(box["x"] + box["width"] * x_fraction, box["y"] + box["height"] * y_fraction)
+            return response_info.value.json()
+        except Exception:
+            return None
 
     # ---- Network-backed validation --------------------------------------
 
