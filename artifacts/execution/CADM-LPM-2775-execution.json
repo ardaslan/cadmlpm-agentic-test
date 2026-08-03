@@ -1,0 +1,89 @@
+{
+  "test_case_id": "CADM-LPM-2775",
+  "overall_status": "PASSED",
+  "parameter_results": {
+    "test_cdr_dashboard_time_download_selectable_view[wide_range]": "PASSED",
+    "test_cdr_dashboard_time_download_selectable_view[narrow_range]": "PASSED"
+  },
+  "initial_result_count": 27,
+  "filtered_result_count": 27,
+  "assertions": [
+    {
+      "test": "test_cdr_dashboard_time_download_selectable_view[wide_range]",
+      "assertion": "CDR Raw Table shows a non-zero default item count (>= 27)",
+      "result": "PASSED",
+      "detail": "27"
+    },
+    {
+      "test": "test_cdr_dashboard_time_download_selectable_view[wide_range]",
+      "assertion": "Selectable View 'Main Columns' shows expected column headers",
+      "result": "PASSED"
+    },
+    {
+      "test": "test_cdr_dashboard_time_download_selectable_view[wide_range]",
+      "assertion": "Download button disabled before row selection, enabled after selecting row 0",
+      "result": "PASSED"
+    },
+    {
+      "test": "test_cdr_dashboard_time_download_selectable_view[wide_range]",
+      "assertion": "Clicking Download produces a real browser download matching filename regex ^cdrs-\\d+\\.zip$ and a non-empty saved file",
+      "result": "PASSED"
+    },
+    {
+      "test": "test_cdr_dashboard_time_download_selectable_view[wide_range]",
+      "assertion": "Item count remains non-zero (>= 27) for time range 'Last 1 year'",
+      "result": "PASSED",
+      "detail": "27"
+    },
+    {
+      "test": "test_cdr_dashboard_time_download_selectable_view[narrow_range]",
+      "assertion": "CDR Raw Table shows a non-zero default item count (>= 27)",
+      "result": "PASSED",
+      "detail": "27"
+    },
+    {
+      "test": "test_cdr_dashboard_time_download_selectable_view[narrow_range]",
+      "assertion": "Selectable View 'Main Columns' shows expected column headers",
+      "result": "PASSED"
+    },
+    {
+      "test": "test_cdr_dashboard_time_download_selectable_view[narrow_range]",
+      "assertion": "Selectable View 'Subset of Columns' shows expected present columns and removes 'SourceFileAbsolutePath'",
+      "result": "PASSED"
+    },
+    {
+      "test": "test_cdr_dashboard_time_download_selectable_view[narrow_range]",
+      "assertion": "Download button disabled before row selection, enabled after selecting row 0",
+      "result": "PASSED"
+    },
+    {
+      "test": "test_cdr_dashboard_time_download_selectable_view[narrow_range]",
+      "assertion": "Clicking Download produces a real browser download matching filename regex ^cdrs-\\d+\\.zip$ and a non-empty saved file",
+      "result": "PASSED"
+    },
+    {
+      "test": "test_cdr_dashboard_time_download_selectable_view[narrow_range]",
+      "assertion": "Item count remains non-zero (>= 27) after applying quick range 'Last 90 days'",
+      "result": "PASSED",
+      "detail": "27"
+    }
+  ],
+  "console_errors": [],
+  "page_errors": [],
+  "failed_requests": [],
+  "http_errors": [],
+  "failure_classification": "",
+  "last_successful_step": "Both parametrized scenarios (wide_range, narrow_range) completed all documented steps: default CDR Raw Table display, Selectable View column changes, single-row selection enabling Download, real file download capture/validation, and time-range filter application with non-zero resulting item count.",
+  "screenshots": [],
+  "traces": [],
+  "videos": [],
+  "automation_defects_found_and_fixed": [
+    "pages/cdr_dashboard_page.py get_item_count_text() used a locator regex (^\\d+\\s*items?$) that only matched the grid's item-count label in its unselected form ('N items'). Once a row checkbox is checked (step 8, which happens before every subsequent item-count read in the test), the label permanently changes to 'X of N items selected'. This caused the wide_range scenario to time out reading item count after the time-range step, since that scenario's time range equals the dashboard default and so never triggers a data reload that would reset the selection/label. Fixed by matching both label forms and extracting the correct total ('N') from whichever form is present -- this only changes how the existing app-observed text is parsed, not what is asserted.",
+    "pages/cdr_dashboard_page.py navigate_from_home() returned as soon as the 'CDR Raw Table' panel text appeared, but the item-count label can transiently render '0 items' before the backing search response resolves, causing an intermittent 'default_count == 0' failure on the very first assertion of the test. Fixed by adding a deterministic page.wait_for_function poll (no time.sleep()/wait_for_timeout()) that waits for the item-count text to report a real non-zero count before navigate_from_home() returns."
+  ],
+  "notes": [
+    "Downloaded files (a real ~63MB .zip per scenario) are saved and verified only inside a per-scenario tempfile.TemporaryDirectory context in tests/test_cadm_lpm_2775.py, which is automatically cleaned up on exit -- confirmed no cdrs-*.zip or other large file was left anywhere under the project directory after the run.",
+    "Full suite runtime for both parametrized scenarios (including two ~63MB downloads) was approximately 60-100 seconds across runs; this is expected given the file size and is not a failure indicator.",
+    "Stale screenshot/trace artifacts from earlier failing diagnostic runs for this test case were removed after the fixes were verified and the suite passed twice in a row, per conftest.py's own policy of only persisting these on failure."
+  ]
+}

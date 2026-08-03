@@ -34,6 +34,8 @@ import re
 
 from playwright.sync_api import Page, expect
 
+from pages.base_page import BasePage
+
 SEARCH_RESPONSE_URL_SUBSTRING = "/internal/search/opensearch"
 
 DUAL_RANGE_FIELDS = {
@@ -51,9 +53,9 @@ SELECT_FIELDS = {
 }
 
 
-class BsaFinderPage:
+class BsaFinderPage(BasePage):
     def __init__(self, page: Page):
-        self.page = page
+        super().__init__(page)
 
     # ---- Navigation ----------------------------------------------------
 
@@ -64,34 +66,7 @@ class BsaFinderPage:
         the initial (unfiltered) result set deterministically."""
         page = self.page
 
-        modal = page.locator(".euiModal")
-        try:
-            modal.wait_for(state="visible", timeout=10000)
-            modal.get_by_role("button", name="Dismiss").click()
-            modal.wait_for(state="hidden", timeout=10000)
-        except Exception:
-            pass
-        # The "new look & feel" modal's mount can lag behind
-        # networkidle by a few seconds under load; if the first wait
-        # above missed it, give it one more chance before giving up.
-        if modal.count() > 0 and modal.first.is_visible():
-            try:
-                modal.get_by_role("button", name="Dismiss").click(timeout=5000)
-                modal.wait_for(state="hidden", timeout=10000)
-            except Exception:
-                pass
-
-        menu_button = page.locator("[data-test-subj='toggleNavButton']")
-        if menu_button.count() > 0:
-            try:
-                menu_button.first.click(timeout=5000)
-            except Exception:
-                pass
-
-        dashboards_link = page.get_by_role("link", name="Dashboards", exact=True)
-        expect(dashboards_link.first).to_be_visible(timeout=15000)
-        dashboards_link.first.click()
-        page.wait_for_load_state("networkidle", timeout=30000)
+        self.open_dashboards_listing()
 
         bsa_link = page.get_by_role("link", name="BSA Finder", exact=False)
         expect(bsa_link.first).to_be_visible(timeout=15000)

@@ -1,0 +1,180 @@
+{
+  "test_case_id": "CADM-LPM-2775",
+  "application_url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/",
+  "login_required": true,
+  "target_page": "CDR Dashboard (OpenSearch Dashboards saved dashboard, id=7b390f90-009c-11ef-94e0-01d58f96439c)",
+  "login_flow": {
+    "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/app/login?",
+    "note": "The login page's own JS bundle needs to finish loading before the form is even in the DOM ('Loading CADM-LPM' placeholder shows first) -- must wait_for_selector on the username field with a generous timeout (30s) rather than a short networkidle wait.",
+    "username_locator": "page.locator(\"[data-test-subj='user-name']\")",
+    "password_locator": "page.locator(\"[data-test-subj='password']\")",
+    "submit_locator": "page.locator(\"[data-test-subj='submit']\").first",
+    "submit_locator_note": "data-test-subj='submit' resolves to 2 elements on this login page: a basic-auth submit <button> (aria-label='basicauth_login_button') and an SSO <a> (aria-label='openid_login_button'). Must use .first (the button) or the more specific role/name locator get_by_role('button', name='basicauth_login_button').",
+    "found_via_test_id": true,
+    "post_login_landing": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/app/home#/ (page.url sometimes still reports the login URL immediately after click due to a client-side redirect race; wait for '[data-test-subj=toggleNavButton]' to appear as the real signal of a logged-in state)"
+  },
+  "navigation": {
+    "steps": [
+      "1. Go to base_url, wait for '[data-test-subj=user-name]' to appear (visible), then log in.",
+      "2. Dismiss the 'new look & feel' modal: page.get_by_role('button', name='Dismiss', exact=True). It renders inside a '.euiOverlayMask' that blocks all other clicks (including the nav toggle) until dismissed -- this step is required, not optional.",
+      "3. Click '[data-test-subj=toggleNavButton]' to open the left navigation panel.",
+      "4. Click page.get_by_role('link', name='Dashboards', exact=True).first -- this is the 'Dashboards' nav item under 'OpenSearch Dashboards' in the flyout.",
+      "5. Wait for the dashboards listing table (wait_for_selector('text=CDR Dashboard')).",
+      "6. Click page.get_by_role('link', name='CDR Dashboard', exact=True) -- the dashboard title cell acts as a link. This is a DIFFERENT tile than 'BSA Finder' used by CADM-LPM-2825/2827/2773/2774, though the navigation mechanics (Home -> dismiss modal -> toggle nav -> Dashboards -> click tile) are identical.",
+      "7. Wait for 'text=CDR Raw Table' to appear -- confirms the dashboard's panels have rendered."
+    ],
+    "dashboards_listing_url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/app/dashboards#/list?_g=(filters:!(),refreshInterval:(pause:!t,value:0),time:(from:now-15m,to:now))",
+    "cdr_dashboard_url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/app/dashboards#/view/7b390f90-009c-11ef-94e0-01d58f96439c"
+  },
+  "components": [
+    {
+      "name": "CDR Raw Table",
+      "role_in_test": "primary results grid, Criteria item implied by preconditions",
+      "control_type": "EuiDataGrid (virtualized), same pattern as 'BSA Finder Results' in CADM-LPM-2825",
+      "displayed_by_default": true,
+      "confirmed": "Displayed immediately when the CDR Dashboard loads, with the default global time range ('Last 1 year') already yielding 27 items -- no filter action is required to see data.",
+      "item_count_text": "'27 items' (text node next to the grid toolbar, e.g. 'page.get_by_text(\"items\", exact=False).first')",
+      "column_headers_default_main_columns_view": ["", "", "SourceFileProcessTime", "_id", "SourceFileAbsolutePath", "ArchiveFileAbsolutePath", "Filename"],
+      "column_headers_subset_of_columns_view": ["", "", "SourceFileProcessTime", "_id", "ArchiveFileAbsolutePath", "Filename"],
+      "note": "First two header columns ('') are the row-selection checkbox column and an expand/row-details column respectively; they are unaffected by the Selectable View control. Header text extraction locator: page.locator('.euiDataGridHeaderCell__content').all_inner_texts()."
+    },
+    {
+      "name": "Selectable View",
+      "role_in_test": "Main columns / Subset of columns criteria",
+      "real_control_type": "A native HTML <select id='basicSelect' class='euiSelect' aria-label=\"Use aria labels when no actual label is in use\">, NOT a button/popover column picker as the test case prose vaguely suggested.",
+      "locator": "page.locator(\"select\").filter(has=page.locator(\"option\", has_text=\"Main Columns\")) -- no data-test-subj or stable id beyond the generic 'basicSelect' id, which is likely reused elsewhere on the page so filtering by option text is the reliable approach. Native <select> also supports select_option(label=...).",
+      "real_option_labels": ["Main Columns", "Subset of Columns"],
+      "option_values": {"Main Columns": "0", "Subset of Columns": "1"},
+      "default_selected": "Main Columns",
+      "confirmed_effect": "Selecting 'Subset of Columns' actually removes the 'SourceFileAbsolutePath' header from the grid (5 data columns -> 4 data columns); selecting back to 'Main Columns' restores it. Verified by reading '.euiDataGridHeaderCell__content' texts before/after selection -- no network request accompanies the column-visibility change (it is a pure client-side re-render of the grid's visible columns)."
+    },
+    {
+      "name": "Row selection",
+      "role_in_test": "Single-row selection criteria",
+      "real_mechanism": "Per-row checkbox in the grid's leading selection column (EuiDataGrid row selection), not a click-the-row or radio-button mechanism.",
+      "locator_pattern": "input[type='checkbox'] with aria-label='Select row N' (0-indexed, per rendered/visible row) for individual rows, and a separate aria-label='Select all rows' checkbox with id='selection-toggle' for the header select-all control. Each row checkbox's id attribute is the OpenSearch document _id (a long hash), not a predictable value -- prefer the aria-label locator (e.g. page.get_by_label('Select row 0')) over the id.",
+      "download_button_before_selection": "disabled (button has class 'euiButton-isDisabled' and the disabled HTML attribute is present) -- confirmed empirically via .is_disabled() == True with 0 rows selected.",
+      "download_button_after_selection": "enabled -- confirmed .is_disabled() == False immediately (no network round trip needed) after checking exactly one row checkbox."
+    },
+    {
+      "name": "Download button",
+      "role_in_test": "Download action criteria",
+      "locator": "page.get_by_role('button', name=re.compile('^Download$', re.I)) -- visible label text 'Download', standard EuiButton, no data-test-subj found on the button itself.",
+      "click_behavior": "Triggers a REAL browser file download (captured deterministically via page.expect_download(...)), backed by POST https://.../api/cadm-lpm/download-cdr with a JSON body {\"ids\": [\"<selected-row-_id>\", ...]}.",
+      "default_filename_pattern": "cdrs-<epoch-millis>.zip (e.g. 'cdrs-1785753339864.zip') -- filename is dynamic/timestamped, cannot be asserted exactly, only the pattern.",
+      "downloaded_file_format": "application/zip containing exactly 1 entry per selected row: the raw source CDR export file referenced by that row's 'Filename' column value (observed entry name 'LPM-Splunk-ECS-CDR-QE20260707000000-QL20260709000000-Export20260731073200.csv.gz', a gzip-compressed CSV, matching the 'Filename' field of the row that was checked).",
+      "downloaded_file_size_bytes_sample": 63569446,
+      "download_scope_confirmed": "Selecting exactly ONE row and downloading produced a zip with exactly ONE entry (the file for that row), and the POST body's 'ids' array contained exactly the one selected row's _id. This empirically resolves the test case's Known Ambiguity 'whether the download must contain only selected rows or all currently filtered table data' -- for a single-row selection, the download is scoped to the selected row(s) only, not the full filtered table.",
+      "not_committed_note": "The downloaded zip/csv.gz file itself was not committed as an artifact per instructions (may contain data resembling production CDR content); only its size, entry count, entry name pattern, and the network request/response shape were recorded."
+    },
+    {
+      "name": "Time filter",
+      "role_in_test": "Time range filter criteria",
+      "real_control_type": "The standard OpenSearch Dashboards global 'super date picker' at the top of the dashboard (same family of control used dashboard-wide in OpenSearch Dashboards), NOT a custom 'Reference Date'-style single-date input like BSA Finder's.",
+      "locators": {
+        "show_dates_button": "page.locator(\"[data-test-subj='superDatePickerShowDatesButton']\") -- shows the current range text, e.g. 'Last 1 year'",
+        "quick_menu_toggle": "page.locator(\"[data-test-subj='superDatePickerToggleQuickMenuButton']\")",
+        "quick_range_option": "page.get_by_text('<label>', exact=True) inside the opened quick-select popover, e.g. 'Last 90 days', 'Last 1 year', 'Today', 'This week', etc. (full list of 'Commonly used' options observed: Today, This week, Last 15 minutes, Last 30 minutes, Last 1 hour, Last 24 hours, Last 7 days, Last 30 days, Last 90 days, Last 1 year, Q1-Q4 (previous/current year), H1/H2 (previous/current year))"
+      },
+      "default_value": "Last 1 year",
+      "confirmed_data_ranges": {
+        "Last 1 year": "27 items (default, no action needed)",
+        "Last 90 days": "27 items (same 27 -- all current CDR records happen to fall within the last 90 days)"
+      },
+      "unrelated_api_found": "GET /api/cadm-lpm/getTimeFilterRange returns a DIFFERENT concept -- 'reportPeriods'/'commonlyUsedRanges' like '2025-2027' active cycle -- this belongs to a distinct app-level reporting-cycle feature, NOT the dashboard's global super date picker used to filter the CDR Raw Table. Recorded here to avoid confusing the two; do not use getTimeFilterRange's ranges as the time-filter test data."
+    }
+  ],
+  "locators": {
+    "toggle_nav_button": "[data-test-subj='toggleNavButton']",
+    "dashboards_nav_link": "get_by_role('link', name='Dashboards', exact=True).first",
+    "cdr_dashboard_tile_link": "get_by_role('link', name='CDR Dashboard', exact=True)",
+    "cdr_raw_table_panel": "[data-test-subj='embeddablePanel'] containing heading text 'CDR Raw Table' (data-test-subj='dashboardPanelTitle' inner text 'Dashboard panel: CDR Raw Table\\nCDR Raw Table')",
+    "grid_wrapper": "[data-test-subj='dataGridWrapper']",
+    "grid_header_cells": ".euiDataGridHeaderCell__content (structural -- no stable data-test-subj was found per header cell; noted explicitly as a fallback)",
+    "selectable_view_select": "select element filtered by option text 'Main Columns' (id='basicSelect' but this id is not guaranteed unique across the page, hence filtering by contained option text)",
+    "row_checkbox": "get_by_label('Select row N') (N = 0-indexed visible row)",
+    "select_all_checkbox": "get_by_label('Select all rows') (id='selection-toggle')",
+    "download_button": "get_by_role('button', name=re.compile('^Download$', re.I))",
+    "time_picker_quick_menu_toggle": "[data-test-subj='superDatePickerToggleQuickMenuButton']",
+    "time_picker_show_dates_button": "[data-test-subj='superDatePickerShowDatesButton']"
+  },
+  "initial_data": {
+    "pre_filter_item_count": "27 items (with the dashboard's default time range 'Last 1 year' already applied -- there is no true 'unfiltered' state distinct from this default)",
+    "sample_record_index": "data_sources",
+    "sample_record_source_fields_observed": [
+      "NifiItemUUID", "SourceFileProcessTime", "NifiFileAbsolutePath", "SourceType",
+      "SourceFileCreationTime", "Filename", "SourceFileLastModifiedTime", "LastUpdatedTime",
+      "SourceFileIsCompressed", "ArchiveReferenceTime", "NifiFileProcessTime", "NifiFileIsRouted",
+      "SourceItemUUID", "SourceFileAbsolutePath", "SourceFileLastAccessTime",
+      "ArchiveFileAbsolutePath", "ArchiveFileProcessTime", "ArchiveItemUUID",
+      "ArchiveFileIsRouted", "FileSHA256Hash"
+    ],
+    "sample_record_partial": {
+      "_id": "0d33a2cf3e7e59d6e94689a5c0412c4a33274f4a513950fb06290703bb18c49d",
+      "SourceType": "cdr",
+      "Filename": "LPM-Splunk-ECS-CDR-QE20260707000000-QL20260709000000-Export20260731073200.csv.gz",
+      "SourceFileProcessTime": "2026-07-31T07:37:24.116Z"
+    }
+  },
+  "generated_test_data": {
+    "main_columns_option": "Main Columns (value=0) -- default, real UI option label",
+    "subset_columns_option": "Subset of Columns (value=1) -- real UI option label, only other option present",
+    "valid_time_range_wide": "Last 1 year (default quick-select label) -- confirmed 27 items",
+    "valid_time_range_narrow": "Last 90 days (quick-select label) -- confirmed same 27 items still present, i.e. all current records fall within the last 90 days, giving a genuinely narrower but still non-empty window",
+    "row_selection_locator": "get_by_label('Select row 0') for the first rendered data row",
+    "download_expected_filename_regex": "^cdrs-\\\\d+\\\\.zip$"
+  },
+  "map_or_visual_components": {
+    "present": false,
+    "note": "The CDR Dashboard has no map/visual component -- only the 'CDR Raw Table' EuiDataGrid panel and a small 'Version' panel (showing 'v1.14.0') are present."
+  },
+  "console_errors": [
+    "Executing inline script violates the following Content Security Policy directive 'script-src 'unsafe-eval' 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-75XtnrpDA0UHDMcl7S8lvswryIOd0RqgacRh0AMOgdk='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized) (x7)",
+    "HttpFetchError: Unauthorized ... core.entry.js"
+  ],
+  "page_errors": ["Unauthorized"],
+  "failed_requests": [],
+  "http_errors": [
+    {"url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/ism/accountInfo", "status": 401},
+    {"url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/v1/restapiinfo", "status": 401},
+    {"url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/v1/configuration/account?dataSourceId=", "status": 401},
+    {"url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/v1/auth/dashboardsinfo?dataSourceId=", "status": 401},
+    {"url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/role-base-button-settings", "status": 401},
+    {"url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/v1/auth/type?dataSourceId=", "status": 401},
+    {"url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/v1/configuration/account", "status": 401}
+  ],
+  "http_errors_note": "These 401s occur consistently pre-login / from opportunistic plugin capability probes and were also observed identically during the prior CADM-LPM-2825 (BSA Finder) discovery. They are not related to the CDR Dashboard's own functionality and did not block reaching or using the CDR Raw Table, Selectable View, row selection, Download, or time filter.",
+  "network_responses_of_interest": [
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/internal/search/opensearch",
+      "method": "POST",
+      "status": 200,
+      "purpose": "Backs the CDR Raw Table grid. rawResponse.hits.total is the true item count matching the '<N> items' text; rawResponse.hits.hits[]._source/_id give the underlying fields and row identity used by row selection / download. index='data_sources'.",
+      "sample_saved_separately_note": "A full sample response body was inspected live (see generated_test_data / initial_data for the extracted fields); not persisted verbatim to avoid bloating this file, but its shape is fully described in initial_data.sample_record_source_fields_observed."
+    },
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/cadm-lpm/download-cdr",
+      "method": "POST",
+      "status": 200,
+      "purpose": "Triggered by clicking Download. Request body: {\"ids\": [\"<selected row _id>\", ...]}. Response: a zip file (Content-Disposition triggers a browser download), one entry per selected row's underlying source file.",
+      "request_body_sample": {"ids": ["0d33a2cf3e7e59d6e94689a5c0412c4a33274f4a513950fb06290703bb18c49d"]}
+    },
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/cadm-lpm/getTimeFilterRange",
+      "method": "GET",
+      "status": 200,
+      "purpose": "Unrelated app-level reporting-cycle metadata (see components.Time filter.unrelated_api_found). Not used to validate the dashboard's own time-range filtering of the CDR Raw Table.",
+      "body_sample": "{\"current\":{\"from\":\"2025-01-01\",\"to\":\"now\"},\"reportPeriods\":[...],\"commonlyUsedRanges\":[{\"label\":\"2017-2018\",...},...,{\"label\":\"Active Cycle: 2025-2027\",...}]}"
+    }
+  ],
+  "ambiguities": [
+    "Test case Known Ambiguity 'selects all rows or any row' -- both a single-row checkbox and a header 'Select all rows' checkbox exist in the live app, but the test case's own Test Steps only say 'Select one row', so only single-row selection is in scope per the literal steps; select-all behavior exists but was not required by this test case's steps and was not separately exercised for the generated test data (test-writer-agent should follow the literal step 8 wording: single row).",
+    "Test case Known Ambiguity 'expected download file format and filename are not specified' -- resolved empirically: format is .zip (containing the underlying .csv.gz source file(s)), filename pattern is 'cdrs-<epoch-millis>.zip' (timestamp is dynamic, cannot be asserted as an exact string, only as a regex/pattern).",
+    "Test case Known Ambiguity 'unclear whether download contains only selected rows or all currently filtered table data' -- resolved empirically for the single-row case tested here: the download's zip contained exactly 1 entry matching only the 1 selected row's Filename, and the download-cdr POST body's 'ids' array contained only that row's _id. Not independently verified for a multi-row or select-all scenario (out of scope per the literal test steps, see above).",
+    "Test case Known Ambiguity 'Exact main-column and subset-column definitions are not provided' -- resolved: the two real Selectable View options are literally labeled 'Main Columns' and 'Subset of Columns' in the UI; 'Subset of Columns' differs from 'Main Columns' by omitting the 'SourceFileAbsolutePath' column.",
+    "The dashboard's default state (initial page load, default time range 'Last 1 year') already shows 27 non-zero items -- there was no need to actively 'select a valid time range containing available CDR data' as step 13 implies might be necessary; the default range already qualifies. Both 'Last 1 year' and the narrower 'Last 90 days' quick-select options were confirmed to return the same 27 items, so both can serve as 'wide' and 'narrow' test data respectively even though they yield an identical count in this environment right now.",
+    "The test case's title/preconditions describe the time filter loosely as something that could be a custom 'Reference Date'-style control (per the discovery task's framing, cross-referencing BSA Finder). In the live CDR Dashboard it is actually the standard OpenSearch Dashboards global super date picker, not a custom per-dashboard input -- recorded explicitly to avoid the test-writer-agent assuming a BSA-Finder-style Reference Date component exists here."
+  ],
+  "blocking_issues": []
+}

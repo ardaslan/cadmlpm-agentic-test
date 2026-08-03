@@ -1,0 +1,38 @@
+{
+  "_source": "All values observed live on the CDR Dashboard (id=7b390f90-009c-11ef-94e0-01d58f96439c) during discovery on 2026-08-03: Selectable View options read directly from the native <select id='basicSelect'> options list; time-range labels read from the OpenSearch Dashboards super date picker 'Commonly used' quick-select menu and confirmed to yield a non-zero '27 items' result via the CDR Raw Table's item-count text and the backing POST /internal/search/opensearch response (index=data_sources, hits.total=27); row selection locator read from the EuiDataGrid's per-row checkbox aria-label; download filename pattern read from an actual captured Playwright download (page.expect_download) of 'cdrs-1785753339864.zip'.",
+  "datasets": {
+    "wide_range": {
+      "time_range_label": "Last 1 year",
+      "expected_min_item_count": 27,
+      "selectable_view_option": "Main Columns",
+      "expected_columns_present": ["SourceFileProcessTime", "_id", "SourceFileAbsolutePath", "ArchiveFileAbsolutePath", "Filename"]
+    },
+    "narrow_range": {
+      "time_range_label": "Last 90 days",
+      "expected_min_item_count": 27,
+      "selectable_view_option": "Subset of Columns",
+      "expected_columns_present": ["SourceFileProcessTime", "_id", "ArchiveFileAbsolutePath", "Filename"],
+      "expected_columns_absent": ["SourceFileAbsolutePath"]
+    }
+  },
+  "row_selection": {
+    "mechanism": "per-row checkbox in the EuiDataGrid's leading selection column",
+    "single_row_locator": "get_by_label('Select row 0')",
+    "select_all_locator": "get_by_label('Select all rows')",
+    "download_button_disabled_before_selection": true,
+    "download_button_enabled_after_single_row_selection": true
+  },
+  "download": {
+    "button_locator": "get_by_role('button', name=re.compile('^Download$', re.I))",
+    "expected_filename_regex": "^cdrs-\\d+\\.zip$",
+    "expected_content_type": "application/zip",
+    "observed_sample_filename": "cdrs-1785753339864.zip",
+    "observed_sample_size_bytes": 63569446,
+    "observed_zip_entry_count_for_single_row_selection": 1,
+    "backing_request": {
+      "url": "/api/cadm-lpm/download-cdr",
+      "method": "POST",
+      "body_shape": {"ids": ["<selected-row-_id-string>"]}
+    }
+  }
+}

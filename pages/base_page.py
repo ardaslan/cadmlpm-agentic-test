@@ -74,3 +74,48 @@ class BasePage:
     def wait_hidden(self, locator: Locator, timeout: int = 15_000) -> Locator:
         expect(locator).to_be_hidden(timeout=timeout)
         return locator
+
+    # ---- Shared OpenSearch Dashboards home -> Dashboards listing nav -----
+    # Common to every OpenSearch Dashboards saved-dashboard page object
+    # (e.g. BsaFinderPage, CdrDashboardPage): Home -> dismiss the "new
+    # look & feel" modal -> toggle the left nav open -> click "Dashboards".
+    # Everything after this (picking a specific dashboard tile) is
+    # app/dashboard-specific and stays in the concrete page object.
+
+    def dismiss_new_look_modal(self) -> None:
+        page = self.page
+        modal = page.locator(".euiModal")
+        try:
+            modal.wait_for(state="visible", timeout=10000)
+            modal.get_by_role("button", name="Dismiss").click()
+            modal.wait_for(state="hidden", timeout=10000)
+        except Exception:
+            pass
+        # The modal's mount can lag behind networkidle by a few seconds
+        # under load; if the first wait above missed it, give it one more
+        # chance before giving up.
+        if modal.count() > 0 and modal.first.is_visible():
+            try:
+                modal.get_by_role("button", name="Dismiss").click(timeout=5000)
+                modal.wait_for(state="hidden", timeout=10000)
+            except Exception:
+                pass
+
+    def open_dashboards_listing(self) -> None:
+        """Dismiss the new-look modal, open the left nav, and click
+        'Dashboards' so the dashboards listing page is showing. Does not
+        pick a specific dashboard tile -- callers do that afterward."""
+        page = self.page
+        self.dismiss_new_look_modal()
+
+        menu_button = page.locator("[data-test-subj='toggleNavButton']")
+        if menu_button.count() > 0:
+            try:
+                menu_button.first.click(timeout=5000)
+            except Exception:
+                pass
+
+        dashboards_link = page.get_by_role("link", name="Dashboards", exact=True)
+        expect(dashboards_link.first).to_be_visible(timeout=15000)
+        dashboards_link.first.click()
+        page.wait_for_load_state("networkidle", timeout=30000)
