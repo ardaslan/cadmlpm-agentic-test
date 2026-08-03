@@ -58,10 +58,21 @@ class DetailedMapViewPage(BasePage):
         test using it must say so explicitly."""
         page = self.page
         url = f"{base_url.rstrip('/')}/app/dashboards#/view/{dashboard_id}"
-        page.goto(url)
-        self.dismiss_new_look_modal()
-        page.wait_for_selector("[data-test-subj='embeddablePanel']", timeout=20000)
-        page.wait_for_load_state("networkidle", timeout=30000)
+        # Discovery flagged direct-navigation as flaky/intermittent in this
+        # environment (net::ERR_ABORTED mid-navigation) -- retry once before
+        # surfacing the error, per its explicit recommendation.
+        last_error: Exception | None = None
+        for attempt in range(3):
+            try:
+                page.goto(url)
+                self.dismiss_new_look_modal()
+                page.wait_for_selector("[data-test-subj='embeddablePanel']", timeout=30000)
+                page.wait_for_load_state("networkidle", timeout=30000)
+                return
+            except Exception as exc:  # noqa: BLE001 -- deliberate bounded retry
+                last_error = exc
+        if last_error is not None:
+            raise last_error
 
     def navigate_to_source_dashboard(self, base_url: str, source_dashboard_id: str) -> None:
         """Open a real source dashboard (Position Finder or Ad hoc
@@ -104,6 +115,91 @@ class DetailedMapViewPage(BasePage):
 
     def cells_checkbox(self):
         return self.page.get_by_text("Cells", exact=True)
+
+    # ---- Call filter controls (CADM-LPM-2777) -----------------------------
+    # Sourced from artifacts/discovery/CADM-LPM-2777-discovery.json's
+    # "locators.detailed_map_view_dashboard" block.
+
+    def cells_checkbox_input(self):
+        """The real 'Cells' <input type=checkbox>, id=basicCheckboxId2
+        (stable id observed across two separate discovery runs). Fallback
+        by accessible role/name if the id ever changes.
+
+        Note: this is a standard EUI checkbox -- the native <input> itself
+        is visually hidden (position:absolute; left:-10000px) with a styled
+        sibling <div class="euiCheckbox__square"> standing in for it and a
+        <label for=...> carrying the visible click target. The input is
+        real/interactable via the DOM and its checked state is what's
+        assertable, but it must be toggled by clicking its associated
+        <label> (see cells_checkbox_label below), not by clicking/checking
+        the input directly -- Playwright's actionability check correctly
+        refuses to click an element positioned off-screen."""
+        locator = self.page.locator("#basicCheckboxId2")
+        if locator.count() == 0:
+            return self.page.get_by_role("checkbox", name=re.compile("^Cells$"))
+        return locator
+
+    def cells_checkbox_label(self):
+        """The visible, clickable <label for="basicCheckboxId2"> that
+        actually toggles the 'Cells' checkbox (see cells_checkbox_input)."""
+        return self.page.locator('label[for="basicCheckboxId2"]')
+
+    def horizontal_error_distances_checkbox(self):
+        """The gating checkbox (real app typo 'Disatances' preserved
+        exactly as discovery recorded it) that enables the dependent
+        'Horizontal Error Distance' select below. Same visually-hidden EUI
+        checkbox pattern as cells_checkbox_input -- toggle via
+        horizontal_error_distances_checkbox_label, not this input
+        directly."""
+        return self.page.locator("#toggleHorizontalErrorDisatances")
+
+    def horizontal_error_distances_checkbox_label(self):
+        """The visible, clickable <label for="toggleHorizontalErrorDisatances">
+        that actually toggles the 'Horizontal Error Distances' checkbox."""
+        return self.page.locator('label[for="toggleHorizontalErrorDisatances"]')
+
+    def horizontal_error_distance_select(self):
+        """The 'Horizontal Error Distance' <select>. Its own id/data-test-subj
+        is a per-render-generated value with no stable id, per discovery --
+        located structurally by its distinctive '> 50m' option text
+        instead."""
+        return self.page.locator("select").filter(
+            has=self.page.locator("option", has_text="> 50m")
+        )
+
+    def legend_cell_points_label(self):
+        """STATIC Legend text label 'Cell Points' -- not an interactive
+        control. See discovery's 'critical_finding_re_test_case_criteria'
+        for 'Cell Points'."""
+        return self.page.get_by_text("Cell Points", exact=True)
+
+    def reference_date_input(self):
+        return self.page.locator(
+            'input[aria-label="Press the down key to open a popover containing a calendar."]'
+        )
+
+    def open_reference_date_calendar(self) -> None:
+        input_locator = self.reference_date_input()
+        expect(input_locator.first).to_be_visible(timeout=15000)
+        input_locator.first.click()
+
+    def reference_date_calendar_day_cells(self):
+        return self.page.locator(".react-datepicker__day")
+
+    def reference_date_calendar_month_header(self):
+        return self.page.locator(".react-datepicker__current-month")
+
+    def set_horizontal_error_distance(self, option_label: str) -> dict:
+        """Selects `option_label` in the 'Horizontal Error Distance' select
+        and captures the resulting POST /api/cadm-lpm/getViewCalls (200)
+        response body -- the strongest deterministic wait/validation signal
+        discovery found for this control."""
+        select = self.horizontal_error_distance_select()
+
+        def action():
+            select.first.select_option(label=option_label)
+
+        return self.wait_for_response("getViewCalls", action)
 
     def map_panel(self):
         return self.page.locator("[data-test-subj='embeddablePanel']").filter(

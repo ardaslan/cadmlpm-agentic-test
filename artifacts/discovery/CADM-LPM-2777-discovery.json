@@ -1,0 +1,153 @@
+{
+  "test_case_id": "CADM-LPM-2777",
+  "application_url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/",
+  "login_required": true,
+  "target_page": "Detailed Map View dashboard (real title 'Detailed Map View', no trailing 'Dashboard' -- same naming gap already documented in CADM-LPM-2776's discovery)",
+  "components": [
+    {
+      "name": "navigation_reuse_from_CADM-LPM-2776",
+      "result": {
+        "method": "Reused CADM-LPM-2776's direct-navigation fallback: the real in-app 'Detailed Map' drill-through button on Position Finder / Ad hoc Accuracy Analysis was NOT re-verified live in this session (per orchestrator instruction to avoid re-litigating it) since 2776's discovery already established it stays disabled in this environment (no ground-truth-coordinate records). Discovery navigated directly to the dashboard's saved-object id.",
+        "dashboard_id": "a65deab0-cc8a-11ee-b442-8f3e8755134d",
+        "url_used": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/app/dashboards#/view/a65deab0-cc8a-11ee-b442-8f3e8755134d",
+        "confirmed_still_disabled_default_filters": "Dashboard resolved to its own saved default state with 'State: TX' and 'County: Austin' filter pills pre-applied, matching 2776's finding exactly."
+      }
+    },
+    {
+      "name": "call_filter_controls_inventory",
+      "result": {
+        "sidebar_panel_controls_found_in_dom_order": [
+          "Cells (checkbox, id=basicCheckboxId2, enabled, default unchecked)",
+          "Macro Cells (checkbox, id=basicCheckboxId3, DISABLED in DOM -- cannot be toggled in this environment)",
+          "Reference Date (EuiDatePicker text input, default value 09/09/2025)",
+          "Cell Technology (select, id is a per-render generated uuid-like value -- NOT stable; options: Select../5G/CDMA/LTE; DISABLED in DOM by default)",
+          "Cell Filter (select, generated id, options: Select../Phase 2 Verizon/Phase 2 LRA/Specific Phase 2 LRA; DISABLED in DOM by default)",
+          "Transaction Technology (select, generated id, options: Select../5G/CDMA/LTE; ENABLED by default)",
+          "Horizontal Error Distances (checkbox, id=toggleHorizontalErrorDisatances [sic -- real app typo 'Disatances'], enabled, default unchecked -- this is the GATE for the select below)",
+          "Horizontal Error Distance (select, generated id, options: Select..(value ''), > 50m (value '50'), > 150m (value '150'), Custom; DISABLED in DOM until 'Horizontal Error Distances' checkbox above is checked)",
+          "Drive Test Routes (checkbox, id=plotdrivetestroutes, enabled, default unchecked)",
+          "Fix Coloring Metric (radio group: MLPRadius, HorzError)",
+          "Legend heading, containing STATIC (non-interactive) text labels 'Cell Points' and 'GT Points' plus a 7-bucket color scale ('0 < 3 (m)' ... '>= 300 (m)') and 'Error Field is Missing'"
+        ],
+        "critical_finding_re_test_case_criteria": {
+          "'HorzError > 50m'": "Real control = the 'Horizontal Error Distance' <select>'s '> 50m' option (value='50'). This select is disabled until the separate 'Horizontal Error Distances' checkbox is checked.",
+          "'Cell Points'": "NOT an interactive control anywhere on this dashboard. 'Cell Points' only exists as a static text label inside the Legend, describing what colored dots mean; there is no checkbox/toggle with this exact label. The closest real interactive control with an overlapping concept is the 'Cells' checkbox (different label, different location -- filter sidebar, not Legend), which is a genuine layer-visibility toggle for cell-site markers, not specifically 'points representing calls' the way HorzError/HorizontalErrorDistances are. This is a real ambiguity, not resolved by discovery.",
+          "'Horizontal Error Distances'": "Real control = the checkbox with id=toggleHorizontalErrorDisatances, label text 'Horizontal Error Distances' (plural, matches test case criterion verbatim). Checking it only enables/disables the dependent 'Horizontal Error Distance' select in the DOM -- it produced NO observed network request by itself."
+        }
+      }
+    },
+    {
+      "name": "call_filter_behavior_verification",
+      "result": {
+        "cells_checkbox_toggle": {
+          "before": false,
+          "after_click": true,
+          "network_observed_within_2s": "NONE -- no /api/ or /internal/ request fired. Toggling appears to be a purely client-side map-layer-visibility change (consistent with 2776's finding that the boundary/marker layers are not backed by discrete, discovery-capturable network calls).",
+          "conclusion": "No deterministic network wait signal available for the 'Cells' checkbox; any assertion must rely on a DOM/visual signal (checkbox aria-checked state) rather than a network response."
+        },
+        "horizontal_error_distances_checkbox_toggle": {
+          "before": false,
+          "after_click": true,
+          "select_disabled_state_after_toggle": false,
+          "network_observed_within_2s_of_checkbox_click_alone": "NONE",
+          "conclusion": "Checking this checkbox purely enables the sibling select in the DOM; itself fires no network call."
+        },
+        "horizontal_error_distance_select_change_to_gt_50m": {
+          "method": "page.expect_response(lambda r: 'getViewCalls' in r.url) around select_option(label='> 50m')",
+          "network_response": {
+            "url_substring": "/api/cadm-lpm/getViewCalls",
+            "http_method": "POST",
+            "status": 200,
+            "body": "{\"features\":[],\"horizontalErrorPointFeatures\":[],\"horizontalErrorLineFeatures\":[],\"horizontalErrorLabelFeatures\":[],\"IMSI\":[],\"MSISDN\":[],\"IMEI\":[]}",
+            "note_on_empty_body": "All arrays are empty for the default State:TX/County:Austin scope in this environment -- i.e. there is currently no call/horizontal-error data available for Austin County, TX. This mirrors CADM-LPM-2776's finding of no ground-truth-bearing records anywhere in this dataset. The endpoint itself IS real and fires deterministically -- it is the strongest available wait/validation signal for this control -- but its body cannot currently be used to assert non-empty map data with the default filters."
+          }
+        },
+        "horizontal_error_distance_select_change_to_gt_150m": {
+          "network_response": "Same /api/cadm-lpm/getViewCalls POST 200 fires again, body identically empty-array shaped."
+        },
+        "horizontal_error_distance_select_change_back_to_Select..": {
+          "network_response": "Same endpoint fires again on 'unselect' (reverting to the blank 'Select..' option) -- confirms both select AND unselect are deterministically waitable via this same POST /api/cadm-lpm/getViewCalls response, exactly what the test case's step 4 'Select and unselect each supported call filter option' needs for the Horizontal Error Distance control specifically."
+        }
+      }
+    },
+    {
+      "name": "reference_date_control",
+      "result": {
+        "control_type": "EuiDatePicker (react-datepicker under the hood), matches BSA Finder's Reference Date pattern from CADM-LPM-2825/2773",
+        "input_locator": "page.locator('input[aria-label=\"Press the down key to open a popover containing a calendar.\"]') -- stable aria-label, same string observed on BSA Finder's Reference Date input",
+        "default_value": "09/09/2025",
+        "placeholder": "Select..",
+        "click_opens_calendar": true,
+        "calendar_day_cell_locator": ".react-datepicker__day (structural CSS -- react-datepicker's own generated class names, no ARIA-role/label-based alternative was found on individual day cells beyond aria-label='day-N')",
+        "visible_month_on_open": "September 2025 (matches the default selected date 09/09/2025)",
+        "total_day_cells_in_visible_month_grid": 35,
+        "enabled_dates": [
+          {"date": "September 9, 2025", "aria": "day-9", "note": "the ONLY enabled day cell; also carries 'react-datepicker__day--selected' class since it's the current default value"}
+        ],
+        "disabled_dates_count": 34,
+        "disabled_dates_sample": ["Aug 31, 2025 (outside-month)", "Sep 1, 2025", "Sep 2, 2025", "Sep 3, 2025", "Sep 4, 2025", "... all remaining September days, plus early-October outside-month days"],
+        "conclusion": "Confirmed: same single-enabled-date pattern as BSA Finder's Reference Date (CADM-LPM-2825/2773 discoveries) -- only the dashboard's current default Reference Date (09/09/2025) is selectable; every other date in the visible month is disabled. No alternate selectable date was found, so 'Verify that dates containing BSA data are selectable' can only be exercised against this single existing date in this environment.",
+        "network_signal_on_date_change": "NOT TESTED (only one enabled date exists, so there is nothing to change it to -- clicking the already-selected date is a no-op). This mirrors BSA Finder's discovery, where the same limitation was noted."
+      }
+    }
+  ],
+  "locators": {
+    "login": {
+      "username": "page.fill('[data-test-subj=\"user-name\"]', ...) / page.get_by_test_id('user-name')",
+      "password": "page.get_by_test_id('password')",
+      "submit": "page.get_by_test_id('submit')",
+      "note": "Login and direct dashboard navigation were both flaky/intermittent in this session (net::ERR_ABORTED mid-navigation, redirect back to /app/login), consistent with CADM-LPM-2776's documented flakiness. test-writer-agent/test-runner-agent should build in a navigation retry-with-relogin guard."
+    },
+    "detailed_map_view_dashboard": {
+      "cells_checkbox": "page.locator('#basicCheckboxId2') -- static id observed consistently across two separate script runs; label text 'Cells'. Fallback if id changes: page.get_by_role('checkbox', name=re.compile('^Cells$'))",
+      "macro_cells_checkbox": "page.locator('#basicCheckboxId3') -- DISABLED in DOM, cannot be toggled in this environment",
+      "horizontal_error_distances_checkbox": "page.locator('#toggleHorizontalErrorDisatances') -- static id (note real app typo 'Disatances'), label text 'Horizontal Error Distances'",
+      "horizontal_error_distance_select": "page.locator('select').filter(has=page.locator('option', has_text='> 50m')) -- STRUCTURAL locator required because this <select>'s own id/data-test-subj is a per-render-generated value (e.g. 'icd8fd141-8f31-...') that changes between page loads/renders; no stable id or test-id exists. Filtering by its distinctive '> 50m' option text is the most reliable available locator.",
+      "horizontal_error_distance_select_options": ["Select..", "> 50m", "> 150m", "Custom"],
+      "horizontal_error_distance_select_option_values": {"Select..": "", "> 50m": "50", "> 150m": "150"},
+      "drive_test_routes_checkbox": "page.locator('#plotdrivetestroutes')",
+      "fix_coloring_metric_radios": "page.get_by_role('radio', name='MLPRadius') / page.get_by_role('radio', name='HorzError') -- radio inputs found but no stable id captured; label-text based",
+      "legend_cell_points_label": "page.get_by_text('Cell Points', exact=True) -- STATIC text, not an interactive control (see call_filter_controls_inventory above)",
+      "legend_gt_points_label": "page.get_by_text('GT Points', exact=True) -- STATIC text, not an interactive control",
+      "reference_date_input": "page.locator('input[aria-label=\"Press the down key to open a popover containing a calendar.\"]')",
+      "reference_date_calendar_day_cell": ".react-datepicker__day (structural, react-datepicker library markup; individual days additionally carry aria-label='day-N')",
+      "reference_date_calendar_month_header": ".react-datepicker__current-month"
+    }
+  },
+  "initial_data": {
+    "default_state": "Dashboard opens with saved default filters State:TX/County:Austin pre-applied. Cells/Macro Cells/Horizontal Error Distances/Drive Test Routes checkboxes all default UNCHECKED. Cell Technology, Cell Filter, Horizontal Error Distance selects default DISABLED (Transaction Technology is the one select enabled by default). Reference Date defaults to 09/09/2025.",
+    "getViewCalls_default_sample_response": "{\"features\":[],\"horizontalErrorPointFeatures\":[],\"horizontalErrorLineFeatures\":[],\"horizontalErrorLabelFeatures\":[],\"IMSI\":[],\"MSISDN\":[],\"IMEI\":[]} -- empty for the default State:TX/County:Austin scope; no call/error data currently available for this location in this environment."
+  },
+  "generated_test_data": {
+    "wide_range_source": "Horizontal Error Distance select's '> 50m' option (value '50') -- the lower/more-inclusive threshold, a real option observed in the live <select>.",
+    "narrow_range_source": "Horizontal Error Distance select's '> 150m' option (value '150') -- the higher/stricter threshold, also a real option observed in the live <select>.",
+    "reference_date_source": "The dashboard's own default Reference Date value, 09/09/2025, is the ONLY enabled/selectable date observed in the calendar; no alternate real date is available to derive an alternate scenario from."
+  },
+  "map_or_visual_components": {
+    "detailed_map_view": {
+      "call_filter_network_endpoint": "POST /api/cadm-lpm/getViewCalls -- fires on every change (select or unselect) of the 'Horizontal Error Distance' select; response shape {features:[], horizontalErrorPointFeatures:[], horizontalErrorLineFeatures:[], horizontalErrorLabelFeatures:[], IMSI:[], MSISDN:[], IMEI:[]}. This is the strongest deterministic wait signal available for this specific control; test-writer-agent should use page.expect_response matching 'getViewCalls' rather than a fixed wait.",
+      "cells_checkbox_and_horizontal_error_distances_checkbox": "No discrete network call observed for the checkboxes themselves (client-side layer-visibility / dependent-control-enablement only) -- only DOM state (checked/unchecked, select disabled/enabled) is assertable for these, not a network response.",
+      "reused_from_CADM-LPM-2776": "MapLibre GL map, tile.openstreetmap.org raster tiles, real Zoom in/Zoom out controls, Legend, boundary polygon -- all previously discovered and not re-verified in depth here (see CADM-LPM-2776-discovery.json for full detail)."
+    }
+  },
+  "console_errors": [
+    "Executing inline script violates the following Content Security Policy directive 'script-src 'unsafe-eval' 'self''... (same benign CSP warning seen in every prior discovery for this app)",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized) (multiple occurrences, same known-benign background bootstrap-call pattern documented in CADM-LPM-2825/2776/2827 discoveries)"
+  ],
+  "page_errors": [],
+  "failed_requests": [],
+  "http_errors": [
+    {"note": "Same recurring 401s on /api/ism/accountInfo, /api/v1/restapiinfo, /api/v1/configuration/account*, /api/v1/auth/*, /api/role-base-button-settings as documented in prior discoveries; not tied to this dashboard's own functionality."}
+  ],
+  "ambiguities": [
+    "The test case's 'Cell Points' criterion does not correspond to any real, distinctly-labeled interactive control on this dashboard. It only exists as a static Legend text label. The closest real interactive control is the 'Cells' checkbox (different label/location), but discovery cannot confirm this is what the test case author meant -- test-writer-agent must not silently substitute one for the other without flagging it; recommend treating 'Cell Points' as a Test case ambiguity/defect against the checkbox inventory actually observed.",
+    "The source test case's own 'Known Ambiguities' section (no defined expected map state per filter; unclear whether multiple filters must be tested together; unclear no-BSA-data date behavior; unclear post-Reference-Date-selection behavior) all still apply and are confirmed still unresolved by this discovery -- none of these were answered by anything observed live.",
+    "'HorzError > 50m' and 'Horizontal Error Distances' are really TWO PARTS of the SAME UI mechanism (a gating checkbox + a dependent select whose '> 50m' option is the actual filter value), not two independent, separately-testable call filters as the test case's flat criteria list implies. test-writer-agent should treat them as one combined interaction (check the checkbox, then select the option) rather than writing two unrelated assertions.",
+    "The 'Horizontal Error Distance' select has no stable id/test-id/data-test-subj -- its DOM id is regenerated on every dashboard render (uuid-like). Only a structural 'select containing option text > 50m' locator was found to be reliable across repeated navigations; this was recorded explicitly per the discover-agent instructions on stable-locator preference.",
+    "GET/POST /api/cadm-lpm/getViewCalls always returned empty arrays in this environment (no call data for the default State:TX/County:Austin scope), so 'Map data reflects the currently selected call filter options' (test case Expected Result) cannot currently be positively verified with real non-empty map data -- only that the request/response cycle itself is real and deterministic. This should be flagged as a likely Test data problem if a future test asserts non-empty results.",
+    "No network signal exists for the 'Cells' checkbox or for the 'Horizontal Error Distances' checkbox by itself (only the dependent select's change fires a request) -- test-writer-agent must use DOM-state assertions (checked/aria-checked, select disabled/enabled) for these two controls rather than fabricating a network-based wait.",
+    "Reference Date calendar: exactly one date (09/09/2025, the dashboard's own current default) is enabled/selectable; all other visible-month dates are disabled. This means step 9's 'Verify that dates containing BSA data are selectable' can only be exercised as 'the single already-selected date remains selectable/clickable', not as a change to a different date -- consistent with the same limitation already documented for BSA Finder's Reference Date in CADM-LPM-2825/2773.",
+    "'Macro Cells' checkbox is disabled in the DOM in this environment and cannot be toggled at all -- if a future test case step requires exercising it, that would be blocked by app/data state, not a locator problem."
+  ],
+  "blocking_issues": []
+}

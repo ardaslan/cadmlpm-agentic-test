@@ -1,0 +1,43 @@
+{
+  "test_case_id": "CADM-LPM-2777",
+  "overall_status": "FAILED",
+  "parameter_results": {
+    "test_horizontal_error_distance_filter_select_and_unselect[wide_range]": "PASSED",
+    "test_horizontal_error_distance_filter_select_and_unselect[narrow_range]": "PASSED",
+    "test_cells_checkbox_select_and_unselect": "PASSED",
+    "test_cell_points_is_a_static_legend_label_not_a_control": "PASSED",
+    "test_reference_date_calendar_has_single_enabled_date": "FAILED"
+  },
+  "initial_result_count": null,
+  "filtered_result_count": null,
+  "assertions": [
+    "test_horizontal_error_distance_filter_select_and_unselect: Horizontal Error Distance select starts disabled -- PASSED",
+    "test_horizontal_error_distance_filter_select_and_unselect: checking 'Horizontal Error Distances' enables the select -- PASSED",
+    "test_horizontal_error_distance_filter_select_and_unselect: selecting '> 50m'/'> 150m' fires POST /api/cadm-lpm/getViewCalls (200) with expected keys, all list-typed -- PASSED (both scenarios)",
+    "test_horizontal_error_distance_filter_select_and_unselect: select holds the selected option value -- PASSED",
+    "test_horizontal_error_distance_filter_select_and_unselect: reverting to 'Select..' also fires getViewCalls with expected keys and resets select value -- PASSED",
+    "test_horizontal_error_distance_filter_select_and_unselect: unchecking the gate checkbox disables the select again -- PASSED",
+    "test_cells_checkbox_select_and_unselect: 'Cells' checkbox starts unchecked, becomes checked, becomes unchecked again -- PASSED",
+    "test_cell_points_is_a_static_legend_label_not_a_control: Legend heading and 'Cell Points' text label visible -- PASSED",
+    "test_cell_points_is_a_static_legend_label_not_a_control: no checkbox/button with accessible name 'Cell Points' exists -- PASSED",
+    "test_reference_date_calendar_has_single_enabled_date: Reference Date input shows default value 09/09/2025 -- PASSED",
+    "test_reference_date_calendar_has_single_enabled_date: clicking the Reference Date input opens the react-datepicker calendar -- FAILED: input element is persistently disabled (disabled=\"\" attribute present), so it never becomes clickable; the calendar never opens and the remaining single-enabled-date assertions were never reached"
+  ],
+  "console_errors": [
+    "Executing inline script violates CSP directive 'script-src unsafe-eval self' (benign, same pattern seen in prior discoveries for this app)"
+  ],
+  "page_errors": [],
+  "failed_requests": [],
+  "http_errors": [
+    "Recurring 401s on /api/ism/accountInfo, /api/v1/restapiinfo, /api/v1/configuration/account*, /api/v1/auth/*, /api/role-base-button-settings -- same known-benign background bootstrap pattern documented in prior discoveries for this app, unrelated to this dashboard's own functionality"
+  ],
+  "failure_classification": "Application defect",
+  "last_successful_step": "test_reference_date_calendar_has_single_enabled_date: navigated to the Detailed Map View dashboard and confirmed the Reference Date input's default value (09/09/2025) is displayed; the input's disabled state prevented any further interaction",
+  "screenshots": [
+    "artifacts/screenshots/tests_test_cadm_lpm_2777_py_test_reference_date_calendar_has_single_enabled_date_chromium.png"
+  ],
+  "traces": [
+    "artifacts/traces/tests_test_cadm_lpm_2777_py_test_reference_date_calendar_has_single_enabled_date_chromium.zip"
+  ],
+  "videos": []
+}

@@ -1,0 +1,36 @@
+{
+  "_source": "All values observed live in the 'Detailed Map View' dashboard (saved-object id a65deab0-cc8a-11ee-b442-8f3e8755134d), reached via direct navigation fallback (real 'Detailed Map' drill-through button confirmed disabled in CADM-LPM-2776's discovery, not re-tested here). 'Horizontal Error Distance' select options and their network-firing behavior (POST /api/cadm-lpm/getViewCalls) were observed directly in the live DOM/network. Reference Date default value and its single-enabled-date calendar behavior were observed directly in the live react-datepicker calendar widget.",
+  "datasets": {
+    "wide_range": {
+      "description": "The lower/more-inclusive Horizontal Error Distance threshold -- catches more calls (any horizontal error over 50m).",
+      "horizontal_error_distances_checkbox_must_be_checked_first": true,
+      "horizontal_error_distance_select_option_label": "> 50m",
+      "horizontal_error_distance_select_option_value": "50",
+      "network_wait_signal": "POST /api/cadm-lpm/getViewCalls (status 200)",
+      "cells_checkbox_default": false,
+      "reference_date_default_value": "09/09/2025"
+    },
+    "narrow_range": {
+      "description": "The higher/stricter Horizontal Error Distance threshold -- catches fewer calls (only horizontal error over 150m).",
+      "horizontal_error_distances_checkbox_must_be_checked_first": true,
+      "horizontal_error_distance_select_option_label": "> 150m",
+      "horizontal_error_distance_select_option_value": "150",
+      "network_wait_signal": "POST /api/cadm-lpm/getViewCalls (status 200)",
+      "cells_checkbox_default": false,
+      "reference_date_default_value": "09/09/2025"
+    },
+    "unselect": {
+      "description": "Reverting the Horizontal Error Distance select back to its blank default -- verified to also fire the same getViewCalls network call, confirmed usable for the test case's 'unselect' step.",
+      "horizontal_error_distance_select_option_label": "Select..",
+      "horizontal_error_distance_select_option_value": "",
+      "network_wait_signal": "POST /api/cadm-lpm/getViewCalls (status 200)"
+    },
+    "reference_date": {
+      "description": "Only one date is enabled/selectable in the Reference Date calendar in this environment -- the dashboard's own current default date.",
+      "only_enabled_date": "09/09/2025",
+      "enabled_date_calendar_aria": "day-9",
+      "visible_month_on_open": "September 2025",
+      "disabled_date_count_in_visible_month": 34
+    }
+  }
+}
