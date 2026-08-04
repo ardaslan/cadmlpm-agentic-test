@@ -10,7 +10,12 @@ from __future__ import annotations
 
 from typing import Callable
 
-from playwright.sync_api import Locator, Page, expect
+from playwright.sync_api import (
+    Locator,
+    Page,
+    TimeoutError as PlaywrightTimeoutError,
+    expect,
+)
 
 
 class BasePage:
@@ -84,22 +89,51 @@ class BasePage:
 
     def dismiss_new_look_modal(self) -> None:
         page = self.page
-        modal = page.locator(".euiModal")
+
+        modal_text = page.get_by_text(
+            "Introducing new OpenSearch Dashboards look & feel",
+            exact=False,
+        ).first
+
         try:
-            modal.wait_for(state="visible", timeout=10000)
-            modal.get_by_role("button", name="Dismiss").click()
-            modal.wait_for(state="hidden", timeout=10000)
-        except Exception:
-            pass
-        # The modal's mount can lag behind networkidle by a few seconds
-        # under load; if the first wait above missed it, give it one more
-        # chance before giving up.
-        if modal.count() > 0 and modal.first.is_visible():
+            modal_text.wait_for(
+                state="visible",
+                timeout=10_000,
+            )
+        except PlaywrightTimeoutError:
+            # The modal does not appear in every browser session.
+            return
+
+        dismiss_button = page.get_by_role(
+            "button",
+            name="Dismiss",
+            exact=True,
+        ).first
+
+        close_button = page.get_by_role(
+            "button",
+            name="Closes this modal window",
+            exact=True,
+        ).first
+
+        for button in (dismiss_button, close_button):
             try:
-                modal.get_by_role("button", name="Dismiss").click(timeout=5000)
-                modal.wait_for(state="hidden", timeout=10000)
-            except Exception:
-                pass
+                button.wait_for(
+                    state="visible",
+                    timeout=3_000,
+                )
+                button.click(timeout=5_000)
+                modal_text.wait_for(
+                    state="hidden",
+                    timeout=10_000,
+                )
+                return
+            except PlaywrightTimeoutError:
+                continue
+
+        raise AssertionError(
+            "OpenSearch new-look modal appeared but could not be dismissed."
+        )
 
     def open_dashboards_listing(self) -> None:
         """Dismiss the new-look modal, open the left nav, and click
