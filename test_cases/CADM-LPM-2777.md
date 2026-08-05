@@ -1,55 +1,31 @@
 ---
 id: CADM-LPM-2777
-title: Detailed Map - Verify Time Filter and Call Filter in Detailed Map View
-application: opensearch-dashboard
-base_url_env: OPENSEARCH_BASE_URL
-username_env: OPENSEARCH_USERNAME
-password_env: OPENSEARCH_PASSWORD
-priority: medium
-execution_type: automated
+title: "Detailed Map:: Verify that Time Filter and Call Filter in Detailed Map View"
+version: "1.0"
+status: "Draft"
+priority: "Medium"
+blocked_by: []
+created_at: "2026-08-04"
 ---
 
-# Preconditions
+# CADM-LPM-2777: Detailed Map:: Verify that Time Filter and Call Filter in Detailed Map View
 
-- User is on the Detailed Map View Dashboard after navigating from another dashboard.
-- Map data and call filters are available.
-- Reference Date data is available.
+## Summary
+This test verifies the call filter checkboxes (HorzError > 50m, Cell Points, Horizontal Error Distances) and the Reference Date calendar on the Detailed Map View Dashboard, including that only dates with BSA data are selectable.
 
-# Test Steps
+## Preconditions
+- The user is on the Detailed Map View Dashboard, having been directed there from another dashboard.
 
-1. Open a dashboard that can navigate to the Detailed Map View Dashboard.
-2. Navigate to the Detailed Map View Dashboard.
-3. Open the call filters.
-4. Select and unselect each supported call filter option.
-5. Verify the map after each filter change.
-6. Click the **Reference Date** control.
-7. Verify that a calendar opens.
-8. Inspect the available dates in the calendar.
-9. Verify that dates containing BSA data are selectable.
+## Steps
+1. Check the call filters and select/unselect any of the following options: HorzError > 50m, Cell Points, Horizontal Error Distances.
+   Expected: The user is able to select/unselect any of the options, and the data displayed on the map reflects the selected option(s).
+2. Click on the Reference Date.
+   Expected: A calendar opens, and on the calendar, only dates which have BSA data are selectable.
 
-# Criteria
+## Acceptance Criteria
+- [ ] The HorzError > 50m, Cell Points, and Horizontal Error Distances filters can be selected/unselected and the map reflects the selection.
+- [ ] Clicking Reference Date opens a calendar.
+- [ ] Only calendar dates with BSA data are selectable.
 
-- HorzError > 50m
-- Cell Points
-- Horizontal Error Distances
-- Reference Date
-
-# Expected Results
-
-- Each call filter option can be selected and unselected.
-- Map data reflects the currently selected call filter options.
-- Clicking **Reference Date** opens a calendar.
-- Calendar dates containing BSA data are selectable.
-
-# Known Ambiguities
-
-- The source test case does not define the expected map state for each individual call filter.
-- It does not specify whether multiple call filters must be tested together.
-- It does not state how dates with no BSA data should appear or behave.
-- The expected dashboard behavior after selecting a Reference Date is not explicitly provided.
-
-# Notes
-
-- Validate each call filter independently before testing combinations.
-- Use dates derived from existing BSA data.
-- Record which calendar dates are enabled and disabled during discovery.
+## Dependencies
+- None

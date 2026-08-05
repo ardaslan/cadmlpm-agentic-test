@@ -1,57 +1,33 @@
 ---
 id: CADM-LPM-2774
-title: BSA Finder - Filtering by Map - Custom Criteria
-application: opensearch-dashboard
-base_url_env: OPENSEARCH_BASE_URL
-username_env: OPENSEARCH_USERNAME
-password_env: OPENSEARCH_PASSWORD
-priority: medium
-execution_type: automated
+title: "BSA Finder:: Filtering by Map - Custom Criteria"
+version: "1.0"
+status: "Draft"
+priority: "Medium"
+blocked_by: []
+created_at: "2026-08-04"
 ---
 
-# Preconditions
+# CADM-LPM-2774: BSA Finder:: Filtering by Map - Custom Criteria
 
-- User is on the BSA Finder dashboard.
-- The Custom Criteria filters area is available.
-- Result table and map are visible.
+## Summary
+This test verifies the BSA Finder Custom Criteria filters (Antenna Latitude, Longitude, Range, TX Power, Network Band, Contains Repeater, PRS Bandwidth), the map-based state/county filtering, and the reset filters function.
 
-# Test Steps
+## Preconditions
+- The user is on the BSA Finder dashboard.
 
-1. Open the BSA Finder dashboard.
-2. Open the Custom Criteria filters area.
-3. Select one or more supported Custom Criteria options.
-4. Enter valid filter values derived from existing data.
-5. Apply the selected filters.
-6. Verify the result table and map.
-7. Select a specific state or county on the map.
-8. Verify the result table after the map selection.
-9. Click the **Reset Filters** button.
+## Steps
+1. Check the BSA Finder Custom Criteria filters area and select any of the following options: Antenna Latitude, Antenna Longitude, Antenna Range, TX Power, Network Band, Contains Repeater, PRS Bandwidth.
+   Expected: The result table and map reflect the selected filter(s).
+2. Select a specific state/county on the map.
+   Expected: The data on the result table matches the filtered state/county from the map.
+3. Click the "reset filters" button.
+   Expected: The applied filters are cleared.
 
-# Criteria
+## Acceptance Criteria
+- [ ] The result table and map reflect the selected Custom Criteria filter(s).
+- [ ] Selecting a state/county on the map filters the result table to match.
+- [ ] Clicking "reset filters" clears all applied filters.
 
-- Antenna Latitude
-- Antenna Longitude
-- Antenna Range
-- TX Power
-- Network Band
-- Contains Repeater
-- PRS Bandwidth
-
-# Expected Results
-
-- The result table reflects the selected Custom Criteria filter values.
-- The map reflects the selected Custom Criteria filter values.
-- After selecting a state or county on the map, the result table contains only data matching the selected state or county.
-- Clicking **Reset Filters** clears all applied filters.
-
-# Known Ambiguities
-
-- The source test case does not define exact filter values.
-- The source test case does not specify which state or county must be selected.
-- The expected map behavior after reset is not explicitly stated.
-
-# Notes
-
-- Do not use random filter values.
-- Derive filter values, state, and county selections from data currently available in the dashboard.
-- Verify table and map consistency after each filter operation.
+## Dependencies
+- None
