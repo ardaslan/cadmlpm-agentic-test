@@ -30,7 +30,12 @@
       "panel": "Search Criteria",
       "control_type": "select (single-select, EuiSelect)",
       "label": "Technology",
-      "options": ["Select..", "5G", "CDMA", "LTE"],
+      "options": [
+        "Select..",
+        "5G",
+        "CDMA",
+        "LTE"
+      ],
       "default_value": "",
       "locator": "page.locator(\"[data-test-subj='embeddablePanel']\").filter(has=page.locator(\"[data-test-subj='dashboardPanelTitle']\", has_text='Search Criteria')).locator('select').nth(0)",
       "locator_stability_note": "No test-id/aria-label on the <select> itself; located structurally as 'the first <select> inside the panel whose heading text is Search Criteria'. Its generated DOM id (e.g. 'i612cca11-8f10-11f1-9195-87c38719efc2') is a random/session-specific EUI id and NOT stable across page loads, so it must not be used as a locator.",
@@ -43,7 +48,11 @@
       "control_type": "select (single-select, EuiSelect)",
       "label": "Technology",
       "html_id": "technology",
-      "options": ["LTE", "5G", "LTE_5G"],
+      "options": [
+        "LTE",
+        "5G",
+        "LTE_5G"
+      ],
       "default_value": "LTE",
       "locator": "page.locator('select#technology') scoped inside the Report Generation panel, e.g. page.locator(\"[data-test-subj='embeddablePanel']\").filter(has=page.locator(\"[data-test-subj='dashboardPanelTitle']\", has_text='Report Generation')).locator('select#technology')",
       "locator_stability_note": "This select DOES have a stable, human-readable html id ('technology') unlike the Search Criteria Technology select -- this is a genuinely distinct control from the Search Criteria panel's Technology select (different DOM node, different id, different options list: this one has no 'Select..' placeholder option and defaults to 'LTE', not empty).",
@@ -54,7 +63,14 @@
       "panel": "Search Criteria",
       "control_type": "select (single-select, EuiSelect) -- selects WHICH area-criteria category to filter by; selecting a category then reveals one or more secondary value select(s) specific to that category",
       "label": "Area Criteria",
-      "options": ["Select..", "FCC Compliance Area", "Network Area", "Decoded Market", "KPI Region", "BSA Region"],
+      "options": [
+        "Select..",
+        "FCC Compliance Area",
+        "Network Area",
+        "Decoded Market",
+        "KPI Region",
+        "BSA Region"
+      ],
       "default_value": "",
       "locator": "page.locator(\"[data-test-subj='embeddablePanel']\").filter(has=page.locator(\"[data-test-subj='dashboardPanelTitle']\", has_text='Search Criteria')).locator('select').nth(1)",
       "locator_stability_note": "Same structural-locator caveat as the Search Criteria Technology select -- no test-id, located by position within the panel.",
@@ -62,8 +78,75 @@
       "confirmation_note": "All 5 Area Criteria options named in the test case's Criteria section (FCC Compliance Area, Network Area, Decoded Market, BSA Region, KPI Region) exist for real, verbatim, in this select -- a 1:1 match. This differs from other test cases in this project that had partial/mismatched criteria lists.",
       "secondary_value_selects_by_category": {
         "note": "Choosing a category in this select does not itself trigger a search (confirmed: selecting 'KPI Region' alone produced zero new /internal/search/opensearch calls). A search is only triggered once a concrete VALUE is chosen in the secondary select that appears for that category (confirmed for KPI Region -> selecting 'Great Lakes KPI Region' fired a new /internal/search/opensearch call).",
-        "KPI Region -> secondary select options": ["Select..", "Great Lakes KPI Region", "North Central KPI Region", "North EAST KPI Region", "Pacific KPI Region", "South Central KPI Region", "South East KPI Region"],
-        "BSA Region -> secondary select options (city-based names, 56 total)": ["Select..", "Alaska", "Albuquerque", "Atlanta", "Austin", "Bismarck", "BocaRaton", "Boise", "Carolinas", "CentralIllinois", "Chicago", "Cincinnati", "Cleveland", "Dallas", "Denver", "DesMoines", "Detroit", "Dublin", "Eugene", "Fargo", "Hawaii", "Houston", "Indianapolis", "Jacksonville", "Kansas", "LasVegas", "LosAngeles", "Louisville", "Milwaukee", "Minneapolis", "Montana", "Nashville", "NewEnglandEast", "NewEnglandWest", "NewJersey", "NewOrleans", "NYMetro", "Omaha", "Orlando", "Philadelphia", "Phoenix", "Pittsburgh", "Portland", "Rockford", "Sacramento", "SaltLake", "SanDiego", "SanFrancisco", "Seattle", "Southbend", "SouthCentral", "SouthDakora", "Spokane", "StLouis", "Tampa", "UpstateNY", "Virginia", "Washington"],
+        "KPI Region -> secondary select options": [
+          "Select..",
+          "Great Lakes KPI Region",
+          "North Central KPI Region",
+          "North EAST KPI Region",
+          "Pacific KPI Region",
+          "South Central KPI Region",
+          "South East KPI Region"
+        ],
+        "BSA Region -> secondary select options (city-based names, 56 total)": [
+          "Select..",
+          "Alaska",
+          "Albuquerque",
+          "Atlanta",
+          "Austin",
+          "Bismarck",
+          "BocaRaton",
+          "Boise",
+          "Carolinas",
+          "CentralIllinois",
+          "Chicago",
+          "Cincinnati",
+          "Cleveland",
+          "Dallas",
+          "Denver",
+          "DesMoines",
+          "Detroit",
+          "Dublin",
+          "Eugene",
+          "Fargo",
+          "Hawaii",
+          "Houston",
+          "Indianapolis",
+          "Jacksonville",
+          "Kansas",
+          "LasVegas",
+          "LosAngeles",
+          "Louisville",
+          "Milwaukee",
+          "Minneapolis",
+          "Montana",
+          "Nashville",
+          "NewEnglandEast",
+          "NewEnglandWest",
+          "NewJersey",
+          "NewOrleans",
+          "NYMetro",
+          "Omaha",
+          "Orlando",
+          "Philadelphia",
+          "Phoenix",
+          "Pittsburgh",
+          "Portland",
+          "Rockford",
+          "Sacramento",
+          "SaltLake",
+          "SanDiego",
+          "SanFrancisco",
+          "Seattle",
+          "Southbend",
+          "SouthCentral",
+          "SouthDakora",
+          "Spokane",
+          "StLouis",
+          "Tampa",
+          "UpstateNY",
+          "Virginia",
+          "Washington"
+        ],
         "Decoded Market -> revealed selects (State/County pair; State options are all 50 states + DC/territories, County options empty ('Select..' only) until a State is chosen)": true,
         "Network Area -> revealed selects": "Top Cellular Market Area (options: Top 25 CMAs, Top 50 CMAs) and Specific CMA (options: CMA001..CMA050)",
         "FCC Compliance Area -> revealed selects": "Monitoring Region (options: Atlanta, Chicago, Denver, NewYork, Philadelphia, SF_SF) plus State/County pair",
@@ -105,7 +188,9 @@
       "control_type": "select (single option only)",
       "label": "(unlabeled select immediately left of the Generate Report button)",
       "html_id": "bsaAuditReports",
-      "options": ["Audit Report"],
+      "options": [
+        "Audit Report"
+      ],
       "default_value": "audit-report",
       "locator": "page.locator('select#bsaAuditReports') scoped inside the Report Generation panel",
       "note": "Only one report type exists ('Audit Report', value='audit-report'); there is no other option to choose from, so this select cannot be meaningfully changed -- it is effectively fixed/pre-selected."
@@ -181,21 +266,362 @@
   "console_errors": [
     "Executing inline script violates the following Content Security Policy directive 'script-src 'unsafe-eval' 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-75XtnrpDA0UHDMcl7S8lvswryIOd0RqgacRh0AMOgdk='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.",
     "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "HttpFetchError: Unauthorized\n    at fetch_Fetch.fetchResponse (https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/20301/bundles/core/core.entry.js:15:411759)\n    at async interceptResponse (https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/20301/bundles/core/core.entry.js:15:406632)\n    at async https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/20301/bundles/core/core.entry.js:15:409466",
+    "HttpFetchError: Unauthorized\n    at fetch_Fetch.fetchResponse (https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/20362/bundles/core/core.entry.js:15:411759)\n    at async interceptResponse (https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/20362/bundles/core/core.entry.js:15:406632)\n    at async https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/20362/bundles/core/core.entry.js:15:409466",
     "HttpFetchError: Unauthorized (at core.entry.js, during the brief pre-login/redirect window)"
   ],
   "page_errors": [
     "Unauthorized"
   ],
-  "failed_requests": [],
+  "failed_requests": [
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/internal/search/opensearch",
+      "method": "POST",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/internal/search/opensearch",
+      "method": "POST",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/internal/search/opensearch",
+      "method": "POST",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/internal/search/opensearch",
+      "method": "POST",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/internal/search/opensearch",
+      "method": "POST",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/internal/search/opensearch",
+      "method": "POST",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/internal/search/opensearch",
+      "method": "POST",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/internal/search/opensearch",
+      "method": "POST",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/internal/search/opensearch",
+      "method": "POST",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/internal/search/opensearch",
+      "method": "POST",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/internal/search/opensearch",
+      "method": "POST",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/internal/search/opensearch",
+      "method": "POST",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/internal/search/opensearch",
+      "method": "POST",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/internal/search/opensearch",
+      "method": "POST",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/internal/search/opensearch",
+      "method": "POST",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/internal/search/opensearch",
+      "method": "POST",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/internal/search/opensearch",
+      "method": "POST",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/internal/search/opensearch",
+      "method": "POST",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/internal/search/opensearch",
+      "method": "POST",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/internal/search/opensearch",
+      "method": "POST",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/internal/search/opensearch",
+      "method": "POST",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/internal/search/opensearch",
+      "method": "POST",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/internal/search/opensearch",
+      "method": "POST",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/internal/search/opensearch",
+      "method": "POST",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/internal/search/opensearch",
+      "method": "POST",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/internal/search/opensearch",
+      "method": "POST",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tile.openstreetmap.org/5/6/15.png",
+      "method": "GET",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tile.openstreetmap.org/5/6/15.png",
+      "method": "GET",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tile.openstreetmap.org/5/6/15.png",
+      "method": "GET",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tile.openstreetmap.org/5/6/15.png",
+      "method": "GET",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tile.openstreetmap.org/5/6/15.png",
+      "method": "GET",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tile.openstreetmap.org/5/6/15.png",
+      "method": "GET",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tile.openstreetmap.org/5/8/15.png",
+      "method": "GET",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tile.openstreetmap.org/5/6/9.png",
+      "method": "GET",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tile.openstreetmap.org/5/5/10.png",
+      "method": "GET",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tile.openstreetmap.org/5/6/10.png",
+      "method": "GET",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tile.openstreetmap.org/5/8/10.png",
+      "method": "GET",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tile.openstreetmap.org/5/7/10.png",
+      "method": "GET",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tile.openstreetmap.org/5/8/15.png",
+      "method": "GET",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tile.openstreetmap.org/5/6/9.png",
+      "method": "GET",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tile.openstreetmap.org/5/5/10.png",
+      "method": "GET",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tile.openstreetmap.org/5/6/10.png",
+      "method": "GET",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tile.openstreetmap.org/5/8/10.png",
+      "method": "GET",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tile.openstreetmap.org/5/7/10.png",
+      "method": "GET",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tile.openstreetmap.org/5/8/15.png",
+      "method": "GET",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tile.openstreetmap.org/5/6/9.png",
+      "method": "GET",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tile.openstreetmap.org/5/5/10.png",
+      "method": "GET",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tile.openstreetmap.org/5/6/10.png",
+      "method": "GET",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tile.openstreetmap.org/5/7/10.png",
+      "method": "GET",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tile.openstreetmap.org/5/8/15.png",
+      "method": "GET",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tile.openstreetmap.org/5/6/9.png",
+      "method": "GET",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tile.openstreetmap.org/5/5/10.png",
+      "method": "GET",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tile.openstreetmap.org/5/6/10.png",
+      "method": "GET",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tile.openstreetmap.org/5/8/10.png",
+      "method": "GET",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tile.openstreetmap.org/5/7/10.png",
+      "method": "GET",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tile.openstreetmap.org/5/8/15.png",
+      "method": "GET",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tile.openstreetmap.org/5/6/9.png",
+      "method": "GET",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tile.openstreetmap.org/5/5/10.png",
+      "method": "GET",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tile.openstreetmap.org/5/6/10.png",
+      "method": "GET",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://tile.openstreetmap.org/5/7/10.png",
+      "method": "GET",
+      "failure": "net::ERR_ABORTED"
+    }
+  ],
   "http_errors": [
-    {"url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/ism/accountInfo", "status": 401, "method": "POST"},
-    {"url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/v1/restapiinfo", "status": 401, "method": "GET"},
-    {"url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/v1/configuration/account?dataSourceId=", "status": 401, "method": "GET"},
-    {"url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/v1/auth/dashboardsinfo?dataSourceId=", "status": 401, "method": "GET"},
-    {"url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/role-base-button-settings", "status": 401, "method": "GET"},
-    {"url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/v1/auth/type?dataSourceId=", "status": 401, "method": "GET"},
-    {"url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/v1/configuration/account", "status": 401, "method": "GET"},
-    {"url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/v1/configuration/account?dataSourceId=", "status": 401, "method": "GET"}
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/ism/accountInfo",
+      "status": 401,
+      "method": "POST"
+    },
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/v1/restapiinfo",
+      "status": 401,
+      "method": "GET"
+    },
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/v1/configuration/account?dataSourceId=",
+      "status": 401,
+      "method": "GET"
+    },
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/v1/auth/dashboardsinfo?dataSourceId=",
+      "status": 401,
+      "method": "GET"
+    },
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/role-base-button-settings",
+      "status": 401,
+      "method": "GET"
+    },
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/v1/auth/type?dataSourceId=",
+      "status": 401,
+      "method": "GET"
+    },
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/v1/configuration/account",
+      "status": 401,
+      "method": "GET"
+    },
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/v1/configuration/account?dataSourceId=",
+      "status": 401,
+      "method": "GET"
+    },
+    {
+      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/saved_objects/_find?default_search_operator=AND&fields=title&fields=type&fields=description&fields=updated_at&page=1&per_page=1000&search_fields=title%5E3&search_fields=type&search_fields=description&type=dashboard&type=observability-panel",
+      "status": 500,
+      "method": "GET"
+    }
   ],
   "ambiguities": [
     "Test case's Known Ambiguities already flag: exact Technology/Area Criteria values not specified, combination-vs-independent testing of Area Criteria not specified, report format/filename/download behavior/required fields not specified, and the meaning of 'previously filtered values' given the reset-then-reselect step ordering. This discovery run's own findings sharpen several of these: (1) Report format/download behavior IS now characterized empirically -- Generate Report triggers an async server-side job (POST returns a reportId, then polling GET .../exists which stayed at 202/pending for 60+ seconds in two separate live attempts) with NO direct browser download or new tab observed; there is no confirmed way to deterministically observe a *completed*, downloadable Audit Report within a normal test timeout in this environment. test-writer-agent should assert on the POST response (200 + reportId) and the 'Report Status' toast text, and treat actually completing/downloading the report as an out-of-scope or separately-flagged assertion, per this project's rule against inventing unconfirmed behavior.",
@@ -204,5 +630,1515 @@
     "The Area Criteria select's five sub-flows (FCC Compliance Area, Network Area, Decoded Market, BSA Region, KPI Region) each reveal different secondary field(s) (e.g. State/County, Top CMA/Specific CMA, Monitoring Region, or a direct region-name select) rather than a single uniform 'select one or more values' control. The test case's Criteria section lists the 5 category names as if they were themselves the selectable options, but live behavior requires a two-step selection (category, then a category-specific value) for at least KPI Region and BSA Region. Only the KPI Region path (category + value = 'Great Lakes KPI Region') was empirically confirmed end-to-end to trigger a results-table-affecting network call within this discovery's time budget; the other 4 categories' secondary selects were only enumerated via DOM inspection, not click-tested.",
     "The Search Criteria panel's Area Criteria select selecting a category alone (e.g. 'KPI Region') does NOT trigger any /internal/search/opensearch call by itself -- only selecting a concrete value in the resulting secondary select does. test-writer-agent must chain both actions (category then value) before asserting any table/map change, not just the category selection implied by test case step 5's wording ('Select one or more valid options from the Area Criteria field')."
   ],
-  "blocking_issues": []
+  "blocking_issues": [],
+  "_blocking_issues_cleanup_note": "The 4 entries formerly here (2x 'Network Area', 2x 'Decoded Market', from rounds 1-3) are REMOVED because both categories are now resolved: see area_criteria_full_coverage['Network Area'] (status=verified, field=MCC, value=311) and area_criteria_full_coverage['Decoded Market'] (status=verified, field=MarketId, value=291). Neither category has any remaining blocking issue for CADM-LPM-2773.",
+  "map_css_class": {
+    "mapboxgl_map_container_count": 1,
+    "maplibregl_map_container_count": 1,
+    "mapboxgl_map_canvas_count": 1,
+    "maplibregl_map_canvas_count": 1
+  },
+  "full_coverage_discovery_meta": {
+    "session_key": "2026_08_full_coverage_discovery",
+    "purpose": "Closes the FULL-coverage ground-truth gaps identified in the prior read-only analysis: all 5 Area Criteria categories, Technology-> Reference Date relationship, Generate Report ready-state/download, map CSS class. See top-level keys area_criteria_full_coverage / technology_reference_date / map_css_class / generate_report_completion for the new findings. Original discovery content above is preserved as-is; where it conflicts with these new findings (see Decoded Market), these new, live-isolated-verified findings are authoritative."
+  },
+  "area_criteria_full_coverage": {
+    "FCC Compliance Area": {
+      "category": "FCC Compliance Area",
+      "isolation_method": "full page reload via bsa.navigate_from_home() before category selection (NOT Reset Filters)",
+      "clean_state_verified": true,
+      "clean_state_details": {
+        "area_criteria_value": "",
+        "leftover_controls": []
+      },
+      "previous_attempt_note": "Round 1 tested this category back-to-back with others using only Reset Filters between them, which did not tear down previously-revealed secondary controls. That round's result for this category is NOT ground truth and is superseded by this isolated re-test.",
+      "revealed_controls": [
+        {
+          "kind": "select",
+          "index": 2,
+          "label": "Select..",
+          "options": [
+            "Select..",
+            "Alaska (AK)",
+            "Alabama (AL)",
+            "Arkansas (AR)",
+            "American Samoa (AS)",
+            "Arizona (AZ)",
+            "California (CA)",
+            "Colorado (CO)",
+            "Connecticut (CT)",
+            "District of Columbia (DC)",
+            "Delaware (DE)",
+            "Florida (FL)",
+            "Georgia (GA)",
+            "Guam (GU)",
+            "Hawaii (HI)",
+            "Iowa (IA)",
+            "Idaho (ID)",
+            "Illinois (IL)",
+            "Indiana (IN)",
+            "Kansas (KS)",
+            "Kentucky (KY)",
+            "Louisiana (LA)",
+            "Massachusetts (MA)",
+            "Maryland (MD)",
+            "Maine (ME)",
+            "Michigan (MI)",
+            "Minnesota (MN)",
+            "Missouri (MO)",
+            "Commonwealth of the Northern Mariana Islands (MP)",
+            "Mississippi (MS)",
+            "Montana (MT)",
+            "North Carolina (NC)",
+            "North Dakota (ND)",
+            "Nebraska (NE)",
+            "New Hampshire (NH)",
+            "New Jersey (NJ)",
+            "New Mexico (NM)",
+            "Nevada (NV)",
+            "New York (NY)",
+            "Ohio (OH)",
+            "Oklahoma (OK)",
+            "Oregon (OR)",
+            "Pennsylvania (PA)",
+            "Puerto Rico (PR)",
+            "Rhode Island (RI)",
+            "South Carolina (SC)",
+            "South Dakota (SD)",
+            "Tennessee (TN)",
+            "Texas (TX)",
+            "Utah (UT)",
+            "Virginia (VA)",
+            "United States Virgin Islands (VI)",
+            "Vermont (VT)",
+            "Washington (WA)",
+            "Wisconsin (WI)",
+            "West Virginia (WV)",
+            "Wyoming (WY)"
+          ]
+        },
+        {
+          "kind": "select",
+          "index": 3,
+          "label": "Select..",
+          "options": [
+            "Select.."
+          ]
+        },
+        {
+          "kind": "select",
+          "index": 4,
+          "label": "Select..",
+          "options": [
+            "Select..",
+            "Top 25 CMAs",
+            "Top 50 CMAs"
+          ]
+        },
+        {
+          "kind": "select",
+          "index": 5,
+          "label": "Select..",
+          "options": [
+            "Select..",
+            "CMA001",
+            "CMA002",
+            "CMA003",
+            "CMA004",
+            "CMA005",
+            "CMA006",
+            "CMA007",
+            "CMA008",
+            "CMA009",
+            "CMA010",
+            "CMA011",
+            "CMA012",
+            "CMA013",
+            "CMA014",
+            "CMA015",
+            "CMA016",
+            "CMA017",
+            "CMA018",
+            "CMA019",
+            "CMA020",
+            "CMA021",
+            "CMA022",
+            "CMA023",
+            "CMA024",
+            "CMA025",
+            "CMA026",
+            "CMA027",
+            "CMA028",
+            "CMA029",
+            "CMA030",
+            "CMA031",
+            "CMA032",
+            "CMA033",
+            "CMA034",
+            "CMA035",
+            "CMA036",
+            "CMA037",
+            "CMA038",
+            "CMA039",
+            "CMA040",
+            "CMA041",
+            "CMA042",
+            "CMA043",
+            "CMA044",
+            "CMA045",
+            "CMA046",
+            "CMA047",
+            "CMA048",
+            "CMA049",
+            "CMA050"
+          ]
+        },
+        {
+          "kind": "select",
+          "index": 6,
+          "label": "Select..",
+          "options": [
+            "Select..",
+            "Atlanta",
+            "Chicago",
+            "Denver",
+            "NewYork",
+            "Philadelphia",
+            "SF_SF"
+          ]
+        }
+      ],
+      "picks_attempted": [
+        {
+          "index": 2,
+          "label": "Select..",
+          "picked_option": "Alaska (AK)"
+        }
+      ],
+      "revealed_id_inputs_no_enumerable_options": [],
+      "search_triggered": true,
+      "request_url_method": "POST /internal/search/opensearch",
+      "request_payload": {
+        "params": {
+          "index": "bsa",
+          "body": {
+            "sort": [
+              {
+                "ReferenceDate": {
+                  "order": "desc",
+                  "unmapped_type": "boolean"
+                }
+              }
+            ],
+            "size": 500,
+            "stored_fields": [
+              "*"
+            ],
+            "script_fields": {},
+            "docvalue_fields": [
+              {
+                "field": "LastUpdatedTime",
+                "format": "date_time"
+              },
+              {
+                "field": "ReferenceDate",
+                "format": "date_time"
+              }
+            ],
+            "_source": {
+              "excludes": []
+            },
+            "query": {
+              "bool": {
+                "must": [],
+                "filter": [
+                  {
+                    "match_phrase": {
+                      "State": "AK"
+                    }
+                  },
+                  {
+                    "range": {
+                      "ReferenceDate": {
+                        "gte": "2025-09-09T00:00:00Z",
+                        "lte": "2025-09-09T00:00:00Z",
+                        "format": "strict_date_optional_time"
+                      }
+                    }
+                  }
+                ],
+                "should": [],
+                "must_not": []
+              }
+            }
+          },
+          "preference": 1786022490498
+        }
+      },
+      "response_total": 2536,
+      "response_hit_count": 500,
+      "candidate_source_field_heuristic": {
+        "field": null,
+        "value": null,
+        "note": "Best-effort string match against the picked option text. Cross-check against request_payload's filter field name (usually the same) before relying on this in test code."
+      },
+      "sample_first_hit_source": {
+        "SiteName": "fake site name",
+        "CCLon": -149.816848,
+        "PRSMutingConfigLength": "4",
+        "MarketId": "8",
+        "AntHorizontalRange": 8047,
+        "PhysicalCellID": 37,
+        "CellName": "fake cell name",
+        "ENBVendor": "ERIC",
+        "AntTilt": 0,
+        "AntOpening": 57,
+        "Technology": "LTE",
+        "DecodedCellId": "52",
+        "PRSConfigurationIndex": 81,
+        "SectorId": "1",
+        "DuplexMode": "FDD",
+        "KPIRegion": "Pacific KPI Region",
+        "ServingAreaAverageAltUncert": 100,
+        "CellId": "2061338",
+        "AntBaseAlt": 35,
+        "TxPower": 63.62,
+        "AntPoint": "POINT (-149.87849 61.197319)",
+        "DataSource": "LteCellLPM_2025-09-09_08-44-51.csv",
+        "AntOrientation": 140,
+        "CCRadius": 5146,
+        "PRSMutingConfigPattern": "2",
+        "State": "AK",
+        "Environment": "u",
+        "NumberOfAntennaPorts": "n4",
+        "ServingAreaAverageAlt": 35,
+        "SiteId": "8052",
+        "MNC": 480,
+        "EARFCN": 67036,
+        "PRSSupported": 1,
+        "County": "Anchorage",
+        "ContainsRepeaters": 0,
+        "CCLat": 61.161862,
+        "SupportedTechnologies": "2147483647",
+        "AntLong": "-149.87849",
+        "NumberOfDLFrames": "sf1",
+        "NetworkBand": "66",
+        "Bandwidth": 20,
+        "PSAP": "10",
+        "LandUseDesc": "MRI",
+        "PSAPPhase": "2",
+        "AntHeight": 30,
+        "LandUse": "Airport",
+        "HexCellId": "01f741a",
+        "CPLength": "normal",
+        "LastUpdatedTime": "2026-06-09T04:38:55.780057833Z",
+        "MCC": 311,
+        "BSARegion": "Alaska",
+        "Geotype": "arc",
+        "KPISubRegion": "Alaska",
+        "ServingAreaAverageAltUncertOffset": 50,
+        "CellType": "normal",
+        "AntLat": "61.197319",
+        "TAC": 2048,
+        "PRSBandwidth": "bw100",
+        "ReferenceDate": "2025-09-09"
+      },
+      "coordinate_field": {
+        "AntPoint_present": true,
+        "AntPoint_value": "POINT (-149.87849 61.197319)",
+        "AntPoint_parseable": true
+      },
+      "map_canvas_visible_after_filter": true,
+      "status": "verified",
+      "screenshot": "artifacts/discovery/2773_area_criteria_fcc_compliance_area.png"
+    },
+    "Network Area": {
+      "category": "Network Area",
+      "navigation": {
+        "succeeded": true,
+        "diagnostics": [
+          {
+            "attempt": 1,
+            "result": "success",
+            "listing_500_observed_during_attempt": false
+          }
+        ]
+      },
+      "clean_state_verified": true,
+      "clean_state_details": {
+        "area_criteria_value": "",
+        "leftover_control_count": 0
+      },
+      "revealed_controls_detailed": [
+        {
+          "kind": "input",
+          "dom_order_index": 0,
+          "id": "ib2b10f71-919c-11f1-bb16-dd18dcfd661c",
+          "name": null,
+          "type": "text",
+          "placeholder": "MCC",
+          "aria-label": null,
+          "visible_label": ""
+        },
+        {
+          "kind": "input",
+          "dom_order_index": 1,
+          "id": "ib2b10f75-919c-11f1-bb16-dd18dcfd661c",
+          "name": null,
+          "type": "text",
+          "placeholder": "MNC",
+          "aria-label": null,
+          "visible_label": ""
+        },
+        {
+          "kind": "input",
+          "dom_order_index": 2,
+          "id": "ib2b13688-919c-11f1-bb16-dd18dcfd661c",
+          "name": null,
+          "type": "number",
+          "placeholder": "TAC",
+          "aria-label": null,
+          "visible_label": ""
+        },
+        {
+          "kind": "input",
+          "dom_order_index": 3,
+          "id": "ib2b15d93-919c-11f1-bb16-dd18dcfd661c",
+          "name": null,
+          "type": "number",
+          "placeholder": "CellId",
+          "aria-label": null,
+          "visible_label": ""
+        },
+        {
+          "kind": "input",
+          "dom_order_index": 4,
+          "id": "ib2b15d97-919c-11f1-bb16-dd18dcfd661c",
+          "name": null,
+          "type": "text",
+          "placeholder": "HexCellId",
+          "aria-label": null,
+          "visible_label": ""
+        }
+      ],
+      "matched_real_field": "MCC",
+      "matched_real_value_used": "311",
+      "matched_input": {
+        "kind": "input",
+        "dom_order_index": 0,
+        "id": "ib2b10f71-919c-11f1-bb16-dd18dcfd661c",
+        "name": null,
+        "type": "text",
+        "placeholder": "MCC",
+        "aria-label": null,
+        "visible_label": ""
+      },
+      "trigger_description": "input[0] filled with real observed value MCC='311'",
+      "request_url_method": "POST /internal/search/opensearch",
+      "request_payload": {
+        "params": {
+          "index": "bsa",
+          "body": {
+            "sort": [
+              {
+                "ReferenceDate": {
+                  "order": "desc",
+                  "unmapped_type": "boolean"
+                }
+              }
+            ],
+            "size": 500,
+            "stored_fields": [
+              "*"
+            ],
+            "script_fields": {},
+            "docvalue_fields": [
+              {
+                "field": "LastUpdatedTime",
+                "format": "date_time"
+              },
+              {
+                "field": "ReferenceDate",
+                "format": "date_time"
+              }
+            ],
+            "_source": {
+              "excludes": []
+            },
+            "query": {
+              "bool": {
+                "must": [],
+                "filter": [
+                  {
+                    "match_phrase": {
+                      "MCC": "311"
+                    }
+                  },
+                  {
+                    "range": {
+                      "ReferenceDate": {
+                        "gte": "2025-09-09T00:00:00Z",
+                        "lte": "2025-09-09T00:00:00Z",
+                        "format": "strict_date_optional_time"
+                      }
+                    }
+                  }
+                ],
+                "should": [],
+                "must_not": []
+              }
+            }
+          },
+          "preference": 1786023745284
+        }
+      },
+      "response_total": 2898768,
+      "response_hit_count": 500,
+      "sample_first_hit_source": {
+        "SubcarrierSpacing": 120,
+        "SiteName": "fake site name",
+        "MarketId": "291",
+        "AntHorizontalRange": 1200,
+        "PhysicalCellID": 710,
+        "MarketCode": "CMA012",
+        "CellName": "fake cell name",
+        "FrequencyRangeDesignation": "FR2",
+        "AntTilt": 0,
+        "AntOpening": 109,
+        "Technology": "5G",
+        "DecodedCellId": "255",
+        "GNBVendor": "ERIC",
+        "SectorId": "3",
+        "DuplexMode": "TDD",
+        "ServingAreaAverageAltUncert": 100,
+        "CellId": "47681617972",
+        "AntBaseAlt": 204,
+        "TxPower": 50,
+        "AntPoint": "POINT (-83.155481 42.516159)",
+        "DataSource": "NrCell_2025-09-09_06-31-25.csv",
+        "AntOrientation": 280,
+        "GNBIdLength": "22",
+        "State": "MI",
+        "Environment": "s",
+        "ServingAreaAverageAlt": 204,
+        "SiteId": "2910255",
+        "MNC": 480,
+        "County": "Oakland",
+        "NRARFCN": 2077905,
+        "SupportedTechnologies": "2147483647",
+        "AntLong": "-83.155481",
+        "NetworkBand": "n261",
+        "Bandwidth": 50,
+        "PSAP": "3544",
+        "LandUseDesc": "VLL",
+        "MultipleTransmissionPointMask": 0,
+        "AntHeight": 13,
+        "LandUse": "Airport",
+        "HexCellId": "b1a0bc034",
+        "LastUpdatedTime": "2026-05-03T10:44:22.564976857Z",
+        "MCC": 311,
+        "Geotype": "arc",
+        "KPISubRegion": "Michigan",
+        "ServingAreaAverageAltUncertOffset": 50,
+        "CellType": "normal",
+        "AntLat": "42.516159",
+        "TAC": 57346,
+        "ReferenceDate": "2025-09-09"
+      },
+      "coordinate_field": {
+        "AntPoint_present": true,
+        "AntPoint_value": "POINT (-83.155481 42.516159)",
+        "AntPoint_parseable": true
+      },
+      "status": "verified",
+      "map_canvas_visible_after_filter": true
+    },
+    "Decoded Market": {
+      "category": "Decoded Market",
+      "supersedes_note": "The original components[]/secondary_value_selects_by_category claim that Decoded Market reveals a State/County pair is an OLD and INVALID discovery finding -- it is superseded by this entry. The authoritative Decoded Market control is the MarketId/LRAMarketId/CellId/SectorId bare-input group (see revealed_controls_detailed below). The real, verified field for CADM-LPM-2773 is MarketId=291 (matched_real_field/matched_real_value_used below).",
+      "navigation": {
+        "succeeded": true,
+        "diagnostics": [
+          {
+            "attempt": 1,
+            "result": "success",
+            "listing_500_observed_during_attempt": false
+          }
+        ]
+      },
+      "clean_state_verified": true,
+      "clean_state_details": {
+        "area_criteria_value": "",
+        "leftover_control_count": 0
+      },
+      "revealed_controls_detailed": [
+        {
+          "kind": "input",
+          "dom_order_index": 5,
+          "id": "ibbfa613f-919c-11f1-bb16-dd18dcfd661c",
+          "name": null,
+          "type": "number",
+          "placeholder": "MarketId",
+          "aria-label": null,
+          "visible_label": ""
+        },
+        {
+          "kind": "input",
+          "dom_order_index": 6,
+          "id": "ibbfa6143-919c-11f1-bb16-dd18dcfd661c",
+          "name": null,
+          "type": "number",
+          "placeholder": "LRAMarketId",
+          "aria-label": null,
+          "visible_label": ""
+        },
+        {
+          "kind": "input",
+          "dom_order_index": 7,
+          "id": "ibbfa6147-919c-11f1-bb16-dd18dcfd661c",
+          "name": null,
+          "type": "number",
+          "placeholder": "CellId",
+          "aria-label": null,
+          "visible_label": ""
+        },
+        {
+          "kind": "input",
+          "dom_order_index": 8,
+          "id": "ibbfa614b-919c-11f1-bb16-dd18dcfd661c",
+          "name": null,
+          "type": "number",
+          "placeholder": "SectorId",
+          "aria-label": null,
+          "visible_label": ""
+        }
+      ],
+      "matched_real_field": "MarketId",
+      "matched_real_value_used": "291",
+      "matched_input": {
+        "kind": "input",
+        "dom_order_index": 5,
+        "id": "ibbfa613f-919c-11f1-bb16-dd18dcfd661c",
+        "name": null,
+        "type": "number",
+        "placeholder": "MarketId",
+        "aria-label": null,
+        "visible_label": ""
+      },
+      "trigger_description": "input[5] filled with real observed value MarketId='291'",
+      "request_url_method": "POST /internal/search/opensearch",
+      "request_payload": {
+        "params": {
+          "index": "bsa",
+          "body": {
+            "sort": [
+              {
+                "ReferenceDate": {
+                  "order": "desc",
+                  "unmapped_type": "boolean"
+                }
+              }
+            ],
+            "size": 500,
+            "stored_fields": [
+              "*"
+            ],
+            "script_fields": {},
+            "docvalue_fields": [
+              {
+                "field": "LastUpdatedTime",
+                "format": "date_time"
+              },
+              {
+                "field": "ReferenceDate",
+                "format": "date_time"
+              }
+            ],
+            "_source": {
+              "excludes": []
+            },
+            "query": {
+              "bool": {
+                "must": [],
+                "filter": [
+                  {
+                    "match_phrase": {
+                      "MarketId": "291"
+                    }
+                  },
+                  {
+                    "range": {
+                      "ReferenceDate": {
+                        "gte": "2025-09-09T00:00:00Z",
+                        "lte": "2025-09-09T00:00:00Z",
+                        "format": "strict_date_optional_time"
+                      }
+                    }
+                  }
+                ],
+                "should": [],
+                "must_not": []
+              }
+            }
+          },
+          "preference": 1786023745284
+        }
+      },
+      "response_total": 5074,
+      "response_hit_count": 500,
+      "sample_first_hit_source": {
+        "SubcarrierSpacing": 120,
+        "SiteName": "fake site name",
+        "MarketId": "291",
+        "AntHorizontalRange": 1200,
+        "PhysicalCellID": 710,
+        "MarketCode": "CMA012",
+        "CellName": "fake cell name",
+        "FrequencyRangeDesignation": "FR2",
+        "AntTilt": 0,
+        "AntOpening": 109,
+        "Technology": "5G",
+        "DecodedCellId": "255",
+        "GNBVendor": "ERIC",
+        "SectorId": "3",
+        "DuplexMode": "TDD",
+        "ServingAreaAverageAltUncert": 100,
+        "CellId": "47681617972",
+        "AntBaseAlt": 204,
+        "TxPower": 50,
+        "AntPoint": "POINT (-83.155481 42.516159)",
+        "DataSource": "NrCell_2025-09-09_06-31-25.csv",
+        "AntOrientation": 280,
+        "GNBIdLength": "22",
+        "State": "MI",
+        "Environment": "s",
+        "ServingAreaAverageAlt": 204,
+        "SiteId": "2910255",
+        "MNC": 480,
+        "County": "Oakland",
+        "NRARFCN": 2077905,
+        "SupportedTechnologies": "2147483647",
+        "AntLong": "-83.155481",
+        "NetworkBand": "n261",
+        "Bandwidth": 50,
+        "PSAP": "3544",
+        "LandUseDesc": "VLL",
+        "MultipleTransmissionPointMask": 0,
+        "AntHeight": 13,
+        "LandUse": "Airport",
+        "HexCellId": "b1a0bc034",
+        "LastUpdatedTime": "2026-05-03T10:44:22.564976857Z",
+        "MCC": 311,
+        "Geotype": "arc",
+        "KPISubRegion": "Michigan",
+        "ServingAreaAverageAltUncertOffset": 50,
+        "CellType": "normal",
+        "AntLat": "42.516159",
+        "TAC": 57346,
+        "ReferenceDate": "2025-09-09"
+      },
+      "coordinate_field": {
+        "AntPoint_present": true,
+        "AntPoint_value": "POINT (-83.155481 42.516159)",
+        "AntPoint_parseable": true
+      },
+      "status": "verified",
+      "map_canvas_visible_after_filter": true
+    },
+    "KPI Region": {
+      "category": "KPI Region",
+      "revealed_controls": [
+        {
+          "kind": "select",
+          "index": 9,
+          "label": "Select..",
+          "options": [
+            "Select..",
+            "Great Lakes KPI Region",
+            "North Central KPI Region",
+            "North EAST KPI Region",
+            "Pacific KPI Region",
+            "South Central KPI Region",
+            "South East KPI Region"
+          ]
+        }
+      ],
+      "picks_attempted": [
+        {
+          "index": 9,
+          "label": "Select..",
+          "picked_option": "Great Lakes KPI Region"
+        }
+      ],
+      "revealed_id_inputs_no_enumerable_options": [],
+      "search_triggered": true,
+      "request_url_method": "POST /internal/search/opensearch",
+      "request_payload": {
+        "params": {
+          "index": "bsa",
+          "body": {
+            "sort": [
+              {
+                "ReferenceDate": {
+                  "order": "desc",
+                  "unmapped_type": "boolean"
+                }
+              }
+            ],
+            "size": 500,
+            "stored_fields": [
+              "*"
+            ],
+            "script_fields": {},
+            "docvalue_fields": [
+              {
+                "field": "LastUpdatedTime",
+                "format": "date_time"
+              },
+              {
+                "field": "ReferenceDate",
+                "format": "date_time"
+              }
+            ],
+            "_source": {
+              "excludes": []
+            },
+            "query": {
+              "bool": {
+                "must": [],
+                "filter": [
+                  {
+                    "match_phrase": {
+                      "KPIRegion": "Great Lakes KPI Region"
+                    }
+                  },
+                  {
+                    "range": {
+                      "ReferenceDate": {
+                        "gte": "2025-09-09T00:00:00Z",
+                        "lte": "2025-09-09T00:00:00Z",
+                        "format": "strict_date_optional_time"
+                      }
+                    }
+                  }
+                ],
+                "should": [],
+                "must_not": []
+              }
+            }
+          },
+          "preference": 1786021682538
+        }
+      },
+      "response_total": 495217,
+      "response_hit_count": 500,
+      "candidate_source_field_heuristic": {
+        "field": "KPIRegion",
+        "value": "Great Lakes KPI Region",
+        "note": "Best-effort string match against the picked option text. NOT confirmed ground truth -- verify against sample_first_hit_source before using in test code."
+      },
+      "sample_first_hit_source": {
+        "SiteName": "fake site name",
+        "CCLon": -83.422488,
+        "MarketId": "226",
+        "AntHorizontalRange": 8047,
+        "PhysicalCellID": 128,
+        "MarketCode": "CMA012",
+        "CellName": "fake cell name",
+        "ENBVendor": "ERIC",
+        "AntTilt": 0,
+        "AntOpening": 60,
+        "Technology": "LTE",
+        "DecodedCellId": "586",
+        "SectorId": "1",
+        "DuplexMode": "FDD",
+        "KPIRegion": "Great Lakes KPI Region",
+        "ServingAreaAverageAltUncert": 100,
+        "CellId": "134806034",
+        "AntBaseAlt": 206,
+        "TxPower": 61.37,
+        "AntPoint": "POINT (-83.453631 42.280459)",
+        "DataSource": "LteCellLPM_2025-09-09_08-44-51.csv",
+        "AntOrientation": 30,
+        "CCRadius": 5123,
+        "State": "MI",
+        "Environment": "s",
+        "ServingAreaAverageAlt": 206,
+        "SiteId": "526586",
+        "MNC": 480,
+        "EARFCN": 67086,
+        "PRSSupported": 0,
+        "County": "Wayne",
+        "ContainsRepeaters": 0,
+        "CCLat": 42.320342,
+        "SupportedTechnologies": "2147483647",
+        "AntLong": "-83.453631",
+        "NetworkBand": "66",
+        "Bandwidth": 10,
+        "PSAP": "3341",
+        "LandUseDesc": "Inkster Valley Golf Course",
+        "PSAPPhase": "2",
+        "AntHeight": 46,
+        "LandUse": "Park",
+        "HexCellId": "808fa12",
+        "LastUpdatedTime": "2026-05-03T10:38:05.129621617Z",
+        "MCC": 311,
+        "BSARegion": "Detroit",
+        "Geotype": "arc",
+        "KPISubRegion": "Michigan",
+        "ServingAreaAverageAltUncertOffset": 50,
+        "CellType": "normal",
+        "AntLat": "42.280459",
+        "TAC": 57871,
+        "ReferenceDate": "2025-09-09"
+      },
+      "coordinate_field": {
+        "AntPoint_present": true,
+        "AntPoint_value": "POINT (-83.453631 42.280459)"
+      },
+      "map_canvas_visible_after_filter": true,
+      "screenshot": "artifacts/discovery/2773_area_criteria_kpi_region.png"
+    },
+    "BSA Region": {
+      "category": "BSA Region",
+      "revealed_controls": [
+        {
+          "kind": "select",
+          "index": 10,
+          "label": "Select..",
+          "options": [
+            "Select..",
+            "Alaska",
+            "Albuquerque",
+            "Atlanta",
+            "Austin",
+            "Bismarck",
+            "BocaRaton",
+            "Boise",
+            "Carolinas",
+            "CentralIllinois",
+            "Chicago",
+            "Cincinnati",
+            "Cleveland",
+            "Dallas",
+            "Denver",
+            "DesMoines",
+            "Detroit",
+            "Dublin",
+            "Eugene",
+            "Fargo",
+            "Hawaii",
+            "Houston",
+            "Indianapolis",
+            "Jacksonville",
+            "Kansas",
+            "LasVegas",
+            "LosAngeles",
+            "Louisville",
+            "Milwaukee",
+            "Minneapolis",
+            "Montana",
+            "Nashville",
+            "NewEnglandEast",
+            "NewEnglandWest",
+            "NewJersey",
+            "NewOrleans",
+            "NYMetro",
+            "Omaha",
+            "Orlando",
+            "Philadelphia",
+            "Phoenix",
+            "Pittsburgh",
+            "Portland",
+            "Rockford",
+            "Sacramento",
+            "SaltLake",
+            "SanDiego",
+            "SanFrancisco",
+            "Seattle",
+            "Southbend",
+            "SouthCentral",
+            "SouthDakora",
+            "Spokane",
+            "StLouis",
+            "Tampa",
+            "UpstateNY",
+            "Virginia",
+            "Washington"
+          ]
+        }
+      ],
+      "picks_attempted": [
+        {
+          "index": 10,
+          "label": "Select..",
+          "picked_option": "Alaska"
+        }
+      ],
+      "revealed_id_inputs_no_enumerable_options": [],
+      "search_triggered": true,
+      "request_url_method": "POST /internal/search/opensearch",
+      "request_payload": {
+        "params": {
+          "index": "bsa",
+          "body": {
+            "sort": [
+              {
+                "ReferenceDate": {
+                  "order": "desc",
+                  "unmapped_type": "boolean"
+                }
+              }
+            ],
+            "size": 500,
+            "stored_fields": [
+              "*"
+            ],
+            "script_fields": {},
+            "docvalue_fields": [
+              {
+                "field": "LastUpdatedTime",
+                "format": "date_time"
+              },
+              {
+                "field": "ReferenceDate",
+                "format": "date_time"
+              }
+            ],
+            "_source": {
+              "excludes": []
+            },
+            "query": {
+              "bool": {
+                "must": [],
+                "filter": [
+                  {
+                    "match_phrase": {
+                      "BSARegion": "Alaska"
+                    }
+                  },
+                  {
+                    "range": {
+                      "ReferenceDate": {
+                        "gte": "2025-09-09T00:00:00Z",
+                        "lte": "2025-09-09T00:00:00Z",
+                        "format": "strict_date_optional_time"
+                      }
+                    }
+                  }
+                ],
+                "should": [],
+                "must_not": []
+              }
+            }
+          },
+          "preference": 1786021682538
+        }
+      },
+      "response_total": 2341,
+      "response_hit_count": 500,
+      "candidate_source_field_heuristic": {
+        "field": "BSARegion",
+        "value": "Alaska",
+        "note": "Best-effort string match against the picked option text. NOT confirmed ground truth -- verify against sample_first_hit_source before using in test code."
+      },
+      "sample_first_hit_source": {
+        "SiteName": "fake site name",
+        "CCLon": -149.816848,
+        "PRSMutingConfigLength": "4",
+        "MarketId": "8",
+        "AntHorizontalRange": 8047,
+        "PhysicalCellID": 37,
+        "CellName": "fake cell name",
+        "ENBVendor": "ERIC",
+        "AntTilt": 0,
+        "AntOpening": 57,
+        "Technology": "LTE",
+        "DecodedCellId": "52",
+        "PRSConfigurationIndex": 81,
+        "SectorId": "1",
+        "DuplexMode": "FDD",
+        "KPIRegion": "Pacific KPI Region",
+        "ServingAreaAverageAltUncert": 100,
+        "CellId": "2061338",
+        "AntBaseAlt": 35,
+        "TxPower": 63.62,
+        "AntPoint": "POINT (-149.87849 61.197319)",
+        "DataSource": "LteCellLPM_2025-09-09_08-44-51.csv",
+        "AntOrientation": 140,
+        "CCRadius": 5146,
+        "PRSMutingConfigPattern": "2",
+        "State": "AK",
+        "Environment": "u",
+        "NumberOfAntennaPorts": "n4",
+        "ServingAreaAverageAlt": 35,
+        "SiteId": "8052",
+        "MNC": 480,
+        "EARFCN": 67036,
+        "PRSSupported": 1,
+        "County": "Anchorage",
+        "ContainsRepeaters": 0,
+        "CCLat": 61.161862,
+        "SupportedTechnologies": "2147483647",
+        "AntLong": "-149.87849",
+        "NumberOfDLFrames": "sf1",
+        "NetworkBand": "66",
+        "Bandwidth": 20,
+        "PSAP": "10",
+        "LandUseDesc": "MRI",
+        "PSAPPhase": "2",
+        "AntHeight": 30,
+        "LandUse": "Airport",
+        "HexCellId": "01f741a",
+        "CPLength": "normal",
+        "LastUpdatedTime": "2026-06-09T04:38:55.780057833Z",
+        "MCC": 311,
+        "BSARegion": "Alaska",
+        "Geotype": "arc",
+        "KPISubRegion": "Alaska",
+        "ServingAreaAverageAltUncertOffset": 50,
+        "CellType": "normal",
+        "AntLat": "61.197319",
+        "TAC": 2048,
+        "PRSBandwidth": "bw100",
+        "ReferenceDate": "2025-09-09"
+      },
+      "coordinate_field": {
+        "AntPoint_present": true,
+        "AntPoint_value": "POINT (-149.87849 61.197319)"
+      },
+      "map_canvas_visible_after_filter": true,
+      "screenshot": "artifacts/discovery/2773_area_criteria_bsa_region.png"
+    }
+  },
+  "technology_reference_date": {
+    "5G": {
+      "technology": "5G",
+      "months_scanned": {
+        "September 2025": [
+          "9"
+        ]
+      },
+      "enabled_dates_within_scan_window": [
+        {
+          "month": "September 2025",
+          "day": "9"
+        }
+      ],
+      "scan_window_note": "Bounded scan: default month +/- 2 months. Not exhaustive of every possible month in the calendar."
+    },
+    "CDMA": {
+      "technology": "CDMA",
+      "months_scanned": {
+        "July 2019": [
+          "2",
+          "9",
+          "16",
+          "18",
+          "23"
+        ]
+      },
+      "enabled_dates_within_scan_window": [
+        {
+          "month": "July 2019",
+          "day": "2"
+        },
+        {
+          "month": "July 2019",
+          "day": "9"
+        },
+        {
+          "month": "July 2019",
+          "day": "16"
+        },
+        {
+          "month": "July 2019",
+          "day": "18"
+        },
+        {
+          "month": "July 2019",
+          "day": "23"
+        }
+      ],
+      "scan_window_note": "Bounded scan: default month +/- 2 months. Not exhaustive of every possible month in the calendar."
+    },
+    "LTE": {
+      "technology": "LTE",
+      "months_scanned": {
+        "September 2025": [
+          "9"
+        ]
+      },
+      "enabled_dates_within_scan_window": [
+        {
+          "month": "September 2025",
+          "day": "9"
+        }
+      ],
+      "scan_window_note": "Bounded scan: default month +/- 2 months. Not exhaustive of every possible month in the calendar."
+    }
+  },
+  "generate_report_completion": {
+    "navigation": {
+      "succeeded": true,
+      "diagnostics": [
+        {
+          "attempt": 1,
+          "result": "success",
+          "listing_500_observed_during_attempt": false
+        }
+      ]
+    },
+    "post_response": {
+      "reportName": "DiscoveryRound3CADM2773",
+      "reportId": "954f4b79-0ee1-44ae-8575-2495f672271c"
+    },
+    "request_payload": {
+      "bsaAuditReportOptionsDto": {
+        "technology": "LTE",
+        "bsaDate": "2025-09-09T00:00:00.000Z"
+      },
+      "timeFilter": {
+        "from": "2025-09-09T00:00:00Z",
+        "to": "2025-09-09T00:00:00Z"
+      },
+      "reportName": "DiscoveryRound3CADM2773"
+    },
+    "report_id": "954f4b79-0ee1-44ae-8575-2495f672271c",
+    "report_name": "DiscoveryRound3CADM2773",
+    "poll_observations": [
+      {
+        "elapsed_s": 2.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 4.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 6.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 8.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 10.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 12.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 14.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 16.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 18.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 20.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 22.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 24.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 26.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 28.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 30.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 32.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 34.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 36.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 38.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 40.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 42.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 44.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 46.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 48.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 50.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 52.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 54.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 56.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 58.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 60.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 62.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 64.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 66.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 68.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 70.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 72.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 74.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 76.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 78.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 80.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 82.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 84.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 86.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 88.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 90.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 92.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 94.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 96.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 98.0,
+        "status": 202,
+        "body": ""
+      },
+      {
+        "elapsed_s": 100.0,
+        "status": 200,
+        "body": ""
+      }
+    ],
+    "became_ready_within_deadline": true,
+    "ready_response": {
+      "elapsed_s": 100.0,
+      "status": 200,
+      "body": ""
+    },
+    "ready_state_investigation": {
+      "deadline_seconds": 60,
+      "toast_text_seen": [
+        "A new notification appears\n\nReport Status\nYour report is being generated. A download link will be shown here once it's ready.\nReport Name:\nDiscoveryRound3CADM2773"
+      ],
+      "toast_changed_text": null,
+      "ready_or_completed_text_seen": "Your report is being generated. A download link will be shown here once it's ready.",
+      "visible_download_controls": [
+        {
+          "kind": "button",
+          "name_pattern": "download"
+        }
+      ],
+      "file_endpoint_requests_observed": []
+    },
+    "download": {
+      "suggested_filename": "DiscoveryRound3CADM2773.xlsx",
+      "extension": ".xlsx",
+      "local_path_exists": true,
+      "size_bytes": 1704445,
+      "size_greater_than_zero": true
+    },
+    "status": "verified",
+    "screenshot": "artifacts/discovery/2773_round3_generate_report_ready_state.png"
+  },
+  "full_coverage_discovery_meta_round2": {
+    "session_key": "2026_08_full_coverage_discovery_round2",
+    "purpose": "Corrects round 1's cross-contaminated FCC Compliance Area / Network Area / Decoded Market findings via isolated (full-page-reload) re-testing; adds a genuine CDMA Reference Date value-change verification; completes the Generate Report ready-state -> UI/download resolution. KPI Region, BSA Region, map_css_class, and the base technology_reference_date (5G/LTE/CDMA default-month) entries from round 1 were NOT re-run and remain authoritative as-is."
+  },
+  "technology_reference_date_cdma_value_change": {
+    "technology": "CDMA",
+    "navigation": {
+      "succeeded": true,
+      "diagnostics": [
+        {
+          "attempt": 1,
+          "result": "success",
+          "listing_500_observed_during_attempt": false
+        }
+      ]
+    },
+    "input_value_before": "07/23/2019",
+    "month_shown": "July 2019",
+    "enabled_days_reconfirmed": [
+      "2",
+      "9",
+      "16",
+      "18",
+      "23"
+    ],
+    "target_day_picked": "2",
+    "input_value_after": "07/02/2019",
+    "input_value_actually_changed": true,
+    "direct_date_click_triggered_search": false,
+    "refresh_control_found": null,
+    "status": "unresolved",
+    "note": "UI value-change verified (input_value_before != input_value_after), but no real search/submit action could be found to trigger a network request reflecting the new date -- payload/response correlation is unresolved. No Technology-toggle or Reset-Filters workaround was used, per instructions.",
+    "screenshot": "artifacts/discovery/2773_round3_cdma_reference_date_value_change.png"
+  },
+  "technology_reference_date_neighbor_months": {
+    "resolved": false,
+    "reason": "Unhandled exception: Locator expected to be visible\nActual value: None\nError: element(s) not found \nCall log:\n  - Expect \"to_be_visible\" with timeout 15000ms\n  - waiting for get_by_role(\"link\", name=\"BSA Finder\").first\n\nAria snapshot:\n- banner:\n  - button \"Toggle primary navigation\":\n    - img \"Menu\"\n  - link \"Go to home page\":\n    - /url: /app/home\n    - img \"CADM-LPM home\"\n  - navigation \"breadcrumb\": Dashboards\n  - button \"Help\"\n  - button \"admin\"\n  - button \"Help menu\"\n- main \"Dashboards\":\n  - main:\n    - heading \"Dashboards\" [level=1]\n    - button \"Create\"\n    - text: Fetching listing failed\n    - paragraph: \"The dashboard listing could not be fetched: An internal server error occurred.\"\n    - searchbox \"This is a search bar. As you type, the results lower in the page will automatically filter.\"\n    - table \"This table contains 0 rows; Page 1 of 0.\":\n      - caption: This table contains 0 rows; Page 1 of 0.\n      - rowgroup:\n        - row \"Select all rows Title Type Description Last updated Last update of the saved object Actions\":\n          - columnheader \"Select all rows\":\n            - checkbox \"Select all rows\" [disabled]\n          - columnheader \"Title\":\n            - button \"Title\"\n          - columnheader \"Type\":\n            - button \"Type\"\n          - columnheader \"Description\":\n            - button \"Description\"\n          - columnheader \"Last updated Last update of the saved object\":\n            - button \"Last updated Last update of the saved object\"\n          - columnheader \"Actions\"\n      - rowgroup:\n        - row \"No dashboards matched your search.\":\n          - cell \"No dashboards matched your search.\"\n- region \"Notification message list\":\n  - paragraph: A new notification appears\n  - text: You are currently on DevOps\n  - button \"Dismiss toast\""
+  },
+  "stale_or_unreliable_screenshots": [
+    {
+      "path": "artifacts/discovery/2773_area_criteria_decoded_market.png",
+      "reason": "From round 1 (cross-contaminated area-criteria testing, no full-page isolation). NOT ground truth. Round 2 crashed before regenerating it."
+    },
+    {
+      "path": "artifacts/discovery/2773_generate_report_final_state.png",
+      "reason": "From round 1, taken immediately after a 200 ready response without waiting for the UI to reflect it. NOT ground truth for UI/download state."
+    }
+  ],
+  "full_coverage_discovery_meta_round3": {
+    "session_key": "2026_08_full_coverage_discovery_round3",
+    "purpose": "Adds bounded navigation retry (tolerating the round-2 transient dashboards-listing HTTP 500); investigates real (non-invented) values for Network Area and Decoded Market by cross-referencing revealed input id/name/aria-label metadata against real unfiltered response _source fields; performs a genuine CDMA Reference Date value-change with a directly-armed request listener (no Technology-toggle/Reset-Filters workaround); arms a page-level download listener BEFORE generating a fresh report and separately investigates every possible ready-state UI signal. FCC Compliance Area, KPI Region, BSA Region, map_css_class, and the base technology_reference_date entries are untouched and remain authoritative from prior rounds."
+  }
 }
