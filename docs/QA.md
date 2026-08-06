@@ -200,13 +200,10 @@ filtreleri uygula → sonuçları/haritayı doğrula).
 
 ### İsteğe bağlı — Keşfi de tazelemek isterseniz
 
-Uygulama tarafında değişiklik olduysa (yeni alan, değişen locator vb.) önce
-keşfi yeniden çalıştırıp `artifacts/CADM-LPM-2825-discovery.json` dosyasını
-güncelleyebilirsiniz:
-
-```powershell
-python scripts/discover_cadm_lpm_2825.py
-```
+Uygulama tarafında değişiklik olduysa (yeni alan, değişen locator vb.)
+`discover-agent`'ı ilgili test case için yeniden çalıştırarak
+`artifacts/discovery/CADM-LPM-2825-discovery.json` dosyasını
+güncelleyebilirsiniz.
 
 ### Bağımlılıklar eksikse (yeni bir makinede vb.)
 

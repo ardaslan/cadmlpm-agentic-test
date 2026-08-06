@@ -50,8 +50,7 @@ pages/                            # Page Object Model, reusable across test case
 tests/                            # generated pytest files, one per test case
 test_data/                        # <TEST_CASE_ID>.json, real data derived by discover-agent
 scripts/
-├── test_case_utils.py            # test case parsing, ID normalization, env var helpers
-└── discover_cadm_lpm_2825.py     # concrete discovery script for CADM-LPM-2825
+└── test_case_utils.py            # test case parsing, ID normalization, env var helpers
 
 reports/                          # <TEST_CASE_ID>-report.md, one per test case
 artifacts/
@@ -120,14 +119,6 @@ e.g. for `CADM-LPM-2825`:
 ```bash
 python -m pytest tests/test_cadm_lpm_2825.py -v
 ```
-
-## Running discovery directly
-
-```bash
-python scripts/discover_cadm_lpm_2825.py
-```
-
-(writes/refreshes `artifacts/discovery/CADM-LPM-2825-discovery.json`)
 
 ## Documentation
 

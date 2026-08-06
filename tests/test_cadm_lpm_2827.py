@@ -2,8 +2,8 @@
 
 Automation of the manual test case's steps 1-7 (map displays result
 locations, zoom in reaches at least level 16, zoom out widens the view),
-which discovery (scripts/discover_cadm_lpm_2827.py,
-artifacts/discovery/CADM-LPM-2827-discovery.json) confirmed are real,
+which discovery (artifacts/discovery/CADM-LPM-2827-discovery.json)
+confirmed are real,
 working behaviors of the BSA Finder dashboard's MapLibre GL map.
 
 Test case ambiguity/gap (reported, not silently resolved): steps 8-11 and

@@ -10,7 +10,7 @@ Test case ambiguity (reported, not silently resolved): the test case TITLE
 references a "Reference Date" filtering behavior, but the documented
 preconditions/steps never mention a date criterion, and the Custom Criteria
 field list given to us does not include one either. Discovery
-(scripts/discover_cadm_lpm_2825.py) confirms a "Reference Date" component
+confirms a "Reference Date" component
 DOES exist on the dashboard (see artifacts/discovery/CADM-LPM-2825-discovery.json ->
 reference_date), but as an undocumented, separate dashboard panel. We do
 not invent an expected date value/behavior for it; see

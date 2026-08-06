@@ -2,7 +2,7 @@
 
 Locators are based on OpenSearch Dashboards' standard security plugin login
 form (data-test-subj="user-name" / "password" / "submit"). Verified/adjusted
-against the real app by scripts/discover_cadm_lpm_2825.py.
+against the real app during discovery for CADM-LPM-2825.
 """
 from playwright.sync_api import Page, expect
 

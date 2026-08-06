@@ -1,8 +1,8 @@
 """Page object for the BSA Finder dashboard's Custom Criteria filter panel.
 
 Locators and interaction patterns here are sourced from
-artifacts/CADM-LPM-2825-discovery.json, produced by
-scripts/discover_cadm_lpm_2825.py against the real application. Key facts
+artifacts/discovery/CADM-LPM-2825-discovery.json, produced by discovery
+against the real application. Key facts
 baked in below (do not hand-guess around them without re-running discovery):
 
 - The Custom Criteria numeric fields (Antenna Latitude, Antenna Longitude,
