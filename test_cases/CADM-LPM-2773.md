@@ -1,6 +1,10 @@
 ---
 id: CADM-LPM-2773
 title: "BSA Finder:: Time - Search Criteria-Audit report generation"
+application: opensearch-dashboard
+base_url_env: OPENSEARCH_BASE_URL
+username_env: OPENSEARCH_USERNAME
+password_env: OPENSEARCH_PASSWORD
 version: "1.0"
 status: "Draft"
 priority: "Medium"

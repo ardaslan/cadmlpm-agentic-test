@@ -31,8 +31,9 @@ baked in below (do not hand-guess around them without re-running discovery):
   wait_for_tile_zoom_level below), not the DOM.
 """
 import re
+import time
 
-from playwright.sync_api import Page, expect
+from playwright.sync_api import Page, TimeoutError as PlaywrightTimeoutError, expect
 
 from pages.base_page import BasePage
 
@@ -177,6 +178,21 @@ class BsaFinderPage(BasePage):
         expect(value_select.first).to_be_visible(timeout=10000)
         value_select.first.select_option(value)
 
+    def fill_area_criteria_input(self, placeholder: str, value: str):
+        """Fill a visible bare <input> revealed inside the Search Criteria
+        panel after an Area Criteria category is selected (e.g. Network
+        Area's 'MCC' or Decoded Market's 'MarketId') -- these fields have
+        no stable id/name/aria-label, only a placeholder, and no
+        enumerable option list (confirmed live by discovery). Never
+        invents a value; callers must pass a real, already-observed one.
+        Confirmed live: fill() + blur() triggers a new
+        /internal/search/opensearch request."""
+        panel = self._panel_by_heading("Search Criteria")
+        field = panel.locator(f"input[placeholder='{placeholder}']").locator("visible=true")
+        expect(field.first).to_be_visible(timeout=10000)
+        field.first.fill(value)
+        field.first.blur()
+
     def get_search_criteria_state_value(self) -> str:
         """The Search Criteria panel's 'State' select value, reachable via
         Area Criteria='Decoded Market' (or 'FCC Compliance Area'). Used to
@@ -247,7 +263,14 @@ class BsaFinderPage(BasePage):
         return self._panel_by_heading("Report Generation").locator("select#technology")
 
     def select_report_generation_technology(self, value: str):
-        self.report_generation_technology_select().select_option(value)
+        """Selects by visible option TEXT (label), not by an assumed
+        <option value=...> attribute. Discovery confirmed at least one
+        select on this dashboard (Area Criteria's State select) has an
+        option value attribute that differs from its visible label, so
+        this select must not assume the two are the same. For 'LTE' and
+        '5G', label and value are identical strings, so this is
+        behaviorally unchanged from before for all existing callers."""
+        self.report_generation_technology_select().select_option(label=value)
 
     def get_report_generation_technology_value(self) -> str:
         return self.report_generation_technology_select().input_value()
@@ -465,6 +488,137 @@ class BsaFinderPage(BasePage):
                 if attempt == _retries:
                     raise
         raise last_error
+
+    def wait_for_search_request_and_response(self, action, _retries=2):
+        """Like wait_for_search_response, but also returns the triggering
+        request's JSON payload (Playwright's own request.post_data_json)
+        alongside the response, for assertions that need to verify the
+        filter actually reached the backend correctly. Does not replace
+        or modify wait_for_search_response -- existing callers of that
+        method are unaffected. No fixed sleep."""
+        last_error = None
+        for attempt in range(_retries + 1):
+            try:
+                with self.page.expect_response(
+                    lambda resp: SEARCH_RESPONSE_URL_SUBSTRING in resp.url and resp.status < 400,
+                    timeout=30000,
+                ) as response_info:
+                    action()
+                response = response_info.value
+                return response.json(), response.request.post_data_json
+            except Exception as exc:
+                last_error = exc
+                if attempt == _retries:
+                    raise
+        raise last_error
+
+    # ---- Reference Date calendar interaction -----------------------------
+
+    def open_reference_date_calendar(self):
+        """Click the Reference Date input to open its react-datepicker
+        calendar popup. Returns the input locator."""
+        date_input = self.reference_date_input()
+        date_input.click()
+        self.page.wait_for_selector(".react-datepicker", timeout=10000)
+        return date_input
+
+    def get_enabled_reference_date_days(self) -> list[str]:
+        """Enabled (selectable) day numbers in the currently-shown
+        calendar month. Assumes the calendar is already open (see
+        open_reference_date_calendar)."""
+        day_locator = self.page.locator(
+            ".react-datepicker__day:not(.react-datepicker__day--disabled)"
+            ":not(.react-datepicker__day--outside-month)"
+        )
+        return [t.strip() for t in day_locator.all_inner_texts() if t.strip()]
+
+    def select_reference_date_day(self, day: str):
+        """Click an enabled day cell (matched by its exact visible day
+        number) in the currently-open calendar."""
+        day_cell = self.page.locator(
+            ".react-datepicker__day:not(.react-datepicker__day--disabled)"
+            ":not(.react-datepicker__day--outside-month)",
+            has_text=re.compile(rf"^{re.escape(day)}$"),
+        ).first
+        day_cell.click()
+
+    def close_reference_date_calendar(self):
+        self.page.keyboard.press("Escape")
+
+    # ---- Report Generation: polling and download --------------------------
+
+    def wait_for_report_ready(self, report_id: str, deadline_ms: int = 210_000) -> dict | None:
+        """Polls the app's own GET /archive-reports/{report_id}/exists
+        responses (fired on the app's own ~2s cadence) until one returns
+        HTTP 200 (ready) or `deadline_ms` elapses. Never sleeps -- each
+        iteration waits on the next real network response the app
+        already produces on its own. Returns the ready response's parsed
+        JSON body (or {} if the body wasn't valid JSON), or None if the
+        report never reached 200 within the deadline."""
+        deadline = time.monotonic() + deadline_ms / 1000
+        while time.monotonic() < deadline:
+            remaining_ms = int(max(1000, (deadline - time.monotonic()) * 1000))
+            try:
+                with self.page.expect_response(
+                    lambda r: f"/api/cadm-lpm/archive-reports/{report_id}/exists" in r.url,
+                    timeout=remaining_ms,
+                ) as response_info:
+                    pass  # the app's own JS re-fires this poll on its own cadence
+                response = response_info.value
+                if response.status == 200:
+                    try:
+                        return response.json()
+                    except Exception:
+                        return {}
+            except PlaywrightTimeoutError:
+                break
+        return None
+
+    def start_download_capture(self) -> list:
+        """Arm a persistent download listener before report generation.
+
+        Returns the list populated by the listener. The handler must be a
+        regular Python function because Playwright may attach internal
+        metadata to event handlers, which built-in bound methods such as
+        list.append do not support.
+
+        MUST be called BEFORE click_generate_report_and_wait_for_response,
+        since discovery confirmed the report file can download
+        automatically once ready, with no explicit button click required
+        -- a listener armed only after the POST could miss it."""
+        downloads: list = []
+
+        def capture_download(download) -> None:
+            downloads.append(download)
+
+        self.page.on("download", capture_download)
+        return downloads
+
+    def wait_for_download(self, downloads: list, deadline_s: int = 60):
+        """Waits (bounded, no fixed sleep -- paced by repeated short
+        page.wait_for_load_state polls) for `downloads` (from
+        start_download_capture) to receive an event. Returns the first
+        Download captured, or None if none arrived within `deadline_s`."""
+        deadline = time.monotonic() + deadline_s
+        while not downloads and time.monotonic() < deadline:
+            try:
+                self.page.wait_for_load_state("networkidle", timeout=1000)
+            except Exception:
+                pass
+        return downloads[0] if downloads else None
+
+    def find_visible_download_control(self):
+        """Returns a locator for a visible link/button whose accessible
+        name mentions 'download' in the Report Generation area, or None
+        if no such control is currently visible. Used as a fallback when
+        no automatic download event occurred."""
+        link = self.page.get_by_role("link", name=re.compile("download", re.IGNORECASE))
+        if link.count() > 0 and link.first.is_visible():
+            return link.first
+        button = self.page.get_by_role("button", name=re.compile("download", re.IGNORECASE))
+        if button.count() > 0 and button.first.is_visible():
+            return button.first
+        return None
 
     @staticmethod
     def extract_hits(search_response_json: dict) -> list:
