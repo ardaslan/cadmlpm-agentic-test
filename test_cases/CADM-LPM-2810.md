@@ -1,31 +1,75 @@
 ---
 id: CADM-LPM-2810
-title: "RBAC:: Test Case CADM-LPM-2006: Verify 911Role Access Privileges"
-version: "1.0"
-status: "Draft"
-priority: "Medium"
-blocked_by: []
-created_at: "2026-08-04"
+title: "RBAC: Test Case CADM-LPM-2006: Verify 911Role Access Privileges"
+application: opensearch-dashboard
+base_url_env: OPENSEARCH_BASE_URL
+username_env: OPENSEARCH_USERNAME
+password_env: OPENSEARCH_PASSWORD
+priority: medium
+execution_type: automated
 ---
 
-# CADM-LPM-2810: RBAC:: Test Case CADM-LPM-2006: Verify 911Role Access Privileges
+# Preconditions
 
-## Summary
-This test verifies the access privileges of the 911Role after single sign-on into OpenSearch: limited access allowing Translogs download (from Position Finder), row data export, and access to a defined subset of dashboards, while explicitly disallowing dashboard creation, Settings access, report downloads, OpenSearch Management access, status changes, and access to several other dashboards. Note: the title as printed in the source embeds a reference to a different test case ID ("Test Case CADM-LPM-2006") inside the title of this test case (CADM-LPM-2810); this appears to be a leftover artifact from the source document rather than an obvious typo, so it is transcribed exactly as printed.
+- A `911_user` account already exists on Keycloak with the `911Role` role assigned.
 
-## Preconditions
-- A 911_user is already created with the 911Role on Keycloak.
+# Test Steps
 
-## Steps
-1. Log into OpenSearch with 911_user credentials using "Log in with single sign-on".
-   Expected: The user can: download Translogs in PF; export any accessible row data; access the following dashboards: Position Finder, KPI Drilldown, KPI Trending, KPI Distribution, Performance Monitoring, Detailed Map, Phase2 County, BSA Finder, CDR. The user cannot: create dashboard(s); access the Settings page; download generated reports; access the OpenSearch Management pages; at the Position Finder dashboard, change status between Active/Inactive; at the Phase2 County dashboard, change Phase2 status; access the following dashboards: AAD, AdhocAD, Reporting Dashboard.
+1. Open the OpenSearch dashboard login page.
+2. Log in as `911_user` using "Log in with single sign-on".
+3. Verify the user can download Translogs in Position Finder.
+4. Verify the user can export any accessible row data.
+5. Verify the user can access the following dashboards: Position Finder, KPI Drilldown, KPI Trending, KPI Distribution, Performance Monitoring, Detailed Map, Phase2 County, BSA Finder, CDR.
+6. Verify the user cannot create dashboard(s).
+7. Verify the user cannot access the Settings page.
+8. Verify the user cannot download generated reports.
+9. Verify the user cannot access the OpenSearch Management pages.
+10. Verify the user cannot change status between Active/Inactive on the Position Finder dashboard.
+11. Verify the user cannot change Phase2 status on the Phase2 County dashboard.
+12. Verify the user cannot access the following dashboards: AAD, AdhocAD, Reporting Dashboard.
 
-## Acceptance Criteria
-- [ ] The 911Role can download Translogs in Position Finder and export any accessible row data.
-- [ ] The 911Role can access Position Finder, KPI Drilldown, KPI Trending, KPI Distribution, Performance Monitoring, Detailed Map, Phase2 County, BSA Finder, and CDR dashboards.
-- [ ] The 911Role cannot create dashboards, access Settings, download generated reports, or access the OpenSearch Management pages.
-- [ ] The 911Role cannot change Active/Inactive status on Position Finder or Phase2 status on Phase2 County.
-- [ ] The 911Role cannot access the AAD, AdhocAD, or Reporting Dashboard.
+# Criteria
 
-## Dependencies
-- None
+- 911_user login (single sign-on)
+- Translogs download (Position Finder)
+- row data export
+- dashboard access list (allowed)
+- dashboard creation (denied)
+- Settings page access (denied)
+- report download (denied)
+- OpenSearch Management pages access (denied)
+- Position Finder Active/Inactive status (denied)
+- Phase2 County status (denied)
+- dashboard access list (denied): AAD, AdhocAD, Reporting Dashboard
+
+# Expected Results
+
+- 911_user can download Translogs in Position Finder.
+- 911_user can export any accessible row data.
+- 911_user can access the allowed dashboard list.
+- 911_user cannot create dashboards.
+- 911_user cannot access the Settings page.
+- 911_user cannot download generated reports.
+- 911_user cannot access the OpenSearch Management pages.
+- 911_user cannot change Active/Inactive status on Position Finder.
+- 911_user cannot change Phase2 status on Phase2 County dashboard.
+- 911_user cannot access AAD, AdhocAD, or the Reporting Dashboard.
+
+# Acceptance Criteria
+
+- [ ] 911_user can download Translogs in Position Finder.
+- [ ] 911_user can export any accessible row data.
+- [ ] 911_user can access the allowed dashboard list.
+- [ ] 911_user cannot create dashboards, access Settings, download reports, or access OpenSearch Management pages.
+- [ ] 911_user cannot change Active/Inactive status on Position Finder or Phase2 status on Phase2 County.
+- [ ] 911_user cannot access AAD, AdhocAD, or the Reporting Dashboard.
+
+# Known Ambiguities
+
+- This test case requires logging in as a specific role-mapped account (`911_user` with the Keycloak `911Role` role) via single sign-on, not the generic dashboard login. The frontmatter's `username_env`/`password_env` point at the generic `OPENSEARCH_USERNAME`/`OPENSEARCH_PASSWORD` credentials as a placeholder — these are almost certainly not the right credentials for a role-restricted RBAC check. Dedicated env vars (e.g. `OPENSEARCH_911_USERNAME`/`OPENSEARCH_911_PASSWORD`) need to be added to `.env.example` and set before discovery can actually log in as this role. Flag this to `discover-agent` and stop rather than guessing credentials.
+- The title embeds a reference to a different, older test case ID ("Test Case CADM-LPM-2006") that is unrelated to this PDF's own numbering — this looks like a copy-paste artifact from an earlier test case rather than a real cross-reference. The file's own ID remains CADM-LPM-2810, as printed; the embedded "CADM-LPM-2006" reference is preserved in the title only for traceability, not treated as a real dependency.
+
+# Notes
+
+- This test verifies access/permissions, not filter behavior — assertions should check presence/absence of UI affordances (buttons, menu entries, page access) per the listed capabilities.
+- Coordinate with the user/DevOps to provision the `911_user` Keycloak account and corresponding env vars before running discovery.

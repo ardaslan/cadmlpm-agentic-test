@@ -1,37 +1,68 @@
 ---
 id: CADM-LPM-2802
-title: "Reporting Dashboard:: Verify scheduled reports and sending e-mail"
-version: "1.0"
-status: "Draft"
-priority: "Medium"
-blocked_by: []
-created_at: "2026-08-04"
+title: "Reporting Dashboard: Verify scheduled reports and sending e-mail"
+application: opensearch-dashboard
+base_url_env: OPENSEARCH_BASE_URL
+username_env: OPENSEARCH_USERNAME
+password_env: OPENSEARCH_PASSWORD
+priority: medium
+execution_type: automated
 ---
 
-# CADM-LPM-2802: Reporting Dashboard:: Verify scheduled reports and sending e-mail
+# Preconditions
 
-## Summary
-This test verifies the end-to-end scheduled reporting flow: adding an e-mail distribution list, scheduling a report, confirming it appears in Scheduled Reports, confirming the e-mail is received, and confirming deletion stops further e-mails.
+- User is on the Reporting Dashboard.
+- Scope, Reports, and Scheduled Reports areas are available.
 
-## Preconditions
-- The user is on the Reporting Dashboard.
-- The Scope, Reports, and Scheduled Reports areas are available.
+# Test Steps
 
-## Steps
-1. Add a new E-mail Distribution List from the Settings page.
-   Expected: The newly added email is available at the Reporting Dashboard.
-2. At the Reporting Dashboard, follow these steps: (1) select report type, (2) fill in the name of the report, (3) specify the frequency and interval of the report generation, (4) specify time, (5) click the send E-mail box and select an e-mail for reports to be sent to, (6) click Schedule.
-   Expected: The user sees a message indicating that the report is successfully scheduled, and the newly scheduled report is added to the Scheduled Reports.
-3. Wait for the scheduled report to be generated.
-   Expected: The selected e-mail address receives the scheduled report after it is generated.
-4. Delete the scheduled report.
-   Expected: Email recipients should not receive report emails anymore.
+1. Open the Reporting Dashboard.
+2. Add a new E-mail Distribution List entry from the Settings page.
+3. On the Reporting Dashboard, select a report type.
+4. Fill in the name of the report.
+5. Specify the frequency and interval of the report generation.
+6. Specify a time.
+7. Click the "send E-mail" box and select the newly added e-mail address for reports to be sent to.
+8. Click "Schedule".
+9. Verify the newly added e-mail is available on the Reporting Dashboard.
+10. Verify a message indicates the report was scheduled successfully.
+11. Verify the newly scheduled report is added to the Scheduled Reports list.
+12. Verify the selected e-mail address receives the scheduled report after it is generated.
+13. Delete the scheduled report.
+14. Verify the e-mail recipients no longer receive report e-mails.
 
-## Acceptance Criteria
-- [ ] A newly added e-mail distribution list entry is available for selection on the Reporting Dashboard.
-- [ ] Scheduling a report with report type, name, frequency/interval, time, and e-mail produces a success message and adds it to Scheduled Reports.
-- [ ] The selected e-mail address receives the report after generation.
-- [ ] Deleting the scheduled report stops further report e-mails from being sent.
+# Criteria
 
-## Dependencies
-- None
+- E-mail Distribution List (Settings page)
+- Report type
+- Report name
+- Frequency / interval
+- Time
+- send E-mail
+- Schedule button
+- Scheduled Reports list
+
+# Expected Results
+
+- The newly added e-mail is available for selection on the Reporting Dashboard.
+- A success message is shown confirming the report was scheduled.
+- The newly scheduled report appears in the Scheduled Reports list.
+- The selected e-mail address receives the scheduled report once generated.
+- Deleting the scheduled report stops further report e-mails from being sent to the recipients.
+
+# Acceptance Criteria
+
+- [ ] The newly added e-mail is available for selection on the Reporting Dashboard.
+- [ ] A success message is shown confirming the report was scheduled.
+- [ ] The newly scheduled report appears in the Scheduled Reports list.
+- [ ] The selected e-mail address receives the scheduled report once generated.
+- [ ] Deleting the scheduled report stops further report e-mails from being sent to the recipients.
+
+# Known Ambiguities
+
+- Verifying actual e-mail receipt requires access to a mailbox for the distribution-list address, which is outside the dashboard UI itself; discovery must determine whether a test mailbox is available or whether this assertion must be scoped to what the UI/API can confirm (e.g., a "sent" status) instead.
+
+# Notes
+
+- Do not use random report names, e-mail addresses, or schedules. Derive real, valid values from the live dashboard, and use a test mailbox if one is available for this environment.
+- This test creates a scheduled report and an e-mail distribution list entry — discovery/test-writer must ensure cleanup (the test already includes deleting the scheduled report as its own verification step).

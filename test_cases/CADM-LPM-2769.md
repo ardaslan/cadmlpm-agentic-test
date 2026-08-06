@@ -1,35 +1,54 @@
 ---
 id: CADM-LPM-2769
-title: "AAD Scope - Reports - Test Area / Generate Report"
-version: "1.0"
-status: "Draft"
-priority: "Medium"
-blocked_by: []
-created_at: "2026-08-04"
+title: AAD Scope - Reports - Test Area / Generate Report
+application: opensearch-dashboard
+base_url_env: OPENSEARCH_BASE_URL
+username_env: OPENSEARCH_USERNAME
+password_env: OPENSEARCH_PASSWORD
+priority: medium
+execution_type: automated
 ---
 
-# CADM-LPM-2769: AAD Scope - Reports - Test Area / Generate Report
+# Preconditions
 
-## Summary
-This test verifies that the Scope, Reports, and Test Area filters on the Accuracy Analysis dashboard are cascading (each dropdown's options depend on the prior selection), and that generating a report with the filtered options produces a report whose data matches the filtered statistics.
+- User is on the Accuracy Analysis (AAD) dashboard.
 
-## Preconditions
-- The user is on the Accuracy Analysis dashboard.
+# Test Steps
 
-## Steps
-1. Select the Scope filter.
-   Expected: The dropdown displays options and the user can select any option.
-2. Select the Reports field.
-   Expected: The dropdown displays and allows selection of any option related to the selected Scope option.
-3. Select the Test Area field.
-   Expected: The dropdown displays and allows selection of any option.
-4. Click the Generate button with the filtered options selected.
-   Expected: The system generates the related report, and the data in the report matches the filtered statistics.
+1. Open the Accuracy Analysis dashboard.
+2. Select an option from the Scope filter.
+3. Select an option from the Reports field (related to the selected Scope option).
+4. Select an option from the Test Area field.
+5. Click the Generate button.
+6. Verify the related report is generated.
+7. Verify the report data matches the filtered statistics.
 
-## Acceptance Criteria
-- [ ] The Reports dropdown options are related to the selected Scope option.
-- [ ] Clicking Generate with Scope, Reports, and Test Area filters applied produces a report.
+# Criteria
+
+- Scope
+- Reports
+- Test Area
+
+# Expected Results
+
+- Selecting a Scope option displays selectable Scope options.
+- Selecting Reports displays options related to the selected Scope.
+- Selecting Test Area displays selectable options.
+- Clicking Generate produces the related report.
+- The generated report's data matches the filtered statistics.
+
+# Acceptance Criteria
+
+- [ ] Selecting a Scope option displays selectable Scope options.
+- [ ] Selecting Reports displays options related to the selected Scope.
+- [ ] Selecting Test Area displays selectable options.
+- [ ] Clicking Generate produces the related report.
 - [ ] The generated report's data matches the filtered statistics.
 
-## Dependencies
-- None
+# Known Ambiguities
+
+- The source describes fields only as "any option"; discovery must record real Scope/Reports/Test Area option values.
+
+# Notes
+
+- Do not use random filter values. Derive Scope, Reports, and Test Area values from the live dashboard.

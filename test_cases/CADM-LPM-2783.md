@@ -1,30 +1,79 @@
 ---
 id: CADM-LPM-2783
-title: "KPI Drilldown:: Verify Location Criteria filters in KPI Drilldown"
-version: "1.0"
-status: "Draft"
-priority: "Medium"
-blocked_by: []
-created_at: "2026-08-04"
+title: "KPI Drilldown: Verify Location Criteria filters in KPI Drilldown"
+application: opensearch-dashboard
+base_url_env: OPENSEARCH_BASE_URL
+username_env: OPENSEARCH_USERNAME
+password_env: OPENSEARCH_PASSWORD
+priority: medium
+execution_type: automated
 ---
 
-# CADM-LPM-2783: KPI Drilldown:: Verify Location Criteria filters in KPI Drilldown
+# Preconditions
 
-## Summary
-This test verifies that the Location Criteria filters (User Identity, Location Information, Network Information, Error types, Call Duration, Call Type) on the KPI Drilldown Dashboard correctly filter the data, and that the reset filters function clears them.
+- User is on the KPI Drilldown dashboard.
 
-## Preconditions
-- The user is on the KPI Drilldown Dashboard.
+# Test Steps
 
-## Steps
-1. Apply the following location criteria filters: User Identity (MSISDN, IMSI, IMEI); Location Information (MLPLat, MLPLon, MLPAlt, PtUncertainty, Morphology, ResultType, Server CNF Identifier, Altitude Uncertainty, Cell Type, Fix Type, HorzError, Location Duration, BestXY, BestZ); Network Information (MLPPosMethod, LSPosMethod, VZWGeodeticPosSourceGroup, NetworkBand, Dispatchable Location Type); Error types (MLPError, Fix Plane); Call Duration; Call Type.
-   Expected: The user sees the data filtered correctly with these fields.
-2. Click the "reset filters" button.
-   Expected: The applied filters are cleared.
+1. Open the KPI Drilldown dashboard.
+2. Apply the User Identity location criteria (MSISDN, IMSI, IMEI).
+3. Apply the Location Information location criteria (see Criteria for full field list).
+4. Apply the Network Information location criteria (MLPPosMethod, LSPosMethod, VZWGeodeticPosSourceGroup, NetworkBand, Dispatchable Location Type).
+5. Apply the Error types location criteria (MLPError, Fix Plane).
+6. Apply the Call Duration criteria.
+7. Apply the Call Type criteria.
+8. Verify the data is filtered correctly with these fields.
+9. Click the "reset filters" button.
+10. Verify the applied filters are cleared.
 
-## Acceptance Criteria
-- [ ] Applying any of the listed Location Criteria fields correctly filters the KPI Drilldown data.
-- [ ] Clicking "reset filters" clears all applied filters.
+# Criteria
 
-## Dependencies
-- None
+- User Identity
+  - MSISDN
+  - IMSI
+  - IMEI
+- Location Information
+  - MLPLat
+  - MLPLon
+  - MLPAlt
+  - PtUncertainty
+  - Morphology
+  - ResultType
+  - Server CNF Identifier
+  - Altitude Uncertainty
+  - Cell Type
+  - Fix Type
+  - HorzError
+  - Location Duration
+  - BestXY
+  - BestZ
+- Network Information
+  - MLPPosMethod
+  - LSPosMethod
+  - VZWGeodeticPosSourceGroup
+  - NetworkBand
+  - Dispatchable Location Type
+- Error types
+  - MLPError
+  - Fix Plane
+- Call Duration
+- Call Type
+- reset filters
+
+# Expected Results
+
+- The data is filtered correctly using the applied location criteria fields.
+- Clicking "reset filters" clears the applied filters.
+
+# Acceptance Criteria
+
+- [ ] The data is filtered correctly using the applied location criteria fields.
+- [ ] Clicking "reset filters" clears the applied filters.
+
+# Known Ambiguities
+
+- The source does not state whether each nested field must be tested independently or whether one representative value per top-level group is sufficient.
+
+# Notes
+
+- Do not use random filter values. Derive real MSISDN/IMSI/IMEI and location field values from existing dashboard data.

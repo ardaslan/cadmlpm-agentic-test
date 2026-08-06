@@ -1,31 +1,72 @@
 ---
 id: CADM-LPM-2792
-title: "Performance Monitoring LBS:: Verify Tables, Charts and Graphs"
-version: "1.0"
-status: "Draft"
-priority: "Medium"
-blocked_by: []
-created_at: "2026-08-04"
+title: "Performance Monitoring LBS: Verify Tables, Charts and Graphs"
+application: opensearch-dashboard
+base_url_env: OPENSEARCH_BASE_URL
+username_env: OPENSEARCH_USERNAME
+password_env: OPENSEARCH_PASSWORD
+priority: medium
+execution_type: automated
 ---
 
-# CADM-LPM-2792: Performance Monitoring LBS:: Verify Tables, Charts and Graphs
+# Preconditions
 
-## Summary
-This test verifies that the tables, charts, and graphs on the Performance Monitoring-LBS dashboard update correctly with filters and that the percentile fields in the "LSRadius and LSAltUnc Percentile" table can be edited and updated. The source test case states an explicit business rule/known behavior: percentile values entered in that table are not preserved and revert to defaults upon page refresh.
+- User is on the Performance Monitoring - LBS dashboard.
 
-## Preconditions
-- The user is on the Performance Monitoring-LBS dashboard.
+# Test Steps
 
-## Steps
-1. Apply any filter.
-   Expected: The following tables, charts, and graphs are updated: MLPError Pie Chart, MLPError Count and Percentage Table, Failure Tracking - Percentage, CDF-LSAltUnc Vertical Uncertainty, CDF-LSRadiusCL68, LSAltUnc Percentiles, LSAltUnc Ranges, LSRadiusCL68 Percentiles, LSRadius68 Ranges, LSRadius and LSAltUnc Percentile. Columns of the tables are sorted correctly, and title, colors, and rates are correct.
-2. Change the following values of the "LSRadius and LSAltUnc Percentile" table: LSRadiusCL68 Percentile, LSRadiusCL90 Percentile, LSRadiusCL95 Percentile, LSAltUnc Percentile, then click the "update" button.
-   Expected: The related counts are updated. Business rule: values under "LSRadius and LSAltUnc Percentile" are not preserved and are reverted to defaults upon page refresh.
+1. Open the Performance Monitoring - LBS dashboard.
+2. Apply any filter.
+3. Verify the listed tables, charts, and graphs update (see Criteria).
+4. Verify the columns of the tables are sorted correctly.
+5. Verify the title, colors, and rates of the tables/charts/graphs are correct.
+6. Change the LSRadiusCL68 Percentile value in the "LSRadius and LSAltUnc Percentile" table.
+7. Change the LSRadiusCL90 Percentile value.
+8. Change the LSRadiusCL95 Percentile value.
+9. Change the LSAltUnc Percentile value.
+10. Click the "update" button.
+11. Verify the related counts are updated.
+12. Refresh the page.
+13. Verify the "LSRadius and LSAltUnc Percentile" values are reverted to their defaults.
 
-## Acceptance Criteria
-- [ ] Applying any filter updates all listed tables, charts, and graphs with correctly sorted columns and correct title/colors/rates.
-- [ ] Changing percentile values in the "LSRadius and LSAltUnc Percentile" table and clicking "update" updates the related counts.
-- [ ] After a page refresh, the "LSRadius and LSAltUnc Percentile" values revert to their defaults (per the stated business rule, not preserved).
+# Criteria
 
-## Dependencies
-- None
+- MLPError Pie Chart
+- MLPError Count and Percentage Table
+- Failure Tracking - Percentage
+- CDF-LSAltUnc Vertical Uncertainty
+- CDF-LSRadiusCL68
+- LSAltUnc Percentiles
+- LSAltUnc Ranges
+- LSRadiusCL68 Percentiles
+- LSRadius68 Ranges
+- LSRadius and LSAltUnc Percentile
+  - LSRadiusCL68 Percentile
+  - LSRadiusCL90 Percentile
+  - LSRadiusCL95 Percentile
+  - LSAltUnc Percentile
+
+# Expected Results
+
+- Applying any filter updates the listed tables, charts, and graphs.
+- Columns of tables are sorted correctly.
+- Titles, colors, and rates of tables/charts/graphs are correct.
+- Changing the LSRadius/LSAltUnc percentile values and clicking "update" updates the related counts.
+- Values under "LSRadius and LSAltUnc Percentile" are not preserved and are reverted to defaults upon page refresh.
+
+# Acceptance Criteria
+
+- [ ] Applying any filter updates the listed tables, charts, and graphs.
+- [ ] Columns of tables are sorted correctly.
+- [ ] Titles, colors, and rates of tables/charts/graphs are correct.
+- [ ] Changing the LSRadius/LSAltUnc percentile values and clicking "update" updates the related counts.
+- [ ] Values under "LSRadius and LSAltUnc Percentile" are reverted to defaults upon page refresh (explicit business rule from the source, not a general assumption).
+
+# Known Ambiguities
+
+- "Correct" for titles/colors/rates is not defined with concrete values; discovery must record actual observed values to make this assertable.
+
+# Notes
+
+- Do not use random filter values. Derive filter and percentile values from real dashboard data.
+- The "revert to defaults on refresh" behavior is an explicitly stated business rule from the source test case — do not treat it as a bug during automation; assert it as expected behavior.

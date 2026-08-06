@@ -1,38 +1,67 @@
 ---
 id: CADM-LPM-2787
-title: "KPI Trending LBS:: Verify charts, graphs, tables and filters"
-version: "1.0"
-status: "Draft"
-priority: "Medium"
-blocked_by: []
-created_at: "2026-08-04"
+title: "KPI Trending LBS: Verify charts, graphs, tables and filters"
+application: opensearch-dashboard
+base_url_env: OPENSEARCH_BASE_URL
+username_env: OPENSEARCH_USERNAME
+password_env: OPENSEARCH_PASSWORD
+priority: medium
+execution_type: automated
 ---
 
-# CADM-LPM-2787: KPI Trending LBS:: Verify charts, graphs, tables and filters
+# Preconditions
 
-## Summary
-This test verifies the Time, Technology, and Area Criteria filters, the reset filters function, and the correctness/consistency of charts, graphs, and tables on the KPI Trending-LBS dashboard. Note: the source precondition reads "a new dashboard is created for KPI Trending-LBS," unlike other test cases in this suite which state "the user is on the [dashboard]"; transcribed as written.
+- User is on the KPI Trending - LBS dashboard.
 
-## Preconditions
-- A new dashboard is created for KPI Trending-LBS (as stated in the source test case).
+# Test Steps
 
-## Steps
-1. Select a specific date (Today, last 24 hours, etc.) from the time filter.
-   Expected: The graphs and tables correspond to the selected date period.
-2. Check the Technology filter under Search Criteria.
-   Expected: The user is able to select any of the LTE/5G/CDMA options, and the data displayed on the dashboard reflects the selected option.
-3. Check the Area Criteria filter under Search Criteria and select any of: FCC Compliance Area (State, County), Network Area (MCC, MNC, TAC, Cell id, Hex Cell Id), Decoded Market (Market id, Cell id, Sector Id), KPI Region, BSA Region.
-   Expected: The data displayed on the dashboard reflects the selected option.
-4. Click the "reset filters" button.
-   Expected: The applied filters are cleared.
-5. Check the following charts, graphs and tables: ULPError Count Graph, MLPError Count Graph, PlaneType Count Graph.
-   Expected: All charts show correct data and are consistent in title, colors, and percentages.
+1. Open the KPI Trending - LBS dashboard.
+2. Select a specific date range (e.g. Today, Last 24 hours) from the time filter.
+3. Verify the graphs and tables correspond to the selected date period.
+4. Select a Technology option under Search Criteria (LTE/5G/CDMA).
+5. Verify the data displayed on the dashboard reflects the selected Technology option.
+6. Select an Area Criteria option under Search Criteria (see Criteria for nested field list).
+7. Verify the data displayed on the dashboard reflects the selected Area Criteria option.
+8. Click the "reset filters" button.
+9. Verify the applied filters are cleared.
+10. Check the listed charts, graphs, and tables (see Criteria).
+11. Verify all charts show correct data and are consistent in title, colors, and percentages.
 
-## Acceptance Criteria
-- [ ] Selecting a date period filters the graphs and tables to that period.
-- [ ] The Technology and Area Criteria filters each update the dashboard data to reflect the selected option.
-- [ ] Clicking "reset filters" clears all applied filters.
-- [ ] Each listed chart/graph/table shows correct, consistent data (title, colors, percentages).
+# Criteria
 
-## Dependencies
-- None
+- Time filter (Today, Last 24 hours, etc.)
+- Technology (LTE, 5G, CDMA)
+- Area Criteria
+  - FCC Compliance Area (State, County)
+  - Network Area (MCC, MNC, TAC, Cell id, Hex Cell Id)
+  - Decoded Market (Market id, Cell id, Sector Id)
+  - KPI Region
+  - BSA Region
+- reset filters
+- ULPError Count Graph
+- MLPError Count Graph
+- PlaneType Count Graph
+
+# Expected Results
+
+- The graphs and tables correspond to the selected date period.
+- The dashboard data reflects the selected Technology option.
+- The dashboard data reflects the selected Area Criteria option.
+- Clicking "reset filters" clears the applied filters.
+- All listed charts show correct data and are consistent in title, colors, and percentages.
+
+# Acceptance Criteria
+
+- [ ] The graphs and tables correspond to the selected date period.
+- [ ] The dashboard data reflects the selected Technology option.
+- [ ] The dashboard data reflects the selected Area Criteria option.
+- [ ] Clicking "reset filters" clears the applied filters.
+- [ ] All listed charts show correct data and are consistent in title, colors, and percentages.
+
+# Known Ambiguities
+
+- The precondition in the source is written as "GIVEN a new dashboard is created for KPI Trending-LBS" instead of "the user is on the dashboard" as in all sibling test cases. It is unclear whether creating a new dashboard is itself part of this test's precondition or a copy-paste artifact from a different test case. Transcribed as "User is on the KPI Trending - LBS dashboard" for consistency with sibling test cases, but this should be confirmed during discovery.
+
+# Notes
+
+- Do not use random filter values. Derive Technology and Area Criteria values from real dashboard data.

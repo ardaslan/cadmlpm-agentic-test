@@ -1,30 +1,51 @@
 ---
 id: CADM-LPM-2785
-title: "KPI Trending:: Verify Charts and Details in KPI Trending"
-version: "1.0"
-status: "Draft"
-priority: "Medium"
-blocked_by: []
-created_at: "2026-08-04"
+title: "KPI Trending: Verify Charts and Details in KPI Trending"
+application: opensearch-dashboard
+base_url_env: OPENSEARCH_BASE_URL
+username_env: OPENSEARCH_USERNAME
+password_env: OPENSEARCH_PASSWORD
+priority: medium
+execution_type: automated
 ---
 
-# CADM-LPM-2785: KPI Trending:: Verify Charts and Details in KPI Trending
+# Preconditions
 
-## Summary
-This test verifies that all charts, graphs, and tables on the KPI Trending Dashboard show correct, consistent data and that they update when time or search criteria filters are applied. Note: the source test case's second THEN clause is truncated ("...all charts, graphs, and tables should be updated based on"), not stating what the update should be based on; transcribed as written without inventing the missing text.
+- User is on the KPI Trending dashboard.
 
-## Preconditions
-- The user is on the KPI Trending Dashboard.
+# Test Steps
 
-## Steps
-1. Check the following charts, graphs, and tables: ULPError Count Graph, MLPError Count Graph, Solution Source Percentage, PlaneType Count Graph, DL-Percentage, MLPRadius Average per MLPPosMethod, ELS and NextNAV Graph, ELS and NextNAV Percentage.
-   Expected: All charts show correct data and are consistent in title, colors, and percentages.
-2. Apply any time filter or search criteria filters.
-   Expected: All charts, graphs, and tables should be updated based on the selection. Note: the source text for this expected result is truncated ("...should be updated based on"); transcribed as printed.
+1. Open the KPI Trending dashboard.
+2. Check the listed charts, graphs, and tables (see Criteria).
+3. Verify all charts show correct data and are consistent in title, colors, and percentages.
+4. Apply a time filter or a search criteria filter.
+5. Verify all charts, graphs, and tables update based on the applied filter.
 
-## Acceptance Criteria
-- [ ] Each listed chart/graph/table shows correct, consistent data (title, colors, percentages).
-- [ ] Applying a time filter or search criteria filter updates all charts, graphs, and tables (exact criterion for "based on what" is unspecified in the source and should be clarified with the test author).
+# Criteria
 
-## Dependencies
-- None
+- ULPError Count Graph
+- MLPError Count Graph
+- Solution Source Percentage
+- PlaneType Count Graph
+- DL-Percentage
+- MLPRadius Average per MLPPosMethod
+- ELS and NextNAV Graph
+- ELS and NextNAV Percentage
+
+# Expected Results
+
+- All listed charts show correct data and are consistent in title, colors, and percentages.
+- Applying a time filter or search criteria filter updates all charts, graphs, and tables accordingly.
+
+# Acceptance Criteria
+
+- [ ] All listed charts show correct data and are consistent in title, colors, and percentages.
+- [ ] Applying a time filter or search criteria filter updates all charts, graphs, and tables accordingly.
+
+# Known Ambiguities
+
+- "Correct data" and "consistent" are not defined with concrete values; discovery must record actual observed values to make this assertable.
+
+# Notes
+
+- Do not use random filter values. Derive filter values from real dashboard data.

@@ -64,6 +64,11 @@ execution_type: automated
 - Matching BSA cell records are displayed.
 - Locations of the result records are displayed on the map.
 
+# Acceptance Criteria
+
+- [ ] Matching BSA cell records are displayed after applying the filters.
+- [ ] Result locations are displayed on the map.
+
 # Known Ambiguities
 
 - The title mentions Reference Date, but the supplied steps do not contain a date value or date assertion.
@@ -98,6 +103,12 @@ execution_type: automated
   discovery reconciles that and records the real label in its output.
 - **Expected Results**: the observable, testable outcomes. Every bullet
   here should become at least one assertion in the generated test.
+- **Acceptance Criteria**: the same outcomes restated as a sign-off
+  checklist (`- [ ]` items), one per Expected Result at minimum. This is
+  the human-facing "is this test case done" list; `test-writer-agent`
+  still derives assertions from Expected Results, not from the checkbox
+  wording, so keep the two in sync rather than introducing new criteria
+  here that aren't backed by an Expected Result above.
 - **Known Ambiguities**: anything you already know is unclear or
   self-contradictory in this test case. `discover-agent` will also surface
   ambiguities it finds on its own — both end up cross-referenced in the

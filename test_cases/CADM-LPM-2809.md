@@ -1,30 +1,65 @@
 ---
 id: CADM-LPM-2809
-title: "RBAC:: Newly added"
-version: "1.0"
-status: "Draft"
-priority: "Medium"
-blocked_by: []
-created_at: "2026-08-04"
+title: "RBAC: Newly added"
+application: opensearch-dashboard
+base_url_env: OPENSEARCH_BASE_URL
+username_env: OPENSEARCH_USERNAME
+password_env: OPENSEARCH_PASSWORD
+priority: medium
+execution_type: automated
 ---
 
-# CADM-LPM-2809: RBAC:: Newly added
+# Preconditions
 
-## Summary
-This test case's title ("Newly added") is non-descriptive and transcribed exactly as printed in the source. The test case also contains two significant issues, transcribed as written rather than resolved: (1) the precondition creates "LBSRole_user" with LBSRole on Keycloak, but the login step uses "911AdminRole_user" credentials instead — a mismatch between the GIVEN and WHEN steps; and (2) the expected result is self-contradictory, stating the user CAN "access following dashboards: all LBS dashboards" while also stating the user CANNOT access "any of the lbs dashboard."
+- An `LBSRole_user` account already exists on Keycloak with the `LBSRole` role assigned.
 
-## Preconditions
-- An LBSRole_user is already created with LBSRole on Keycloak (as stated in the source test case).
+# Test Steps
 
-## Steps
-1. Log into OpenSearch with 911AdminRole_user credentials using "Log in with single sign-on". Note: this uses "911AdminRole_user" credentials as printed in the source, which does not match the precondition's "LBSRole_user"; transcribed as written.
-   Expected: The user can: create dashboard(s); download Translogs; export any accessible row data; access the following dashboards: all LBS dashboards. The user cannot: access the OpenSearch Management pages; any of the LBS dashboard(s). Note: this expected result is self-contradictory as printed (it states the user both can and cannot access LBS dashboards); transcribed as written without resolving the contradiction.
+1. Open the OpenSearch dashboard login page.
+2. Log in as `911AdminRole_user` using "Log in with single sign-on".
+3. Verify the user can create dashboard(s).
+4. Verify the user can download Translogs.
+5. Verify the user can export any accessible row data.
+6. Verify the user can access all LBS dashboards.
+7. Verify the user cannot access the OpenSearch Management pages.
+8. Verify the user cannot access any of the LBS dashboards.
 
-## Acceptance Criteria
-- [ ] Clarify with the test author which credentials (LBSRole_user or 911AdminRole_user) should actually be used to log in for this test case.
-- [ ] Clarify with the test author whether the role under test should be able to access LBS dashboards or not, since the source states both outcomes.
-- [ ] Once clarified: the role can create dashboards, download Translogs, and export any accessible row data.
-- [ ] Once clarified: the role cannot access the OpenSearch Management pages.
+# Criteria
 
-## Dependencies
-- None
+- LBSRole_user / 911AdminRole_user login (single sign-on)
+- dashboard creation
+- Translogs download
+- row data export
+- LBS dashboard access
+- OpenSearch Management pages access (denied)
+
+# Expected Results
+
+- The user can create dashboards.
+- The user can download Translogs.
+- The user can export any accessible row data.
+- The user can access all LBS dashboards.
+- The user cannot access the OpenSearch Management pages.
+- The user cannot access any of the LBS dashboards.
+
+# Acceptance Criteria
+
+- [ ] The user can create dashboards.
+- [ ] The user can download Translogs.
+- [ ] The user can export any accessible row data.
+- [ ] The user can access all LBS dashboards.
+- [ ] The user cannot access the OpenSearch Management pages.
+- [ ] The user cannot access any of the LBS dashboards.
+
+# Known Ambiguities
+
+- This is the most seriously malformed test case in the source PDF, transcribed literally without any attempt to resolve it:
+  - The title ("RBAC: Newly added") is non-descriptive and gives no indication of which role is actually being verified.
+  - GIVEN references `LBSRole_user` (with the `LBSRole` role), but the WHEN step logs in with `911AdminRole_user` credentials instead — it is unclear which account/role this test is actually meant to exercise.
+  - The THEN block both grants "access [to] all LBS dashboards" and, later in the same test case, denies "any of the lbs dashboard" — these two expected results directly contradict each other and cannot both be true for a single login.
+  - Because of the above, this test case cannot be automated as written. Discovery should record what it actually observes for whichever account is used, and the ambiguity must be resolved with the test case's author (clarify: which account/role, and which of the two contradictory LBS-access statements is correct) before a real assertion can be written.
+
+# Notes
+
+- Do not attempt to guess the intended role or "fix" the contradiction — report it as a test case ambiguity/defect back to the source (TestLink "Sprint 12 Sanity" test plan) for clarification.
+- Coordinate with the user/DevOps to provision whichever Keycloak account is confirmed correct, and add its env vars to `.env.example` once clarified.

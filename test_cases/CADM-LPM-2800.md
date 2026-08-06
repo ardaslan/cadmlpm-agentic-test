@@ -1,37 +1,73 @@
 ---
 id: CADM-LPM-2800
-title: "PSAP Finder:: Search Criteria"
-version: "1.0"
-status: "Draft"
-priority: "Medium"
-blocked_by: []
-created_at: "2026-08-04"
+title: "PSAP Finder: Search Criteria"
+application: opensearch-dashboard
+base_url_env: OPENSEARCH_BASE_URL
+username_env: OPENSEARCH_USERNAME
+password_env: OPENSEARCH_PASSWORD
+priority: medium
+execution_type: automated
 ---
 
-# CADM-LPM-2800: PSAP Finder:: Search Criteria
+# Preconditions
 
-## Summary
-This test verifies the Technology, Time, Area, FCC PSAP ID, and PSAP Name search criteria on the PSAP Finder dashboard, plus the Export and selectable view functions.
+- User is on the PSAP Finder dashboard.
 
-## Preconditions
-- The user is on the PSAP Finder Dashboard.
+# Test Steps
 
-## Steps
-1. Check the search criteria options.
-   Expected: The following search criteria are supported: (a) Technology - the user can filter the technology field of the tvw index as "LTE", "5G", and "CDMA"; (b) Time criteria - the user can only select available reference dates of the index; (c) Area criteria - FCC Compliance Area -> State -> county, Decoded Market -> MarketId (number) field; (d) FCC PSAP ID - the user can filter the "FCC_PSAPId" field of the index; (e) PSAP Name - a wildcard text input where the keywords entered by the user are searched for in the PSAPName field of the tvw index. All fields are displayed and work correctly.
-2. Click the Export button.
-   Expected: The results are exported as Excel and downloaded.
-3. Click the selectable view dropdown of the result table.
-   Expected: The following options are selectable: All Columns, Subset of Columns.
+1. Open the PSAP Finder dashboard.
+2. Select a Technology filter value (LTE, 5G, or CDMA).
+3. Verify the field filters the tvw index's Technology field as selected.
+4. Select a Time Criteria (reference date) value.
+5. Verify only available reference dates of the index can be selected.
+6. Apply an Area Criteria filter: FCC Compliance Area (State, County) or Decoded Market (MarketId).
+7. Verify the field is displayed and filters correctly.
+8. Enter a value in the FCC PSAP ID field.
+9. Verify the field filters the "FCC_PSAPId" field of the index.
+10. Enter a keyword in the PSAP Name field (wildcard text input).
+11. Verify the entered keyword is searched against the PSAPName field of the tvw index.
+12. Click the Export button.
+13. Verify the results are exported as Excel and downloaded.
+14. Click the selectable view dropdown of the result table.
+15. Verify "All Columns" and "Subset of Columns" are selectable options.
 
-## Acceptance Criteria
-- [ ] The Technology filter supports LTE, 5G, and CDMA.
-- [ ] The Time criteria filter only allows selecting available reference dates of the index.
-- [ ] The Area criteria filter supports FCC Compliance Area (State -> county) and Decoded Market (MarketId).
-- [ ] The FCC PSAP ID filter filters on the "FCC_PSAPId" field.
-- [ ] The PSAP Name filter performs a wildcard search on the PSAPName field.
-- [ ] Export downloads the results as Excel.
-- [ ] The selectable view offers All Columns and Subset of Columns.
+# Criteria
 
-## Dependencies
-- None
+- Technology (LTE, 5G, CDMA)
+- Time criteria (available reference dates)
+- Area Criteria
+  - FCC Compliance Area (State, County)
+  - Decoded Market (MarketId)
+- FCC PSAP ID
+- PSAP Name (wildcard text search)
+- Export button
+- Selectable view (All Columns, Subset of Columns)
+
+# Expected Results
+
+- Selecting a Technology value filters the tvw index's Technology field accordingly.
+- The Time Criteria control only allows selecting available reference dates of the index.
+- Area Criteria filters (FCC Compliance Area, Decoded Market) display and filter correctly.
+- The FCC PSAP ID field filters the "FCC_PSAPId" field of the index.
+- The PSAP Name field performs a wildcard search against the PSAPName field of the tvw index.
+- Clicking Export downloads the results as an Excel file.
+- The selectable view dropdown offers "All Columns" and "Subset of Columns".
+
+# Acceptance Criteria
+
+- [ ] Selecting a Technology value filters the tvw index's Technology field accordingly.
+- [ ] The Time Criteria control only allows selecting available reference dates of the index.
+- [ ] Area Criteria filters (FCC Compliance Area, Decoded Market) display and filter correctly.
+- [ ] The FCC PSAP ID field filters the "FCC_PSAPId" field of the index.
+- [ ] The PSAP Name field performs a wildcard search against the PSAPName field of the tvw index.
+- [ ] Clicking Export downloads the results as an Excel file.
+- [ ] The selectable view dropdown offers "All Columns" and "Subset of Columns".
+
+# Known Ambiguities
+
+- None beyond standard "any option" wording for filter values.
+
+# Notes
+
+- Do not use random filter values. Derive Technology, reference date, Area Criteria, FCC PSAP ID, and PSAP Name values from real dashboard/index data.
+- If Export downloads a file, verify the file exists and is not empty.

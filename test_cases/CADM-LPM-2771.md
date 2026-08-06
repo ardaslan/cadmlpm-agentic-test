@@ -1,35 +1,56 @@
 ---
 id: CADM-LPM-2771
 title: "Adhoc AA: Verify filters"
-version: "1.0"
-status: "Draft"
-priority: "Medium"
-blocked_by: []
-created_at: "2026-08-04"
+application: opensearch-dashboard
+base_url_env: OPENSEARCH_BASE_URL
+username_env: OPENSEARCH_USERNAME
+password_env: OPENSEARCH_PASSWORD
+priority: medium
+execution_type: automated
 ---
 
-# CADM-LPM-2771: Adhoc AA: Verify filters
+# Preconditions
 
-## Summary
-This test verifies the Search Criteria filters, reset filters function, and CDF error graphs/percentiles on the Adhoc Accuracy Analysis dashboard. Note: the source test case ends with a final WHEN step ("the user selects any option(s) from the Search Criteria fields") that has no matching THEN/expected result; this is transcribed as written rather than resolved.
+- User is on the Adhoc Accuracy Analysis dashboard.
 
-## Preconditions
-- The user is on the Adhoc Accuracy Analysis dashboard.
+# Test Steps
 
-## Steps
-1. Apply the following Search Criteria filter fields: Test Location, IMSI, MSISDN, Horz Error, Vert Error.
-   Expected: The result table and graphs are reflected by the filtered value(s).
-2. Click the "reset filters" button.
-   Expected: The applied filters are cleared.
-3. Check the error graphs and percentiles: verify the CDF Hor Error - CDF Ver Error graphs and verify a specific percentile of the CDF graphs.
-   Expected: The CDF Hor Error - CDF Ver Error graphs and the specific percentile of the CDF graphs are verified.
-4. Select any option(s) from the Search Criteria fields.
-   Expected: Not specified in the source test case — the test case ends with this WHEN step and no corresponding THEN/expected result. Transcribed as printed.
+1. Open the Adhoc Accuracy Analysis dashboard.
+2. Apply the Search Criteria filters: Test Location, IMSI, MSISDN, Horz Error, Vert Error.
+3. Verify the result table and graphs reflect the applied filter values.
+4. Click the "reset filters" button.
+5. Verify the applied filters are cleared.
+6. Check the CDF Hor Error and CDF Ver Error graphs and percentiles.
+7. Verify a specific percentile of the CDF graphs.
+8. Select option(s) from the Search Criteria fields.
 
-## Acceptance Criteria
-- [ ] The result table and graphs reflect the filtered value(s) when Test Location, IMSI, MSISDN, Horz Error, and Vert Error filters are applied.
-- [ ] Clicking "reset filters" clears all applied filters.
-- [ ] CDF Hor Error and CDF Ver Error graphs and their specific percentiles can be verified.
+# Criteria
 
-## Dependencies
-- None
+- Test Location
+- IMSI
+- MSISDN
+- Horz Error
+- Vert Error
+- reset filters
+- CDF Hor Error graph
+- CDF Ver Error graph
+
+# Expected Results
+
+- The result table and graphs reflect the applied Search Criteria filter values.
+- Clicking "reset filters" clears the applied filters.
+- CDF Hor Error and CDF Ver Error graphs and percentiles display correctly.
+
+# Acceptance Criteria
+
+- [ ] The result table and graphs reflect the applied Search Criteria filter values.
+- [ ] Clicking "reset filters" clears the applied filters.
+- [ ] CDF Hor Error and CDF Ver Error graphs and percentiles display correctly.
+
+# Known Ambiguities
+
+- The source test case's final step ("the user selects any option(s) from the Search Criteria fields") has no matching expected result — it is cut off in the source document. Transcribed as-is; no expected result can be derived for step 8.
+
+# Notes
+
+- Do not use random filter values. Derive Test Location, IMSI, MSISDN, Horz Error, and Vert Error values from real data present in the dashboard.

@@ -1,39 +1,69 @@
 ---
 id: CADM-LPM-2799
-title: "Position Finder LBS:: Verify result table functions"
-version: "1.0"
-status: "Draft"
-priority: "Medium"
-blocked_by: []
-created_at: "2026-08-04"
+title: "Position Finder LBS: Verify result table functions"
+application: opensearch-dashboard
+base_url_env: OPENSEARCH_BASE_URL
+username_env: OPENSEARCH_USERNAME
+password_env: OPENSEARCH_PASSWORD
+priority: medium
+execution_type: automated
 ---
 
-# CADM-LPM-2799: Position Finder LBS:: Verify result table functions
+# Preconditions
 
-## Summary
-This test verifies the Position Finder-LBS Result table's filter-driven updates, selectable view, Export, Translogs download, and Detailed Map navigation.
+- User is on the Position Finder - LBS dashboard.
 
-## Preconditions
-- The user is on the Position Finder-LBS dashboard.
+# Test Steps
 
-## Steps
-1. Apply any filter.
-   Expected: The Position Finder-LBS Result table is updated and the columns of the table are sorted correctly.
-2. Click the selectable view dropdown of the result table.
-   Expected: The following options are selectable: All Columns, Subset of Columns; the result table columns are displayed based on the selected view.
-3. Click the "Export" button.
-   Expected: The system downloads the results of the filtered data, and the user verifies the data matches between the file and the result table.
-4. Click the "Translogs" button at the top of the result table, then apply a county filter from the result table or map.
-   Expected: The system downloads the transaction details (for which DNCStatus is not Unmatched), the downloaded data is in a separate file placed in a zip file, and the Detailed Map button is enabled.
-5. Click the Detailed Map button.
-   Expected: The user navigates to the Detailed map view dashboard, and the detailed map page displays the information representing the selected data points on the PF dashboard.
+1. Open the Position Finder - LBS dashboard.
+2. Apply any filter.
+3. Verify the Position Finder-LBS Result table updates and its columns are sorted correctly.
+4. Click the selectable view dropdown of the result table.
+5. Verify "All Columns" and "Subset of Columns" are selectable options.
+6. Select a view option.
+7. Verify the result table columns update based on the selected view.
+8. Click the "Export" button.
+9. Verify the results of the filtered data are downloaded and match the result table.
+10. Click the "Translogs" button at the top of the result table.
+11. Verify the system downloads the transaction details (excluding records where DNCStatus is "Unmatched") as a separate file inside a zip file.
+12. Apply a county filter from the result table or map.
+13. Verify the "Detailed Map" button becomes enabled.
+14. Click the "Detailed Map" button.
+15. Verify the user navigates to the Detailed Map view dashboard.
+16. Verify the Detailed Map page displays the information representing the selected data points from the Position Finder-LBS dashboard.
 
-## Acceptance Criteria
-- [ ] Applying a filter updates the Position Finder-LBS Result table with correctly sorted columns.
-- [ ] The selectable view options (All Columns, Subset of Columns) change the displayed columns.
-- [ ] Export downloads filtered data matching the result table.
-- [ ] Translogs downloads a zipped file of transaction details excluding Unmatched DNCStatus, and enables the Detailed Map button when a county filter is applied.
-- [ ] The Detailed Map button navigates to the Detailed map view showing the selected PF-LBS data points.
+# Criteria
 
-## Dependencies
-- None
+- Position Finder-LBS Result table
+- Selectable view (All Columns, Subset of Columns)
+- Export button
+- Translogs button
+- county filter
+- Detailed Map button
+
+# Expected Results
+
+- Applying any filter updates the Position Finder-LBS Result table, with columns sorted correctly.
+- The selectable view dropdown offers "All Columns" and "Subset of Columns"; selecting one updates the displayed columns.
+- Clicking Export downloads the filtered data, matching the result table.
+- Clicking Translogs downloads transaction details (excluding Unmatched DNCStatus records) as a separate file inside a zip file.
+- Applying a county filter enables the Detailed Map button.
+- Clicking Detailed Map navigates to the Detailed Map view dashboard, displaying the selected data points.
+
+# Acceptance Criteria
+
+- [ ] Applying any filter updates the Position Finder-LBS Result table, with columns sorted correctly.
+- [ ] The selectable view dropdown offers "All Columns" and "Subset of Columns"; selecting one updates the displayed columns.
+- [ ] Clicking Export downloads the filtered data, matching the result table.
+- [ ] Clicking Translogs downloads transaction details (excluding Unmatched DNCStatus records) as a separate file inside a zip file.
+- [ ] Applying a county filter enables the Detailed Map button.
+- [ ] Clicking Detailed Map navigates to the Detailed Map view dashboard, displaying the selected data points.
+
+# Known Ambiguities
+
+- None beyond standard "any filter" wording; discovery must pick concrete, real filter values.
+
+# Notes
+
+- Do not use random filter values. Derive filter values from real dashboard data.
+- If Export/Translogs downloads a file, verify the file(s) exist and are not empty.

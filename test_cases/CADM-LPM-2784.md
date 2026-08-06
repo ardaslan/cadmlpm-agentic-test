@@ -1,48 +1,101 @@
 ---
 id: CADM-LPM-2784
-title: "KPI Drilldown LBS:: Verify filters and basic functions"
-version: "1.0"
-status: "Draft"
-priority: "Medium"
-blocked_by: []
-created_at: "2026-08-04"
+title: "KPI Drilldown LBS: Verify filters and basic functions"
+application: opensearch-dashboard
+base_url_env: OPENSEARCH_BASE_URL
+username_env: OPENSEARCH_USERNAME
+password_env: OPENSEARCH_PASSWORD
+priority: medium
+execution_type: automated
 ---
 
-# CADM-LPM-2784: KPI Drilldown LBS:: Verify filters and basic functions
+# Preconditions
 
-## Summary
-This test verifies the "View in Position Finder", Export, Network drill-down order, BSA/KPI Region, Area Criteria, and Location Criteria filters, plus the reset filters function, on the KPI Drilldown - LBS dashboard.
+- User is on the KPI Drilldown - LBS dashboard.
 
-## Preconditions
-- The user is on the KPI Drilldown - LBS dashboard.
+# Test Steps
 
-## Steps
-1. Click the "View in Position Finder" button.
-   Expected: The user navigates to the Position Finder LBS dashboard.
-2. Click the Export button.
-   Expected: The user is able to export the results to an Excel file.
-3. Select the Network option from the drill-down results.
-   Expected: The level order is the following: MCC > MNC > MarketID > TAC > CellID.
-4. Select BSA Region.
-   Expected: All filters clicked on the KPI Drilldown Results work correctly.
-5. Select KPI Region.
-   Expected: All filters clicked on the KPI Drilldown Results work correctly.
-6. Check the Area Criteria filter under Search Criteria and select any of: FCC Compliance Area (State and county), Network Area (MCC, MNC, TAC, Cell id, Hex Cell Id), Decoded Market (Market id, Cell id, Sector Id), KPI Region, BSA Region.
-   Expected: The data displayed on the dashboard reflects the selected option.
-7. Click the "reset filters" button.
-   Expected: The applied filters are cleared.
-8. Apply the following location criteria: User Identity (MSISDN, IMSI, IMEI); Location Information (LSLat, LSLon, LSAlt, PtUncertainty, Server CNF Identifier, Altitude Uncertainty, Cell Type, Fix Type, Location Duration); Network Information (MLPPosMethod, LSPosMethod, NetworkBand); Error types (MLPError, Fix Plane).
-   Expected: The user sees the data filtered correctly with these fields.
-9. Click the "reset filters" button.
-   Expected: The applied filters are cleared.
+1. Open the KPI Drilldown - LBS dashboard.
+2. Click the "View in Position Finder" button.
+3. Verify the user navigates to the Position Finder LBS dashboard.
+4. Return to the KPI Drilldown - LBS dashboard and click the Export button.
+5. Verify the results can be exported to an Excel file.
+6. Select the Network option from the drill-down results.
+7. Verify the level order is MCC > MNC > MarketID > TAC > CellID.
+8. Select the BSA Region option.
+9. Verify all filters clicked on the KPI Drilldown Results work correctly.
+10. Select the KPI Region option.
+11. Verify all filters clicked on the KPI Drilldown Results work correctly.
+12. Select an Area Criteria option under Search Criteria (see Criteria for nested field list).
+13. Verify the data displayed on the dashboard reflects the selected option.
+14. Click the "reset filters" button.
+15. Verify the applied filters are cleared.
+16. Apply the location criteria fields (User Identity, Location Information, Network Information, Error types).
+17. Verify the data is filtered correctly with these fields.
+18. Click the "reset filters" button.
+19. Verify the applied filters are cleared.
 
-## Acceptance Criteria
-- [ ] "View in Position Finder" navigates to the Position Finder LBS dashboard.
-- [ ] Export produces an Excel file of the results.
-- [ ] The Network drill-down follows the order MCC > MNC > MarketID > TAC > CellID.
-- [ ] BSA Region, KPI Region, and Area Criteria filters work correctly.
-- [ ] Location Criteria fields correctly filter the data.
-- [ ] Clicking "reset filters" clears all applied filters (verified after both the Area Criteria and Location Criteria filter steps).
+# Criteria
 
-## Dependencies
-- None
+- View in Position Finder button
+- Export button
+- Network drill-down (MCC > MNC > MarketID > TAC > CellID)
+- BSA Region
+- KPI Region
+- Area Criteria
+  - FCC Compliance Area (State and county)
+  - Network Area (MCC, MNC, TAC, Cell id, Hex Cell Id)
+  - Decoded Market (Market id, Cell id, Sector Id)
+  - KPI Region
+  - BSA Region
+- reset filters
+- User Identity
+  - MSISDN
+  - IMSI
+  - IMEI
+- Location Information
+  - LSLat
+  - LSLon
+  - LSAlt
+  - PtUncertainty
+  - Server CNF Identifier
+  - Altitude Uncertainty
+  - Cell Type
+  - Fix Type
+  - Location Duration
+- Network Information
+  - MLPPosMethod
+  - LSPosMethod
+  - NetworkBand
+- Error types
+  - MLPError
+  - Fix Plane
+
+# Expected Results
+
+- Clicking "View in Position Finder" navigates to the Position Finder LBS dashboard.
+- Clicking Export exports the results to an Excel file.
+- Selecting the Network option drills down in the order MCC > MNC > MarketID > TAC > CellID.
+- Selecting BSA Region or KPI Region applies correctly and all clicked filters work correctly.
+- Selecting an Area Criteria option updates the dashboard data accordingly.
+- Clicking "reset filters" clears the applied filters.
+- Applying User Identity/Location Information/Network Information/Error types criteria filters the data correctly.
+
+# Acceptance Criteria
+
+- [ ] Clicking "View in Position Finder" navigates to the Position Finder LBS dashboard.
+- [ ] Clicking Export exports the results to an Excel file.
+- [ ] Selecting the Network option drills down in the order MCC > MNC > MarketID > TAC > CellID.
+- [ ] Selecting BSA Region or KPI Region applies correctly and all clicked filters work correctly.
+- [ ] Selecting an Area Criteria option updates the dashboard data accordingly.
+- [ ] Clicking "reset filters" clears the applied filters.
+- [ ] Applying User Identity/Location Information/Network Information/Error types criteria filters the data correctly.
+
+# Known Ambiguities
+
+- "Verify that all of the filters that clicked on the KPI Drilldown Results work correctly" does not define an observable pass/fail condition (same gap noted in CADM-LPM-2781); discovery must record concrete, checkable behavior.
+
+# Notes
+
+- Do not use random filter values. Derive Network/BSA Region/KPI Region and location field values from real dashboard data.
+- If the export is downloaded, verify the file exists and is not empty.

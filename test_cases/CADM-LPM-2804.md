@@ -1,33 +1,61 @@
 ---
 id: CADM-LPM-2804
-title: "Reporting Dashboard:: Verify Exclusion filter"
-version: "1.0"
-status: "Draft"
-priority: "Medium"
-blocked_by: []
-created_at: "2026-08-04"
+title: "Reporting Dashboard: Verify Exclusion filter"
+application: opensearch-dashboard
+base_url_env: OPENSEARCH_BASE_URL
+username_env: OPENSEARCH_USERNAME
+password_env: OPENSEARCH_PASSWORD
+priority: medium
+execution_type: automated
 ---
 
-# CADM-LPM-2804: Reporting Dashboard:: Verify Exclusion filter
+# Preconditions
 
-## Summary
-This test verifies the report Exclusion filters (922 compliance test calls, Non 911 dialled digits, IMSI, WiFi, OTT, Roaming calls, Calls duration less than 30 seconds, Handset/Network, MLPRadius), the Exclusion Overview tab of the generated Excel file, and the "Add Detailed Tabs" toggle's effect on the exclusion tab.
+- User is on the Reporting Dashboard.
 
-## Preconditions
-- The user is on the Reporting Dashboard.
+# Test Steps
 
-## Steps
-1. Apply the following exclusion filters: 922 compliance test calls, Non 911 dialled digits, IMSI, WiFi, OTT (Over The Top), Roaming calls, Calls duration less than 30 seconds, Handset/Network, MLPRadius; then generate a report.
-   Expected: The report excludes the specified data based on the selected option(s).
-2. Click the Exclusion Overview tab of the Excel file.
-   Expected: The user can verify the number of calls for each exclusion category and verify whether the exclusion category was omitted from the report.
-3. Uncheck the "Add Detailed Tabs" box and generate reports.
-   Expected: The exclusion tab of the Excel file is not displayed.
+1. Open the Reporting Dashboard.
+2. Apply the exclusion filters: 922 compliance test calls, Non 911 dialled digits, IMSI, WiFi, OTT (Over The Top), Roaming calls, Calls duration less than 30 seconds, Handset/Network, MLPRadius.
+3. Generate a report.
+4. Verify the report excludes the data matching the selected exclusion option(s).
+5. Open the "Exclusion Overview" tab of the generated Excel file.
+6. Verify the number of calls is shown for each exclusion category.
+7. Verify the exclusion category was actually omitted from the report.
+8. Uncheck the "Add Detailed Tabs" box.
+9. Generate a report.
+10. Verify the Exclusion tab is not displayed in the generated Excel file.
 
-## Acceptance Criteria
-- [ ] Applying any of the listed exclusion filters causes the generated report to exclude the corresponding data.
-- [ ] The Exclusion Overview tab shows the number of calls excluded per category and whether the category was omitted.
-- [ ] Unchecking "Add Detailed Tabs" removes the exclusion tab from the generated Excel file.
+# Criteria
 
-## Dependencies
-- None
+- 922 compliance test calls
+- Non 911 dialled digits
+- IMSI
+- WiFi
+- OTT (Over The Top)
+- Roaming calls
+- Calls duration less than 30 seconds
+- Handset/Network
+- MLPRadius
+- Add Detailed Tabs
+
+# Expected Results
+
+- Generating a report with exclusion filters applied excludes the specified data.
+- The "Exclusion Overview" tab shows the number of calls per exclusion category, and confirms the category was omitted.
+- Unchecking "Add Detailed Tabs" and generating a report omits the Exclusion tab from the Excel file.
+
+# Acceptance Criteria
+
+- [ ] Generating a report with exclusion filters applied excludes the specified data.
+- [ ] The "Exclusion Overview" tab shows the number of calls per exclusion category, and confirms the category was omitted.
+- [ ] Unchecking "Add Detailed Tabs" and generating a report omits the Exclusion tab from the Excel file.
+
+# Known Ambiguities
+
+- None beyond needing real call data to verify each exclusion category produces a non-trivial (non-zero, where applicable) count.
+
+# Notes
+
+- Do not use random exclusion filter values. Derive test data from real dashboard data.
+- Verify the generated report file exists and is not empty.

@@ -1,30 +1,58 @@
 ---
 id: CADM-LPM-2778
-title: "KPI Distribution:: Verify Charts and details"
-version: "1.0"
-status: "Draft"
-priority: "Medium"
-blocked_by: []
-created_at: "2026-08-04"
+title: "KPI Distribution: Verify Charts and details"
+application: opensearch-dashboard
+base_url_env: OPENSEARCH_BASE_URL
+username_env: OPENSEARCH_USERNAME
+password_env: OPENSEARCH_PASSWORD
+priority: medium
+execution_type: automated
 ---
 
-# CADM-LPM-2778: KPI Distribution:: Verify Charts and details
+# Preconditions
 
-## Summary
-This test verifies that all charts, graphs, and tables on the KPI Distribution Dashboard show correct, consistent data (title, colors, percentages) and that they update correctly when time or search criteria filters are applied.
+- User is on the KPI Distribution dashboard.
 
-## Preconditions
-- The user is on the KPI Distribution Dashboard.
+# Test Steps
 
-## Steps
-1. Check the following charts, graphs, and tables: Solution Source Results, ULPError Pie Chart, MLPError Pie Chart, SLGError Pie Chart, SLsError Pie Chart, TimeToFix for FINAL - Count, TimeToFix for FINAL - Percentage, TimeToFixEarly for INTERMEDIATE - Count, TimeToFixEarly for INTERMEDIATE - Percentage, Location Duration for FINAL - Count, Location Duration for FINAL - Percentage, Location Duration for INTERMEDIATE - Count, Location Duration for INTERMEDIATE - Percentage, Call Duration Range Count, Call Duration Range - Percentage.
-   Expected: All charts show correct data and are consistent in title, colors, and percentages.
-2. Apply any time filter or search criteria filters.
-   Expected: All charts, graphs, and tables are updated based on the selection.
+1. Open the KPI Distribution dashboard.
+2. Check the listed charts, graphs, and tables (see Criteria).
+3. Verify all charts show correct data and are consistent in title, colors, and percentages.
+4. Apply a time filter or a search criteria filter.
+5. Verify all charts, graphs, and tables update based on the applied filter.
 
-## Acceptance Criteria
-- [ ] Each listed chart/graph/table shows correct, consistent data (title, colors, percentages).
+# Criteria
+
+- Solution Source Results
+- ULPError Pie Chart
+- MLPError Pie Chart
+- SLGError Pie Chart
+- SLsError Pie Chart
+- TimeToFix for FINAL - Count
+- TimeToFix for FINAL - Percentage
+- TimeToFixEarly for INTERMEDIATE - Count
+- TimeToFixEarly for INTERMEDIATE - Percentage
+- Location Duration for FINAL - Count
+- Location Duration for FINAL - Percentage
+- Location Duration for INTERMEDIATE - Count
+- Location Duration for INTERMEDIATE - Percentage
+- Call Duration Range Count
+- Call Duration Range - Percentage
+
+# Expected Results
+
+- All listed charts show correct data and are consistent in title, colors, and percentages.
+- Applying a time filter or search criteria filter updates all charts, graphs, and tables accordingly.
+
+# Acceptance Criteria
+
+- [ ] All listed charts show correct data and are consistent in title, colors, and percentages.
 - [ ] Applying a time filter or search criteria filter updates all charts, graphs, and tables accordingly.
 
-## Dependencies
-- None
+# Known Ambiguities
+
+- "Correct data" and "consistent" are not defined with concrete values; discovery must record actual observed values to make this assertable.
+
+# Notes
+
+- Do not use random filter values. Derive filter values from real dashboard data.

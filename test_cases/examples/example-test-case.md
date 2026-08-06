@@ -37,6 +37,11 @@ execution_type: automated
 - Matching BSA cell records are displayed.
 - Locations of the result records are displayed on the map.
 
+# Acceptance Criteria
+
+- [ ] Matching BSA cell records are displayed after applying the filters.
+- [ ] Result locations are displayed on the map.
+
 # Known Ambiguities
 
 - The title mentions Reference Date, but the supplied steps do not contain a date value or date assertion.
