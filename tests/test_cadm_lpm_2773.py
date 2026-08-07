@@ -186,11 +186,22 @@ def test_search_criteria_technology_and_reference_date(logged_in_page, technolog
     bsa = BsaFinderPage(page)
     bsa.navigate_from_home()
 
-    response_json, request_payload = bsa.wait_for_search_request_and_response(
-        lambda: bsa.select_search_criteria_technology(technology)
+    # Selecting a Technology can make the application fire more than one
+    # search request in quick succession (an immediate one still carrying
+    # the previous Reference Date, then a corrected one once the
+    # Technology-dependent Reference Date has settled). This helper waits
+    # for that request stream to settle (event-driven quiet period, no
+    # fixed sleep), reads the UI's settled Reference Date exactly once,
+    # and selects the request whose own Technology/ReferenceDate match
+    # that settled value -- so a transient first request can't be
+    # mistaken for the final application state, and the same settled date
+    # is reused below rather than re-read at a different moment.
+    response_json, request_payload, actual_date = bsa.wait_for_final_search_request_and_response(
+        action=lambda: bsa.select_search_criteria_technology(technology),
+        technology=technology,
+        get_final_reference_date=bsa.get_reference_date_value,
     )
 
-    actual_date = bsa.get_reference_date_value()
     assert actual_date, f"Reference Date was empty after selecting Technology={technology!r}"
     assert re.match(r"^\d{2}/\d{2}/\d{4}$", actual_date), (
         f"Reference Date {actual_date!r} is not in the expected MM/DD/YYYY format"
@@ -302,8 +313,8 @@ def test_reset_filters_clears_search_criteria(logged_in_page, dataset_name):
     category = data["area_criteria_category"]
     value = data["area_criteria_value"]
 
-    bsa.wait_for_search_response(lambda: bsa.select_search_criteria_technology(technology))
-    bsa.wait_for_search_response(lambda: bsa.select_area_criteria_value(category, value))
+    bsa.wait_for_search_event(lambda: bsa.select_search_criteria_technology(technology))
+    bsa.wait_for_search_event(lambda: bsa.select_area_criteria_value(category, value))
 
     technology_before_reset = bsa.get_search_criteria_technology_value()
     area_criteria_before_reset = bsa.get_area_criteria_category_value()
