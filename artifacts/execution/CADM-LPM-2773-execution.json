@@ -1,41 +1,87 @@
 {
   "test_case_id": "CADM-LPM-2773",
-  "overall_status": "PASSED",
-  "parameter_results": {
-    "test_technology_and_area_criteria_filters[chromium-wide_range]": "PASSED",
-    "test_technology_and_area_criteria_filters[chromium-narrow_range]": "PASSED",
+  "execution_status": "PASSED",
+  "validation_coverage": "FULL",
+  "execution_timestamp": "2026-08-07T10:20:16Z",
+  "execution_timestamp_note": "Captured when this artifact was written, immediately after the full-suite run finished (duration 459.21s), by scripts/run_2773.py from that run's JUnit XML.",
+  "browser": "chromium",
+  "environment": "opensearch-dashboard (BSA Finder dashboard) -- base URL and credentials are read from environment variables named in test_cases/CADM-LPM-2773.md; no value recorded here.",
+  "suite_command": "pytest tests/test_cadm_lpm_2773.py -v -s --headed",
+  "total": 13,
+  "passed": 13,
+  "failed": 0,
+  "skipped": 0,
+  "duration_seconds": 456.24,
+  "scenario_results": {
+    "test_search_criteria_technology_and_reference_date[chromium-5G]": "PASSED",
+    "test_area_criteria_all_categories[chromium-FCC Compliance Area]": "PASSED",
     "test_reset_filters_clears_search_criteria[chromium-wide_range]": "PASSED",
+    "test_generate_audit_report_post_only[chromium-5G]": "PASSED",
+    "test_generate_audit_report_full_completion_and_download[chromium]": "PASSED",
+    "test_search_criteria_technology_and_reference_date[chromium-LTE]": "PASSED",
+    "test_area_criteria_all_categories[chromium-Network Area]": "PASSED",
     "test_reset_filters_clears_search_criteria[chromium-narrow_range]": "PASSED",
-    "test_reference_date_component_discovery_only[chromium]": "PASSED",
-    "test_generate_audit_report[chromium-wide_range]": "PASSED",
-    "test_generate_audit_report[chromium-narrow_range]": "PASSED"
+    "test_generate_audit_report_post_only[chromium-LTE]": "PASSED",
+    "test_search_criteria_technology_and_reference_date[chromium-CDMA]": "PASSED",
+    "test_area_criteria_all_categories[chromium-Decoded Market]": "PASSED",
+    "test_area_criteria_all_categories[chromium-KPI Region]": "PASSED",
+    "test_area_criteria_all_categories[chromium-BSA Region]": "PASSED"
   },
-  "initial_result_count": null,
-  "filtered_result_count": null,
-  "assertions": [
-    "Raw data records present before filtering (initial_total > 0) - both datasets",
-    "Map visible before filtering - both datasets",
-    "Technology filter never widens result set and result Technology field matches applied filter - both datasets",
-    "Map visible after Technology filter - both datasets",
-    "Area Criteria filter never widens result set and result Technology/Area field matches applied filters - both datasets",
-    "Map visible after Area Criteria filter - both datasets",
-    "Rendered item count >= 1 after filters - both datasets",
-    "Search Criteria Technology and Area Criteria category values match applied filters before reset - both datasets",
-    "Search Criteria Technology and Area Criteria category values revert to '' after clicking Reset Filters - both datasets",
-    "Reference Date heading and date input control are present",
-    "Reference Date default value matches discovery-observed default",
-    "Report Generation Technology select accepts and reflects the selected value - both datasets",
-    "Generate Report response contains non-empty reportId - both datasets",
-    "Generate Report response reportName matches submitted Report Name - both datasets",
-    "Generate Report request payload bsaAuditReportOptionsDto.technology matches previously selected Technology filter - both datasets"
-  ],
+  "validation_evidence": {
+    "search_criteria_technology_reference_date": {
+      "scenarios": [
+        "test_search_criteria_technology_and_reference_date[chromium-5G]",
+        "test_search_criteria_technology_and_reference_date[chromium-LTE]",
+        "test_search_criteria_technology_and_reference_date[chromium-CDMA]"
+      ],
+      "result": "3/3 PASSED",
+      "confirmed": "For each Technology: the application's settled Technology-dependent Reference Date was read dynamically from the UI (non-empty, MM/DD/YYYY format) after the search-request stream for that Technology selection went quiet (event-driven settling, no fixed sleep); the FINAL settled search transaction's payload Technology matched the selected Technology and its ReferenceDate.gte/lte calendar dates both matched that settled UI date; every returned response hit's Technology and ReferenceDate matched the same settled values; AntPoint present and parseable; map canvas visible. No fixed/exact date was asserted in any scenario. Literal UI date and payload values were not printed to stdout and are not recorded here."
+    },
+    "area_criteria": {
+      "scenarios": [
+        "test_area_criteria_all_categories[chromium-FCC Compliance Area]",
+        "test_area_criteria_all_categories[chromium-Network Area]",
+        "test_area_criteria_all_categories[chromium-Decoded Market]",
+        "test_area_criteria_all_categories[chromium-KPI Region]",
+        "test_area_criteria_all_categories[chromium-BSA Region]"
+      ],
+      "result": "5/5 PASSED",
+      "confirmed": "For each category: request payload carried a match_phrase filter on the real field/value; every returned response hit's field matched; AntPoint present and parseable; map canvas visible."
+    },
+    "reset_filters": {
+      "scenarios": [
+        "test_reset_filters_clears_search_criteria[chromium-wide_range]",
+        "test_reset_filters_clears_search_criteria[chromium-narrow_range]"
+      ],
+      "result": "2/2 PASSED",
+      "confirmed": "Both datasets: Technology and Area Criteria selects matched the applied values before Reset Filters; both selects reverted to '' after clicking Reset Filters."
+    },
+    "report_post_only": {
+      "scenarios": [
+        "test_generate_audit_report_post_only[chromium-5G]",
+        "test_generate_audit_report_post_only[chromium-LTE]"
+      ],
+      "result": "2/2 PASSED",
+      "confirmed": "For both: Report Name left empty (optional field); Generate Report POST succeeded; request payload bsaAuditReportOptionsDto.technology matched the selected Technology; response reportId non-empty. Completion was not exercised for these two by design (deliberate reduced scope, not a limitation)."
+    },
+    "report_full_completion_and_download": {
+      "scenarios": [
+        "test_generate_audit_report_full_completion_and_download[chromium]"
+      ],
+      "result": "1/1 PASSED",
+      "confirmed": "Report Name left empty; POST succeeded; request payload technology == 'LTE_5G'; response reportId non-empty; polling reached a ready (200) state within the deadline; a real Download event was captured; file extension == '.xlsx'; downloaded file size > 0 bytes."
+    }
+  },
   "console_errors": [],
   "page_errors": [],
   "failed_requests": [],
   "http_errors": [],
+  "execution_health_measured": false,
   "failure_classification": "",
-  "last_successful_step": "Step 15: verified Generate Report request payload reflects previously selected Technology filter (all steps completed)",
+  "last_successful_step": "test_area_criteria_all_categories[chromium-BSA Region] completed (last test executed in this run)",
   "screenshots": [],
   "traces": [],
-  "videos": []
+  "videos": [],
+  "failures": [],
+  "generated_by": "scripts/run_2773.py (mechanical, no LLM)"
 }

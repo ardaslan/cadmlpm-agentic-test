@@ -1,5 +1,5 @@
 {
-  "_source": "All values observed live in the running BSA Finder dashboard's real <select>/<input> DOM elements and their default states -- see artifacts/discovery/CADM-LPM-2773-discovery.json components[] for the exact live DOM options each value was taken from. Technology='LTE' and Area Criteria category/value='KPI Region'/'Great Lakes KPI Region' were also confirmed empirically to trigger a new POST /internal/search/opensearch request (i.e. actually change the results filter), not just be present as options.",
+  "_source": "All values traced to artifacts/discovery/CADM-LPM-2773-discovery.json (rounds 1-3): area_criteria_full_coverage (FCC Compliance Area/Network Area/Decoded Market/KPI Region/BSA Region, all status=verified), technology_reference_date + technology_reference_date_cdma_value_change (5G/LTE/CDMA), and generate_report_completion (Report Generation option inventory + LTE full-download evidence). None of the values below are invented. `datasets.wide_range`/`datasets.narrow_range` are preserved UNCHANGED from the original discovery run because tests/test_cadm_lpm_2773.py::test_reset_filters_clears_search_criteria still depends on their search_criteria_technology/area_criteria_category/area_criteria_value fields; two of their fields (reference_date, report_generation_technology/report_name) are no longer read by any test now that test_generate_audit_report and test_reference_date_component_discovery_only have been superseded by the new sections below, but are left in place rather than risk an unrelated edit to a still-used dataset.",
   "datasets": {
     "wide_range": {
       "_note": "This test case has no numeric/dual-range controls (unlike CADM-LPM-2825); 'wide_range' here is interpreted as the broadest/most generic real selectable criteria combination confirmed live.",
@@ -19,5 +19,79 @@
       "report_generation_technology": "5G",
       "report_name": "AuditReportNarrow"
     }
+  },
+  "search_criteria_technologies": {
+    "_source": "discovery.json technology_reference_date (5G/LTE) and technology_reference_date_cdma_value_change.input_value_before (CDMA). These are point-in-time discovery observations only -- NOT executable expected values. Reference Date is dynamically loaded by the application per Technology; the test reads whatever the app actually shows at run time and cross-checks that same value against the request payload and response records, rather than asserting a fixed date.",
+    "5G": {
+      "observed_discovery_date": "09/09/2025",
+      "assert_exact_date": false
+    },
+    "LTE": {
+      "observed_discovery_date": "09/09/2025",
+      "assert_exact_date": false
+    },
+    "CDMA": {
+      "observed_discovery_date": "07/23/2019",
+      "assert_exact_date": false,
+      "_note": "This was CDMA's live-observed DEFAULT Reference Date value at discovery time, kept here only as diagnostic context -- NOT as a value the test asserts against. discovery.json also separately confirmed 5 enabled days in this same calendar month (2, 9, 16, 18, 23 of July 2019) and that manually selecting a different one (07/02/2019) is a real, achievable UI value-change -- see technology_reference_date_cdma_value_change. That manual day-change is NOT required for FULL coverage of this test case and is intentionally not exercised as a separate test."
+    }
+  },
+  "area_criteria_cases": {
+    "_source": "discovery.json area_criteria_full_coverage.* (all entries status=verified, request payload + response record + AntPoint + map canvas all confirmed live).",
+    "FCC Compliance Area": {
+      "control_kind": "select",
+      "field": "State",
+      "value": "AK",
+      "ui_option_label": "Alaska (AK)",
+      "_note": "The select's option VALUE attribute ('AK') differs from its visible label ('Alaska (AK)') -- confirmed live by discovery (payload used match_phrase State=AK after picking the 'Alaska (AK)' option). Select by value ('AK'), matching pages/bsa_finder_page.py::select_area_criteria_value's existing value-based select_option() call."
+    },
+    "Network Area": {
+      "control_kind": "input",
+      "input_placeholder": "MCC",
+      "field": "MCC",
+      "value": "311"
+    },
+    "Decoded Market": {
+      "control_kind": "input",
+      "input_placeholder": "MarketId",
+      "field": "MarketId",
+      "value": "291",
+      "_note": "Resolves the historical State/County vs Market Id/LRA Market Id/Cell Id/Sector Id contradiction: Decoded Market genuinely reveals bare ID inputs (MarketId, LRAMarketId, CellId, SectorId), NOT a State/County select. The old State/County claim is not ground truth."
+    },
+    "KPI Region": {
+      "control_kind": "select",
+      "field": "KPIRegion",
+      "value": "Great Lakes KPI Region"
+    },
+    "BSA Region": {
+      "control_kind": "select",
+      "field": "BSARegion",
+      "value": "Alaska"
+    }
+  },
+  "report_generation_cases": {
+    "_source": "discovery.json components[] 'Report Generation - Technology select' (options: LTE/5G/LTE_5G) and generate_report_completion.",
+    "5G": {
+      "report_name": "",
+      "full_completion_required": false
+    },
+    "LTE": {
+      "report_name": "",
+      "full_completion_required": false
+    },
+    "LTE_5G": {
+      "display_label": "LTE_5G",
+      "option_value": "LTE_5G",
+      "report_name": "",
+      "full_completion_required": true,
+      "_note": "The business-rule wording '5G_LTE' does not match any confirmed live DOM string. 'LTE_5G' is the only value discovery actually confirmed (components[1].options inner text, captured via Playwright's all_inner_texts()). Whether the underlying <option> VALUE attribute also equals 'LTE_5G' was never separately captured by discovery, and discovery separately proved (FCC Compliance Area's State select) that label and value attribute are NOT always the same string on this dashboard -- so this option must be selected by its confirmed LABEL text, not an assumed value attribute. See pages/bsa_finder_page.py::select_report_generation_technology."
+    }
+  },
+  "report_completion_case": {
+    "technology_key": "LTE_5G",
+    "poll_deadline_seconds": 210,
+    "download_deadline_seconds": 60,
+    "expected_extension": ".xlsx",
+    "_note": "Discovery's own full completion+download evidence (generate_report_completion, round 3) was produced with Report Generation Technology=LTE: ready at ~100.0s, automatic download event captured via a listener armed before the POST, suggested_filename 'DiscoveryRound3CADM2773.xlsx', size 1704445 bytes (>0). Separately, a later live pytest run of test_generate_audit_report_full_completion_and_download exercised the LTE_5G scenario (this report_completion_case) and PASSED: Report Name left empty, POST succeeded, reportId non-empty, the report reached READY/200, a real download event was captured, and the assertions confirmed a '.xlsx' extension and size > 0. Exact reportId, filename, size in bytes, and the poll status sequence for that pytest run were not printed to stdout and are not recorded here -- only the pass/fail outcome and the specific conditions the test asserted are stated, per project rule against inventing unobserved values."
   }
 }

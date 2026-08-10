@@ -31,8 +31,9 @@ baked in below (do not hand-guess around them without re-running discovery):
   wait_for_tile_zoom_level below), not the DOM.
 """
 import re
+import time
 
-from playwright.sync_api import Page, expect
+from playwright.sync_api import Page, TimeoutError as PlaywrightTimeoutError, expect
 
 from pages.base_page import BasePage
 
@@ -177,6 +178,21 @@ class BsaFinderPage(BasePage):
         expect(value_select.first).to_be_visible(timeout=10000)
         value_select.first.select_option(value)
 
+    def fill_area_criteria_input(self, placeholder: str, value: str):
+        """Fill a visible bare <input> revealed inside the Search Criteria
+        panel after an Area Criteria category is selected (e.g. Network
+        Area's 'MCC' or Decoded Market's 'MarketId') -- these fields have
+        no stable id/name/aria-label, only a placeholder, and no
+        enumerable option list (confirmed live by discovery). Never
+        invents a value; callers must pass a real, already-observed one.
+        Confirmed live: fill() + blur() triggers a new
+        /internal/search/opensearch request."""
+        panel = self._panel_by_heading("Search Criteria")
+        field = panel.locator(f"input[placeholder='{placeholder}']").locator("visible=true")
+        expect(field.first).to_be_visible(timeout=10000)
+        field.first.fill(value)
+        field.first.blur()
+
     def get_search_criteria_state_value(self) -> str:
         """The Search Criteria panel's 'State' select value, reachable via
         Area Criteria='Decoded Market' (or 'FCC Compliance Area'). Used to
@@ -247,7 +263,14 @@ class BsaFinderPage(BasePage):
         return self._panel_by_heading("Report Generation").locator("select#technology")
 
     def select_report_generation_technology(self, value: str):
-        self.report_generation_technology_select().select_option(value)
+        """Selects by visible option TEXT (label), not by an assumed
+        <option value=...> attribute. Discovery confirmed at least one
+        select on this dashboard (Area Criteria's State select) has an
+        option value attribute that differs from its visible label, so
+        this select must not assume the two are the same. For 'LTE' and
+        '5G', label and value are identical strings, so this is
+        behaviorally unchanged from before for all existing callers."""
+        self.report_generation_technology_select().select_option(label=value)
 
     def get_report_generation_technology_value(self) -> str:
         return self.report_generation_technology_select().input_value()
@@ -433,7 +456,7 @@ class BsaFinderPage(BasePage):
 
     # ---- Network-backed validation --------------------------------------
 
-    def wait_for_search_response(self, action, _retries=2):
+    def wait_for_search_response(self, action):
         """Trigger `action` (a no-arg callable) and capture the resulting
         POST /internal/search/opensearch response as parsed JSON.
 
@@ -443,28 +466,394 @@ class BsaFinderPage(BasePage):
         the applied criteria and that their coordinates reached the map,
         since the map itself is a WebGL canvas with no DOM markers.
 
-        Occasionally the captured response's body becomes unavailable by
-        the time .json() is called ("No data found for resource with given
-        identifier" -- a transient CDP/browser-side eviction, not an
-        application behavior). That is retried a bounded number of times by
-        re-running `action` and re-arming the wait, rather than treated as
-        a hard failure on the first occurrence.
+        `action` runs exactly once and is never re-run once a matching
+        response has been captured. Re-running `action` after capture
+        (e.g. on a subsequent response.json() body-read failure) is not
+        safe in general: for a select-based `action` that already applied
+        its intended value, re-running it re-selects the same value and
+        does not reliably produce a new network request, which would turn
+        a transient body-read failure into a guaranteed response timeout
+        instead. Any body-read failure is raised as-is.
         """
-        last_error = None
-        for attempt in range(_retries + 1):
+        with self.page.expect_response(
+            lambda resp: SEARCH_RESPONSE_URL_SUBSTRING in resp.url and resp.status < 400,
+            timeout=30000,
+        ) as response_info:
+            action()
+        response = response_info.value
+        return response.json()
+
+    def wait_for_search_event(self, action) -> None:
+        """Trigger `action` (a no-arg callable) and wait only for a
+        matching POST /internal/search/opensearch response *event* to
+        occur -- pure event synchronization, no response body/JSON is
+        read.
+
+        Use this instead of `wait_for_search_response` when a caller only
+        needs to know that the triggering UI action produced a completed
+        search request (e.g. before asserting on the resulting form
+        state), not the response payload itself. Because no body is read,
+        this cannot fail on a transient response-body-eviction error, and
+        `action` always runs exactly once with no internal retry.
+        """
+        with self.page.expect_response(
+            lambda response: (
+                SEARCH_RESPONSE_URL_SUBSTRING in response.url
+                and response.status < 400
+            ),
+            timeout=30000,
+        ):
+            action()
+
+    def wait_for_search_request_and_response(self, action):
+        """Like wait_for_search_response, but also returns the triggering
+        request's JSON payload (Playwright's own request.post_data_json)
+        alongside the parsed response JSON, for assertions that need to
+        verify the filter actually reached the backend correctly. Does
+        not replace or modify wait_for_search_response -- existing
+        callers of that method are unaffected.
+
+        `action` runs exactly once. This waits for the *request* (not
+        the response) that `action` triggers, then resolves that same
+        Request object's associated Response via `request.response()` --
+        Playwright correlates this to the exact network transaction the
+        request belongs to, so an unrelated or already-in-flight response
+        that happens to share the same URL substring can never be
+        mismatched to it. If the response body cannot be read (e.g. a
+        transient CDP "response body is not available" eviction), the
+        failure is raised with the offending request's URL/status --
+        `action` is never re-run, since re-running a UI action that
+        already applied its intended value (e.g. reselecting an
+        already-selected dropdown option) does not reliably produce a
+        new network request.
+
+        For an action that can cause the application to fire more than
+        one search request in quick succession (e.g. changing Search
+        Criteria Technology, which also changes the Technology-dependent
+        Reference Date), the *first* request is not necessarily the one
+        representing the application's settled final state -- use
+        `wait_for_final_search_request_and_response` instead in that
+        case. This method remains the right choice for actions -- such as
+        Area Criteria selection -- that only ever trigger a single search
+        request.
+        """
+        with self.page.expect_request(
+            lambda request: (
+                request.method == "POST"
+                and SEARCH_RESPONSE_URL_SUBSTRING in request.url
+            ),
+            timeout=30000,
+        ) as request_info:
+            action()
+        request = request_info.value
+        response = request.response()
+        if response is None:
+            raise AssertionError(
+                f"No response received for search request {request.url!r} "
+                f"(method={request.method!r})"
+            )
+        if response.status >= 400:
+            raise AssertionError(
+                f"Search request to {request.url!r} failed with status {response.status}"
+            )
+        try:
+            response_json = response.json()
+        except Exception as exc:
+            raise AssertionError(
+                f"Could not read response body for search request {request.url!r} "
+                f"(status={response.status}): {exc}"
+            ) from exc
+        return response_json, request.post_data_json
+
+    @staticmethod
+    def _search_query_filters(payload):
+        try:
+            return payload["params"]["body"]["query"]["bool"]["filter"]
+        except (KeyError, TypeError):
+            return []
+
+    @classmethod
+    def _search_technology_filter(cls, payload):
+        for f in cls._search_query_filters(payload):
+            if isinstance(f, dict) and "match_phrase" in f and "Technology" in f["match_phrase"]:
+                return f["match_phrase"]["Technology"]
+        return None
+
+    @classmethod
+    def _search_reference_date_range(cls, payload):
+        for f in cls._search_query_filters(payload):
+            if isinstance(f, dict) and "range" in f and "ReferenceDate" in f["range"]:
+                return f["range"]["ReferenceDate"]
+        return None
+
+    @staticmethod
+    def _iso_calendar_date(timestamp):
+        """First 10 characters ('YYYY-MM-DD') of an ISO-ish timestamp
+        string, or None if not a usable string."""
+        if not timestamp or not isinstance(timestamp, str) or len(timestamp) < 10:
+            return None
+        return timestamp[:10]
+
+    @staticmethod
+    def _ui_date_to_iso_calendar_date(ui_date):
+        """'MM/DD/YYYY' -> 'YYYY-MM-DD', or None if not parseable."""
+        if not ui_date:
+            return None
+        parts = ui_date.strip().split("/")
+        if len(parts) != 3:
+            return None
+        month, day, year = parts
+        try:
+            return f"{int(year):04d}-{int(month):02d}-{int(day):02d}"
+        except ValueError:
+            return None
+
+    def wait_for_final_search_request_and_response(
+        self, action, technology, get_final_reference_date, timeout_ms=30000, quiet_period_ms=1000
+    ):
+        """Like wait_for_search_request_and_response, but for an `action`
+        that can make the application fire more than one POST
+        /internal/search/opensearch request in quick succession -- e.g.
+        changing Search Criteria Technology, which also changes the
+        Technology-dependent Reference Date: an immediate request still
+        carries the previous Reference Date, followed shortly after by a
+        corrected one once the application's own state has settled.
+
+        `action` runs exactly once. Every matching request is buffered
+        (payload captured immediately; response resolved and its body
+        read as soon as each request is first seen, before anything else
+        happens -- this SPA performs a same-document navigation shortly
+        after some search requests complete, which evicts Chromium's
+        buffered response body for any request whose body hasn't been
+        read yet, so capturing eagerly on arrival minimizes that window).
+
+        After `action`, this waits -- event-driven, never a fixed sleep
+        -- for the request stream to go quiet: once at least one matching
+        request has been seen, `quiet_period_ms` elapsing with no further
+        matching request signals the stream has settled; every new
+        matching request resets that quiet window. Before the first
+        request is seen at all, the full remaining `timeout_ms` budget is
+        used instead of the short quiet window, so a slow-to-arrive first
+        request is not mistaken for "nothing coming." The overall wait
+        (from the first matching request onward) is bounded by
+        `timeout_ms` either way.
+
+        Only after the stream is settled is `get_final_reference_date`
+        (a no-arg callable, e.g. `self.get_reference_date_value`) called
+        -- exactly once, never per-candidate -- to read the UI's settled
+        Reference Date. This is deliberate: evaluating a matcher against
+        the live UI once per candidate (an earlier version of this
+        method's design) can accept a transient request if it happens to
+        run before the UI has actually updated; reading the final date
+        only after settling avoids that race entirely.
+
+        Among buffered candidates, the LAST (arrival order) whose payload
+        Technology equals `technology` and whose ReferenceDate.gte AND
+        ReferenceDate.lte calendar dates both equal the settled final UI
+        date (converted from 'MM/DD/YYYY' -- never a hardcoded date) is
+        selected. If no candidate matches, an AssertionError names the
+        Technology, the final UI date, and how many candidates were seen
+        (payloads are not dumped). If the selected candidate's body could
+        not be read, its own capture error is raised -- a later,
+        unrelated candidate is never silently substituted for it.
+
+        Returns (response_json, request_payload, final_ui_date).
+        """
+        deadline = time.monotonic() + timeout_ms / 1000
+        candidates = []
+
+        def on_request(request):
+            if request.method == "POST" and SEARCH_RESPONSE_URL_SUBSTRING in request.url:
+                candidates.append({"request": request, "payload": request.post_data_json})
+
+        def is_search_request(request):
+            return request.method == "POST" and SEARCH_RESPONSE_URL_SUBSTRING in request.url
+
+        def capture(entry):
+            request = entry["request"]
+            try:
+                response = request.response()
+                if response is None:
+                    entry["body_error"] = AssertionError(
+                        f"No response received for search request {request.url!r} "
+                        f"(method={request.method!r})"
+                    )
+                    return
+                entry["status"] = response.status
+                if response.status >= 400:
+                    entry["body_error"] = AssertionError(
+                        f"Search request to {request.url!r} failed with status {response.status}"
+                    )
+                    return
+                entry["response_json"] = response.json()
+            except Exception as exc:
+                entry["body_error"] = AssertionError(
+                    f"Could not read response body for search request {request.url!r} "
+                    f"(status={entry.get('status')!r}): {exc}"
+                )
+
+        self.page.on("request", on_request)
+        try:
+            action()
+
+            captured_count = 0
+            while True:
+                new_count = len(candidates)
+                if new_count > captured_count:
+                    for entry in candidates[captured_count:]:
+                        capture(entry)
+                    captured_count = new_count
+                    continue
+
+                if captured_count == 0:
+                    remaining_ms = (deadline - time.monotonic()) * 1000
+                else:
+                    quiet_deadline = min(time.monotonic() + quiet_period_ms / 1000, deadline)
+                    remaining_ms = (quiet_deadline - time.monotonic()) * 1000
+                if remaining_ms <= 0:
+                    break
+                try:
+                    self.page.wait_for_event(
+                        "request", predicate=is_search_request, timeout=remaining_ms
+                    )
+                except PlaywrightTimeoutError:
+                    break
+        finally:
+            self.page.remove_listener("request", on_request)
+
+        final_ui_date = get_final_reference_date()
+        final_iso_date = self._ui_date_to_iso_calendar_date(final_ui_date)
+
+        selected = None
+        for entry in candidates:
+            payload = entry["payload"]
+            if self._search_technology_filter(payload) != technology:
+                continue
+            date_range = self._search_reference_date_range(payload)
+            if date_range is None:
+                continue
+            gte = self._iso_calendar_date(date_range.get("gte"))
+            lte = self._iso_calendar_date(date_range.get("lte"))
+            if gte == final_iso_date and lte == final_iso_date:
+                selected = entry  # keep scanning -- last (arrival-order) match wins
+
+        if selected is None:
+            raise AssertionError(
+                f"No search request matched Technology={technology!r} with settled "
+                f"ReferenceDate={final_iso_date!r} (raw UI value {final_ui_date!r}) "
+                f"among {len(candidates)} candidate(s)"
+            )
+        if selected.get("body_error") is not None:
+            raise selected["body_error"]
+        return selected["response_json"], selected["payload"], final_ui_date
+
+    # ---- Reference Date calendar interaction -----------------------------
+
+    def open_reference_date_calendar(self):
+        """Click the Reference Date input to open its react-datepicker
+        calendar popup. Returns the input locator."""
+        date_input = self.reference_date_input()
+        date_input.click()
+        self.page.wait_for_selector(".react-datepicker", timeout=10000)
+        return date_input
+
+    def get_enabled_reference_date_days(self) -> list[str]:
+        """Enabled (selectable) day numbers in the currently-shown
+        calendar month. Assumes the calendar is already open (see
+        open_reference_date_calendar)."""
+        day_locator = self.page.locator(
+            ".react-datepicker__day:not(.react-datepicker__day--disabled)"
+            ":not(.react-datepicker__day--outside-month)"
+        )
+        return [t.strip() for t in day_locator.all_inner_texts() if t.strip()]
+
+    def select_reference_date_day(self, day: str):
+        """Click an enabled day cell (matched by its exact visible day
+        number) in the currently-open calendar."""
+        day_cell = self.page.locator(
+            ".react-datepicker__day:not(.react-datepicker__day--disabled)"
+            ":not(.react-datepicker__day--outside-month)",
+            has_text=re.compile(rf"^{re.escape(day)}$"),
+        ).first
+        day_cell.click()
+
+    def close_reference_date_calendar(self):
+        self.page.keyboard.press("Escape")
+
+    # ---- Report Generation: polling and download --------------------------
+
+    def wait_for_report_ready(self, report_id: str, deadline_ms: int = 210_000) -> dict | None:
+        """Polls the app's own GET /archive-reports/{report_id}/exists
+        responses (fired on the app's own ~2s cadence) until one returns
+        HTTP 200 (ready) or `deadline_ms` elapses. Never sleeps -- each
+        iteration waits on the next real network response the app
+        already produces on its own. Returns the ready response's parsed
+        JSON body (or {} if the body wasn't valid JSON), or None if the
+        report never reached 200 within the deadline."""
+        deadline = time.monotonic() + deadline_ms / 1000
+        while time.monotonic() < deadline:
+            remaining_ms = int(max(1000, (deadline - time.monotonic()) * 1000))
             try:
                 with self.page.expect_response(
-                    lambda resp: SEARCH_RESPONSE_URL_SUBSTRING in resp.url and resp.status < 400,
-                    timeout=30000,
+                    lambda r: f"/api/cadm-lpm/archive-reports/{report_id}/exists" in r.url,
+                    timeout=remaining_ms,
                 ) as response_info:
-                    action()
+                    pass  # the app's own JS re-fires this poll on its own cadence
                 response = response_info.value
-                return response.json()
-            except Exception as exc:
-                last_error = exc
-                if attempt == _retries:
-                    raise
-        raise last_error
+                if response.status == 200:
+                    try:
+                        return response.json()
+                    except Exception:
+                        return {}
+            except PlaywrightTimeoutError:
+                break
+        return None
+
+    def start_download_capture(self) -> list:
+        """Arm a persistent download listener before report generation.
+
+        Returns the list populated by the listener. The handler must be a
+        regular Python function because Playwright may attach internal
+        metadata to event handlers, which built-in bound methods such as
+        list.append do not support.
+
+        MUST be called BEFORE click_generate_report_and_wait_for_response,
+        since discovery confirmed the report file can download
+        automatically once ready, with no explicit button click required
+        -- a listener armed only after the POST could miss it."""
+        downloads: list = []
+
+        def capture_download(download) -> None:
+            downloads.append(download)
+
+        self.page.on("download", capture_download)
+        return downloads
+
+    def wait_for_download(self, downloads: list, deadline_s: int = 60):
+        """Waits (bounded, no fixed sleep -- paced by repeated short
+        page.wait_for_load_state polls) for `downloads` (from
+        start_download_capture) to receive an event. Returns the first
+        Download captured, or None if none arrived within `deadline_s`."""
+        deadline = time.monotonic() + deadline_s
+        while not downloads and time.monotonic() < deadline:
+            try:
+                self.page.wait_for_load_state("networkidle", timeout=1000)
+            except Exception:
+                pass
+        return downloads[0] if downloads else None
+
+    def find_visible_download_control(self):
+        """Returns a locator for a visible link/button whose accessible
+        name mentions 'download' in the Report Generation area, or None
+        if no such control is currently visible. Used as a fallback when
+        no automatic download event occurred."""
+        link = self.page.get_by_role("link", name=re.compile("download", re.IGNORECASE))
+        if link.count() > 0 and link.first.is_visible():
+            return link.first
+        button = self.page.get_by_role("button", name=re.compile("download", re.IGNORECASE))
+        if button.count() > 0 and button.first.is_visible():
+            return button.first
+        return None
 
     @staticmethod
     def extract_hits(search_response_json: dict) -> list:
