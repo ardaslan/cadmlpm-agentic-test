@@ -91,4 +91,4 @@
 ### Technical Notes
 
 - Console/page/network error signals are `not recorded`, not `CLEAN` -- conftest.py has no runtime instrumentation for these, so this mechanical runner cannot honestly claim they were checked. This is unrelated to Playwright's per-test trace/screenshot-on-failure capture, which still works normally.
-- Report generated mechanically by `scripts/run_2773.py` from this run's JUnit XML -- no LLM was involved. Timestamp: 2026-08-07T10:20:16Z.
+- Report generated mechanically by `run/run_2773.py` from this run's JUnit XML -- no LLM was involved. Timestamp: 2026-08-07T10:20:16Z.

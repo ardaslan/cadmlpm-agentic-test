@@ -2,7 +2,7 @@
 
 Run from the repo root:
 
-    python scripts\\run_2773.py
+    python run\\run_2773.py
 
 What it does, all mechanically (no Claude/LLM/API call of any kind):
 
@@ -56,8 +56,7 @@ DEFAULT_TIMEOUT_SECONDS = 1800  # safety net only; real deadlines live inside th
 # ---------------------------------------------------------------------------
 # Scenario metadata: this maps the 13 fixed JUnit test names in this suite to
 # human-readable report content. Hardcoded on purpose -- this script is
-# specific to CADM-LPM-2773's fixed, known scenario set (matches the
-# convention of scripts/discover_cadm_lpm_2773.py). If a test name isn't
+# specific to CADM-LPM-2773's fixed, known scenario set. If a test name isn't
 # found here (suite changed), a generic fallback is used instead of crashing.
 # ---------------------------------------------------------------------------
 
@@ -285,7 +284,7 @@ def build_execution_json(junit: dict | None, returncode: int | None, timed_out: 
             "execution_status": "BLOCKED",
             "validation_coverage": "NOT EXECUTED",
             "execution_timestamp": timestamp,
-            "execution_timestamp_note": "Captured immediately after scripts/run_2773.py's subprocess returned/timed out.",
+            "execution_timestamp_note": "Captured immediately after run/run_2773.py's subprocess returned/timed out.",
             "browser": "chromium",
             "environment": (
                 "opensearch-dashboard (BSA Finder dashboard) -- base URL and credentials are read from "
@@ -307,7 +306,7 @@ def build_execution_json(junit: dict | None, returncode: int | None, timed_out: 
                 "message": last_step,
                 "classification": classification,
             }],
-            "generated_by": "scripts/run_2773.py (mechanical, no LLM)",
+            "generated_by": "run/run_2773.py (mechanical, no LLM)",
         }
 
     cases = junit["cases"]
@@ -410,7 +409,7 @@ def build_execution_json(junit: dict | None, returncode: int | None, timed_out: 
         "execution_timestamp": timestamp,
         "execution_timestamp_note": (
             "Captured when this artifact was written, immediately after the full-suite run finished "
-            f"(duration {wall_duration_seconds:.2f}s), by scripts/run_2773.py from that run's JUnit XML."
+            f"(duration {wall_duration_seconds:.2f}s), by run/run_2773.py from that run's JUnit XML."
         ),
         "browser": "chromium",
         "environment": (
@@ -430,7 +429,7 @@ def build_execution_json(junit: dict | None, returncode: int | None, timed_out: 
         "traces": traces,
         "videos": [],
         "failures": failures,
-        "generated_by": "scripts/run_2773.py (mechanical, no LLM)",
+        "generated_by": "run/run_2773.py (mechanical, no LLM)",
     }
 
 
@@ -547,7 +546,7 @@ def render_report(execution: dict) -> str:
         lines.append("| Blocking Stage | `execution` |")
         lines.append(f"| Blocking Issue | `{execution['last_successful_step']}` |")
         lines.append("| Execution Performed | `No` |")
-        lines.append(f"| Required Action | `{execution['failure_classification']}: re-run scripts/run_2773.py; if it hangs again, investigate the backend/report-generation job directly` |")
+        lines.append(f"| Required Action | `{execution['failure_classification']}: re-run run/run_2773.py; if it hangs again, investigate the backend/report-generation job directly` |")
         lines.append("")
         lines.append("## Technical References\n")
         lines.append("| Source | Purpose |")
@@ -555,7 +554,7 @@ def render_report(execution: dict) -> str:
         lines.append(f"| `test_cases/{TEST_CASE_ID}.md` | Manual test case |")
         lines.append(f"| `artifacts/execution/{TEST_CASE_ID}-execution.json` | Execution result (this run) |")
         lines.append("")
-        lines.append(f"_Report generated mechanically by `scripts/run_2773.py` -- no LLM was involved. Timestamp: {execution['execution_timestamp']}._")
+        lines.append(f"_Report generated mechanically by `run/run_2773.py` -- no LLM was involved. Timestamp: {execution['execution_timestamp']}._")
         return "\n".join(lines) + "\n"
 
     total, passed, failed = execution["total"], execution["passed"], execution["failed"]
@@ -688,7 +687,7 @@ def render_report(execution: dict) -> str:
             "before treating any failure as a confirmed application defect."
         )
     lines.append(
-        f"- Report generated mechanically by `scripts/run_2773.py` from this run's JUnit XML -- no LLM "
+        f"- Report generated mechanically by `run/run_2773.py` from this run's JUnit XML -- no LLM "
         f"was involved. Timestamp: {execution['execution_timestamp']}."
     )
 

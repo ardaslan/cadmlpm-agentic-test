@@ -3,7 +3,7 @@
   "execution_status": "PASSED",
   "validation_coverage": "FULL",
   "execution_timestamp": "2026-08-07T10:20:16Z",
-  "execution_timestamp_note": "Captured when this artifact was written, immediately after the full-suite run finished (duration 459.21s), by scripts/run_2773.py from that run's JUnit XML.",
+  "execution_timestamp_note": "Captured when this artifact was written, immediately after the full-suite run finished (duration 459.21s), by run/run_2773.py from that run's JUnit XML.",
   "browser": "chromium",
   "environment": "opensearch-dashboard (BSA Finder dashboard) -- base URL and credentials are read from environment variables named in test_cases/CADM-LPM-2773.md; no value recorded here.",
   "suite_command": "pytest tests/test_cadm_lpm_2773.py -v -s --headed",
@@ -83,5 +83,5 @@
   "traces": [],
   "videos": [],
   "failures": [],
-  "generated_by": "scripts/run_2773.py (mechanical, no LLM)"
+  "generated_by": "run/run_2773.py (mechanical, no LLM)"
 }

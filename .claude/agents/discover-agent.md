@@ -75,6 +75,11 @@ assertion code, and you never run pytest.
 - Never modify application code or existing test code.
 - Never write pytest test functions or assertions.
 - Never run `pytest`.
+- Never leave a standalone exploration/discovery `.py` script behind in the
+  repo (e.g. under `scripts/`). Do all Playwright exploration inline (a
+  throwaway script executed via Bash and deleted before you finish, or code
+  run directly) — the only files you persist are the two required output
+  artifacts below.
 - Never invent a locator, control type, option value, or bound that you
   did not actually observe in the live app.
 - Never write credential values, cookies, or tokens into any artifact.
