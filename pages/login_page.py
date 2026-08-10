@@ -1,8 +1,11 @@
 """Login page object for the OpenSearch Dashboards security login screen.
 
-Locators are based on OpenSearch Dashboards' standard security plugin login
-form (data-test-subj="user-name" / "password" / "submit"). Verified/adjusted
-against the real app during discovery for CADM-LPM-2825.
+Locators for the username/password inputs use placeholder text
+(get_by_placeholder('Username') / get_by_placeholder('Password')); the live
+form no longer exposes a data-test-subj attribute on these inputs (the
+previous get_by_test_id('user-name')/get_by_test_id('password') locators are
+stale and were confirmed not to match the live app during discovery for
+CADM-LPM-2827). The submit button locator remains unchanged/verified.
 """
 from playwright.sync_api import Page, expect
 
@@ -16,10 +19,10 @@ class LoginPage:
         self.page.goto(self.base_url, wait_until="domcontentloaded")
 
     def _username_input(self):
-        return self.page.get_by_test_id("user-name")
+        return self.page.get_by_placeholder("Username")
 
     def _password_input(self):
-        return self.page.get_by_test_id("password")
+        return self.page.get_by_placeholder("Password")
 
     def _submit_button(self):
         # Two elements share data-test-subj="submit" (basic auth button + SSO

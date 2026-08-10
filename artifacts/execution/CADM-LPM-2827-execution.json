@@ -2,90 +2,41 @@
   "test_case_id": "CADM-LPM-2827",
   "overall_status": "FAILED",
   "parameter_results": {
-    "test_map_displays_results_and_supports_zoom": "PASSED",
-    "test_click_state_to_navigate_is_not_observed": "FAILED"
+    "test_map_displays_results_and_supports_zoom[chromium-wide_range]": "PASSED",
+    "test_map_displays_results_and_supports_zoom[chromium-narrow_range]": "PASSED",
+    "test_click_state_to_navigate_is_not_observed[chromium]": "FAILED",
+    "test_click_out_of_view_region_to_navigate_is_not_observed[chromium]": "FAILED"
   },
   "initial_result_count": 2900080,
   "filtered_result_count": null,
   "assertions": [
-    {
-      "test": "test_map_displays_results_and_supports_zoom",
-      "assertion": "map is visible on dashboard load",
-      "result": "PASSED"
-    },
-    {
-      "test": "test_map_displays_results_and_supports_zoom",
-      "assertion": "initial result total > 0",
-      "result": "PASSED",
-      "detail": "2900080"
-    },
-    {
-      "test": "test_map_displays_results_and_supports_zoom",
-      "assertion": "at least one initial result has a parseable AntPoint location",
-      "result": "PASSED"
-    },
-    {
-      "test": "test_map_displays_results_and_supports_zoom",
-      "assertion": "zoom level >= 16 reachable via Zoom in control",
-      "result": "PASSED",
-      "detail": "max tile zoom level observed: 22"
-    },
-    {
-      "test": "test_map_displays_results_and_supports_zoom",
-      "assertion": "scale control text changes after zooming in",
-      "result": "PASSED"
-    },
-    {
-      "test": "test_map_displays_results_and_supports_zoom",
-      "assertion": "zooming out reaches a lower zoom level than the max reached zooming in",
-      "result": "PASSED"
-    },
-    {
-      "test": "test_map_displays_results_and_supports_zoom",
-      "assertion": "map remains visible after zoom interactions",
-      "result": "PASSED"
-    },
-    {
-      "test": "test_click_state_to_navigate_is_not_observed",
-      "assertion": "clicking a visible state on the map changes tile zoom level or scale control text",
-      "result": "FAILED",
-      "detail": "No tile zoom-level requests and no scale-control text change were observed after clicking a state-covered map area at the default US-wide view."
-    }
+    "Map is visible on the BSA Finder dashboard before any interaction - PASSED",
+    "Initial BSA result total > 0 - PASSED",
+    "At least one result record has a parseable AntPoint location - PASSED",
+    "wide_range: map reaches zoom level >= 22 (max) via Zoom in control - PASSED",
+    "wide_range: scale control text changes after zooming in - PASSED",
+    "wide_range: zooming out reaches a lower zoom level than max reached - PASSED",
+    "wide_range: scale control text changes after zooming out - PASSED",
+    "narrow_range: map reaches zoom level >= 16 via Zoom in control - PASSED",
+    "narrow_range: scale control text changes after zooming in - PASSED",
+    "narrow_range: zooming out reaches a lower zoom level than max reached - PASSED",
+    "narrow_range: scale control text changes after zooming out - PASSED",
+    "clicking a visible state zooms into the selected state (test case steps 8-9) - FAILED, no observable change (Test case ambiguity)",
+    "clicking an out-of-view region auto-navigates and zooms (test case steps 10-11) - FAILED, no observable change (Test case ambiguity)"
   ],
-  "console_errors": [
-    "Executing inline script violates the following Content Security Policy directive 'script-src 'unsafe-eval' 'self''. Either the 'unsafe-inline' keyword, a hash, or a nonce is required to enable inline execution. The action has been blocked.",
-    "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
-  ],
+  "console_errors": [],
   "page_errors": [],
   "failed_requests": [],
-  "http_errors": [
-    {
-      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/ism/accountInfo",
-      "status": 401,
-      "method": "POST"
-    },
-    {
-      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/v1/restapiinfo",
-      "status": 401,
-      "method": "GET"
-    },
-    {
-      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/v1/configuration/account?dataSourceId=",
-      "status": 401,
-      "method": "GET"
-    }
-  ],
+  "http_errors": [],
   "failure_classification": "Test case ambiguity",
-  "last_successful_step": "test_map_displays_results_and_supports_zoom fully passed (map displays results, zoom in reaches >=16, zoom out widens view -- test case steps 1-7). Failure occurred in the separate, intentionally-honest test documenting steps 8-11 (click a visible state / an out-of-view territory to auto-navigate): no observable map change was found when clicking a state-covered area, and the map has no separate clickable state/choropleth layer to support this interaction as described.",
+  "last_successful_step": "Steps 1-7 (map display, zoom in to target level, zoom out to wider view) fully automated and passing for both wide_range and narrow_range scenarios; failures are confined to steps 8-11 (click-to-navigate interactions), which discovery could not confirm are implemented behaviors of the live application.",
   "screenshots": [
-    "artifacts/screenshots/tests_test_cadm_lpm_2827_py_test_click_state_to_navigate_is_not_observed_chromium.png"
+    "artifacts/screenshots/tests_test_cadm_lpm_2827_py_test_click_state_to_navigate_is_not_observed_chromium.png",
+    "artifacts/screenshots/tests_test_cadm_lpm_2827_py_test_click_out_of_view_region_to_navigate_is_not_observed_chromium.png"
   ],
   "traces": [
-    "artifacts/traces/tests_test_cadm_lpm_2827_py_test_click_state_to_navigate_is_not_observed_chromium.zip"
+    "artifacts/traces/tests_test_cadm_lpm_2827_py_test_click_state_to_navigate_is_not_observed_chromium.zip",
+    "artifacts/traces/tests_test_cadm_lpm_2827_py_test_click_out_of_view_region_to_navigate_is_not_observed_chromium.zip"
   ],
-  "videos": [],
-  "automation_defects_found_and_fixed": [
-    "Root conftest.py was missing the Playwright test-id-attribute configuration (data-test-subj instead of the default data-testid) after the agentic-test infrastructure refactor; this broke ALL login-dependent tests, not just this one. Fixed by restoring a session-scoped autouse fixture calling playwright.selectors.set_test_id_attribute('data-test-subj') in conftest.py.",
-    "The 'new look & feel' modal dismiss logic in pages/bsa_finder_page.py's navigate_from_home used a 5000ms wait that was occasionally too short under real network/server latency, leaving the modal open and blocking navigation to Dashboards. Fixed by increasing the wait to 10000ms and adding one bounded retry."
-  ]
+  "videos": []
 }

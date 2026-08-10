@@ -371,7 +371,7 @@ class BsaFinderPage(BasePage):
                     break
                 if zoom_in.first.is_disabled():
                     break
-                zoom_in.first.click(timeout=2000)
+                zoom_in.first.click()
                 page.wait_for_load_state("networkidle", timeout=5000)
         finally:
             page.remove_listener("request", on_request)

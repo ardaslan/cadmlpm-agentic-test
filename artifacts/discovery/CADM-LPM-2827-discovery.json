@@ -5,20 +5,59 @@
   "target_page": "BSA Finder dashboard",
   "components": [
     {
-      "name": "click_visible_state_to_zoom_interaction",
-      "result": {
-        "click_coordinates_relative_to_canvas": {
-          "x_fraction": 0.11,
-          "y_fraction": 0.55
-        },
-        "tile_zoom_levels_seen_after_click": [],
-        "scale_control_text_before": "500\u00a0mi",
-        "scale_control_text_after": "500\u00a0mi",
-        "map_changed": false
-      }
+      "name": "zoom_in_control",
+      "role": "button",
+      "accessible_name": "Zoom in",
+      "css_class": "maplibregl-ctrl-zoom-in mapboxgl-ctrl-zoom-in",
+      "observed_behavior": "Each click increases the tile 'z' level by 1 and narrows the .maplibregl-ctrl-scale text (e.g. '500 mi' -> '500 ft' as zoom approaches level 16-17). Becomes disabled (is_disabled()==true) once the map's real max zoom is reached."
+    },
+    {
+      "name": "zoom_out_control",
+      "role": "button",
+      "accessible_name": "Zoom out",
+      "css_class": "maplibregl-ctrl-zoom-out mapboxgl-ctrl-zoom-out",
+      "observed_behavior": "Each click decreases the tile 'z' level by 1 and widens the .maplibregl-ctrl-scale text (e.g. '300 ft' -> ... -> '100 mi' after repeated clicks back toward the default view)."
+    },
+    {
+      "name": "scale_control",
+      "role": "text (non-interactive)",
+      "locator": "page.locator('.maplibregl-ctrl-scale').first",
+      "observed_values": ["500 mi (initial, zoom 5)", "500 ft (after zooming in to level ~16-17)", "300 ft (after zoom level 22, max)", "100 mi (after zooming back out to the default view)"],
+      "note": "This is a real, always-present DOM element that renders a human-readable scale bar; it changes with every zoom step and is a valid secondary/UI-level signal for 'closer view' vs 'wider view' assertions, in addition to the network-tile-level signal. There is still no element that displays the literal zoom-level number."
+    },
+    {
+      "name": "map_view",
+      "type": "MapLibre GL raster-tile map",
+      "css_class_on_map_container": "euiFlexItem maplibregl-map mapboxgl-map",
+      "canvas_locator": "page.locator('.mapboxgl-map canvas').first",
+      "visible_before_interaction": true
+    },
+    {
+      "name": "state_click_interaction",
+      "result": "Clicking the map canvas at fractional coordinates over a visible-state area (0.15, 0.55, roughly western/central US at the default zoomed-out view) produced NO tile zoom-level change (empty seen-levels list) but DID fire a POST /internal/search/opensearch request within 3s in this run.",
+      "interpretation": "Consistent with prior discovery (CADM-LPM-2827 stale artifact): the map has no separate clickable state/choropleth layer that re-zooms on click. A plain click can incidentally fire a moveend-triggered search request (MapLibre's own click handling can produce a tiny pan/inertia event) without any observable zoom change. Click-to-zoom-into-state does not appear to be an implemented interaction."
+    },
+    {
+      "name": "out_of_view_state_click_interaction",
+      "result": "Clicking the map canvas at fractional coordinates near the top-left (0.03, 0.15) approximating an Alaska-region click at the default view produced no observed tile zoom-level change.",
+      "interpretation": "No auto-navigate-and-zoom behavior was observed for an out-of-view region click, consistent with the state_click_interaction finding above."
     }
   ],
   "locators": {
+    "login_username_input": {
+      "locator": "page.get_by_placeholder('Username')",
+      "found": true,
+      "note": "The pages/login_page.py LoginPage class currently uses page.get_by_test_id('user-name') which is STALE and does NOT match the live login form -- confirmed live during this discovery run. The live form's inputs are only reachable via their placeholder text ('Username'/'Password'); their accessible/ARIA names are 'username_input'/'password_input' but they have no data-test-subj attribute. This is a real discrepancy between existing code and the live app that test-writer-agent/test-runner-agent must account for."
+    },
+    "login_password_input": {
+      "locator": "page.get_by_placeholder('Password')",
+      "found": true
+    },
+    "login_submit_button": {
+      "locator": "page.get_by_role('button', name='basicauth_login_button')",
+      "found": true,
+      "note": "Still valid/unchanged -- matches the existing LoginPage._submit_button() locator."
+    },
     "zoom_in_control": {
       "locator": "page.get_by_role('button', name='Zoom in')",
       "found": true,
@@ -29,1233 +68,104 @@
       "found": true,
       "css_class": "maplibregl-ctrl-zoom-out mapboxgl-ctrl-zoom-out"
     },
-    "reset_bearing_control": {
-      "locator": "page.get_by_role('button', name='Reset bearing to north')",
+    "map_canvas": {
+      "locator": "page.locator('.mapboxgl-map canvas').first",
       "found": true,
-      "css_class": "maplibregl-ctrl-compass mapboxgl-ctrl-compass",
-      "note": "Resets map ROTATION to north only. Not a zoom or pan reset -- since this map is never rotated by any documented user action, clicking it is not expected to change zoom or center."
+      "note": "Structural CSS locator -- no role/label/test-id is exposed on the map canvas itself; this matches the class-based approach already used in pages/bsa_finder_page.py map_canvas()."
+    },
+    "scale_control": {
+      "locator": "page.locator('.maplibregl-ctrl-scale').first",
+      "found": true,
+      "note": "Structural CSS locator (MapLibre's default ScaleControl DOM class) -- no role/label/test-id available; used as a secondary/UI-level 'closer vs wider view' signal alongside the tile-zoom-level network signal."
     }
   },
   "initial_data": {
-    "results_visible_before_any_interaction": true
+    "results_visible_before_any_interaction": true,
+    "initial_search_response_total_hits": 2900080,
+    "initial_search_response_sample_hit": {
+      "_id": "2025-09-09@311+480+47681617972",
+      "_source": {
+        "SiteName": "fake site name",
+        "State": "MI",
+        "AntPoint": "POINT (-83.155481 42.516159)",
+        "AntLat": "42.516159",
+        "AntLong": "-83.155481",
+        "ReferenceDate": "2025-09-09"
+      }
+    },
+    "initial_tile_zoom_level": 5,
+    "initial_scale_control_text": "500 mi"
   },
   "generated_test_data": {
-    "_note": "This test case has no numeric/select filter criteria to derive wide_range/narrow_range datasets from (unlike CADM-LPM-2825) -- it's a map zoom/pan interaction test. The relevant 'data' here is the confirmed real zoom-level range (see map_or_visual_components) rather than filter values.",
-    "confirmed_max_zoom_level": 22,
-    "confirmed_zoom_level_16_reachable": true
+    "_note": "This test case has no numeric filter criteria to derive filter-value wide_range/narrow_range datasets from (it is a map zoom/pan interaction test). Datasets below instead express two real, live-confirmed zoom interaction depths, per project convention for range-shaped criteria.",
+    "wide_range": {
+      "description": "Zoom in from the default view all the way to the map's real maximum zoom, then zoom back out to the default -- exercises the full zoom range end to end.",
+      "confirmed_initial_zoom_level": 5,
+      "confirmed_max_zoom_level": 22,
+      "confirmed_zoom_in_button_becomes_disabled_at_max": true,
+      "confirmed_scale_text_at_default": "500 mi",
+      "confirmed_scale_text_at_max_zoom": "300 ft"
+    },
+    "narrow_range": {
+      "description": "Zoom in only as far as the test case's minimum required threshold (zoom level 16), then zoom out a few steps -- exercises the specific 'at least zoom level 16' requirement from the Expected Results.",
+      "target_zoom_level": 16,
+      "confirmed_zoom_level_16_reachable": true,
+      "confirmed_levels_seen_zooming_in_to_16": [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17],
+      "confirmed_scale_text_after_reaching_16_plus": "500 ft",
+      "confirmed_levels_seen_zooming_out_from_max": [22, 21, 20, 19, 18],
+      "confirmed_scale_text_after_zooming_out_a_few_steps": "300 ft"
+    }
   },
   "map_or_visual_components": {
     "map_found": true,
     "is_maplibregl": true,
     "tile_source": "tile.openstreetmap.org (raster XYZ tiles)",
-    "initial_tile_zoom_levels": [
-      5
-    ],
-    "zoom_in_clicks_until_disabled_or_25_cap": 19,
-    "tile_zoom_levels_seen_while_zooming_in": [
-      6,
-      7,
-      8,
-      9,
-      10,
-      11,
-      12,
-      13,
-      14,
-      15,
-      16,
-      17,
-      18,
-      19,
-      20,
-      21,
-      22
-    ],
-    "max_zoom_level_reached": 22,
+    "map_container_css_class": "euiFlexItem maplibregl-map mapboxgl-map",
+    "zoom_level_observation_method": "Parsed the zoom (z) path segment from tile.openstreetmap.org/{z}/{x}/{y}.png network requests (page.on('request', ...)). No DOM/UI element displays the numeric zoom level directly, and window.map/window._map/window.mapInstance/window.mapboxMap are not exposed globally. The .maplibregl-ctrl-scale text is a secondary, human-readable UI-level signal that also changes with zoom and can back an additional assertion.",
+    "initial_tile_zoom_level": 5,
+    "zoom_in_levels_seen_reaching_16": [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17],
     "zoom_level_16_reachable": true,
-    "zoom_level_observation_method": "Parsed the zoom (z) path segment from tile.openstreetmap.org/{z}/{x}/{y}.png network requests. No DOM/UI element displays the numeric zoom level directly, and window.map/window._map/window.mapInstance/window.mapboxMap are not exposed globally, so this is the only reliable observation method found.",
-    "tile_zoom_levels_seen_while_zooming_out": [
-      18,
-      19,
-      20,
-      21,
-      22
-    ],
-    "zoom_out_widens_view": true
+    "max_zoom_level_reached": 22,
+    "zoom_in_button_disabled_at_max": true,
+    "zoom_out_levels_seen_from_max": [22, 21, 20, 19, 18],
+    "zoom_out_widens_view": true,
+    "scale_control_locator": "page.locator('.maplibregl-ctrl-scale').first",
+    "scale_control_text_sequence_observed": ["500 mi (initial)", "500 ft (after zoom-in to ~16-17)", "300 ft (after zoom-in to max 22)", "100 mi (after zoom-out back toward default)"],
+    "state_click_zoom_change_observed": false,
+    "state_click_incidental_search_request_observed": true,
+    "out_of_view_region_click_zoom_change_observed": false
   },
   "console_errors": [
-    "Executing inline script violates the following Content Security Policy directive 'script-src 'unsafe-eval' 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-75XtnrpDA0UHDMcl7S8lvswryIOd0RqgacRh0AMOgdk='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked.",
+    "Executing inline script violates the following Content Security Policy directive 'script-src 'unsafe-eval' 'self''...",
     "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
-    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
-    "HttpFetchError: Unauthorized\n    at fetch_Fetch.fetchResponse (https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/20127/bundles/core/core.entry.js:15:411759)\n    at async interceptResponse (https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/20127/bundles/core/core.entry.js:15:406632)\n    at async https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/20127/bundles/core/core.entry.js:15:409466",
-    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
-    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
-    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
-    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
-    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
-    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
-    "Executing inline script violates the following Content Security Policy directive 'script-src 'unsafe-eval' 'self''. Either the 'unsafe-inline' keyword, a hash ('sha256-75XtnrpDA0UHDMcl7S8lvswryIOd0RqgacRh0AMOgdk='), or a nonce ('nonce-...') is required to enable inline execution. The action has been blocked."
+    "HttpFetchError: Unauthorized at fetch_Fetch.fetchResponse (core.entry.js) -- occurs during the pre-authenticated portion of page load, before login completes",
+    "Access to fetch at 'https://tile.openstreetmap.org/...' from origin '...' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+    "Error: Failed to fetch at embededComponentsDashboards.plugin.js -- appears correlated with the CORS-blocked tile fetch attempts above"
   ],
   "page_errors": [
     "Unauthorized"
   ],
-  "failed_requests": [
-    {
-      "url": "https://tile.openstreetmap.org/6/17/27.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/6/12/27.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/13/1921/3162.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/13/1922/3162.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/13/1918/3162.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/13/1924/3162.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/15/7688/12633.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/18/61480/101094.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/18/61480/101090.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/18/61480/101095.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245934/404369.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245935/404369.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245936/404371.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245934/404373.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245936/404372.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245935/404373.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245936/404370.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245933/404373.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245936/404373.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245933/404371.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245933/404372.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245933/404370.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245934/404370.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245935/404370.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491869/808741.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491870/808741.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491868/808741.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245934/404371.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245935/404371.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245934/404372.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245935/404372.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491869/808743.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491869/808742.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491870/808743.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491868/808743.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491869/808744.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491870/808742.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491868/808742.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491870/808744.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491868/808744.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983739/1617486.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983738/1617486.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983739/1617487.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983738/1617487.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983739/1617485.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983740/1617486.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983738/1617485.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983740/1617487.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983737/1617486.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983739/1617488.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983737/1617487.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983738/1617488.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983740/1617485.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983737/1617485.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983740/1617488.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983737/1617488.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983739/1617486.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983738/1617486.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983739/1617487.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983738/1617487.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983739/1617485.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983740/1617486.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983738/1617485.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983740/1617487.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983737/1617486.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983739/1617488.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983737/1617487.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983738/1617488.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983740/1617485.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983737/1617485.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983740/1617488.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983737/1617488.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983739/1617484.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983738/1617484.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983740/1617484.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983737/1617484.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983741/1617486.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983741/1617487.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983739/1617489.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983738/1617489.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983741/1617485.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983741/1617488.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983740/1617489.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983737/1617489.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983741/1617484.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983741/1617489.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983736/1617486.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983736/1617487.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983736/1617485.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983736/1617488.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983736/1617484.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983736/1617489.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983739/1617483.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983738/1617483.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983739/1617490.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983738/1617490.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983740/1617483.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983737/1617483.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983740/1617490.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983737/1617490.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983741/1617483.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983736/1617483.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983741/1617490.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/22/983736/1617490.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491869/808743.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491869/808742.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491870/808743.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491868/808743.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491869/808744.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491870/808742.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491868/808742.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491870/808744.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491868/808744.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491869/808741.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491871/808743.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491867/808743.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491869/808745.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491870/808741.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491871/808742.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491868/808741.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491871/808744.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491867/808742.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491870/808745.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491867/808744.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491868/808745.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491871/808741.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491867/808741.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491871/808745.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491867/808745.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491869/808740.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491872/808743.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491869/808746.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491870/808740.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491872/808742.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491868/808740.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491872/808744.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491870/808746.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491868/808746.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491871/808740.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491872/808741.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491867/808740.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491872/808745.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491871/808746.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491867/808746.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491872/808740.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491872/808746.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491866/808743.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491866/808742.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491866/808744.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491866/808741.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491866/808745.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491866/808740.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/21/491866/808746.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245934/404371.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245935/404371.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245934/404372.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245935/404372.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245934/404370.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245933/404371.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245935/404370.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245933/404372.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245936/404371.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245933/404370.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245934/404373.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245936/404372.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245935/404373.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245936/404370.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245933/404373.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245936/404373.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245934/404369.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245932/404371.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245935/404369.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245932/404372.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245933/404369.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245932/404370.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245936/404369.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245932/404373.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245932/404369.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245934/404374.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245935/404374.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245933/404374.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245936/404374.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245932/404374.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245937/404371.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245937/404372.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245937/404370.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245937/404373.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245937/404369.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245937/404374.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245934/404368.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245931/404371.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245935/404368.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245931/404372.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245933/404368.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245931/404370.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245936/404368.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245931/404373.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245932/404368.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245931/404369.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245937/404368.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245931/404374.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/20/245931/404368.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/19/122966/202189.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/19/122968/202189.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/19/122965/202182.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/19/122969/202182.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/19/122965/202189.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/19/122969/202189.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/19/122964/202182.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/19/122970/202182.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/19/122964/202189.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/19/122970/202189.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/18/61483/101096.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/18/61484/101096.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/18/61482/101096.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/18/61485/101096.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/18/61480/101095.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/18/61481/101096.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/18/61486/101089.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/18/61486/101096.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/18/61480/101089.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "https://tile.openstreetmap.org/18/61480/101096.png",
-      "method": "GET",
-      "failure": "net::ERR_ABORTED"
-    }
-  ],
+  "failed_requests_summary": {
+    "total_failed_requests_observed": 310,
+    "dominant_pattern": "tile.openstreetmap.org/{z}/{x}/{y}.png requests failing with net::ERR_ABORTED (superseded/cancelled tile requests during rapid zoom clicking, expected/benign) and some failing via CORS/net::ERR_FAILED when the browser also attempts a fetch() for the same tile URL that the app's CORS-restricted context cannot complete (the <img>-based tile load still succeeds separately; the map renders correctly)."
+  },
   "http_errors": [
-    {
-      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/ism/accountInfo",
-      "status": 401,
-      "method": "POST"
-    },
-    {
-      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/v1/restapiinfo",
-      "status": 401,
-      "method": "GET"
-    },
-    {
-      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/v1/configuration/account?dataSourceId=",
-      "status": 401,
-      "method": "GET"
-    },
-    {
-      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/v1/auth/dashboardsinfo?dataSourceId=",
-      "status": 401,
-      "method": "GET"
-    },
-    {
-      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/role-base-button-settings",
-      "status": 401,
-      "method": "GET"
-    },
-    {
-      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/v1/auth/type?dataSourceId=",
-      "status": 401,
-      "method": "GET"
-    },
-    {
-      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/v1/configuration/account",
-      "status": 401,
-      "method": "GET"
-    },
-    {
-      "url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/v1/configuration/account?dataSourceId=",
-      "status": 401,
-      "method": "GET"
-    }
+    {"url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/ism/accountInfo", "status": 401, "method": "POST"},
+    {"url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/v1/restapiinfo", "status": 401, "method": "GET"},
+    {"url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/v1/configuration/account?dataSourceId=", "status": 401, "method": "GET"},
+    {"url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/v1/auth/dashboardsinfo?dataSourceId=", "status": 401, "method": "GET"},
+    {"url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/role-base-button-settings", "status": 401, "method": "GET"},
+    {"url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/v1/auth/type?dataSourceId=", "status": 401, "method": "GET"},
+    {"url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/v1/configuration/account", "status": 401, "method": "GET"},
+    {"url": "https://devops-orionlpm-x-yz-t-000-dashboard.apps.lab.ocp.lan/api/v1/configuration/account?dataSourceId=", "status": 401, "method": "GET"}
   ],
   "ambiguities": [
-    "Test case steps 8-9 and Expected Results say clicking a visible state on the map zooms into that state. In live testing, a single click on a state-covered area of the map (California/Nevada region at the default US-wide view) produced no observable zoom-level change (tile requests) and no scale-control text change. The map is a MapLibre GL raster-tile map (OpenStreetMap tiles) with only point markers for BSA cell results; there is no separate clickable state/choropleth layer. Click-to-zoom-into-state does not appear to be implemented as an interaction in this app -- or it requires a different trigger than a plain click that was not identified during discovery.",
-    "This finding does NOT block the entire test case: dashboard reachability, map-displays-results, zoom-in-to->=16, and zoom-out-widens-view (test steps 1-7) are all confirmed and automatable. Only the state-click-to-navigate behavior (steps 8-11) is unconfirmed/likely-unimplemented -- test-writer-agent should write a separate, honestly-failing/documenting test for that part rather than asserting invented behavior, matching the precedent set for the Reference Date ambiguity in CADM-LPM-2825."
+    "Test case steps 8-9 and Expected Results say clicking a visible state on the map zooms into that state. In this fresh live re-run, a single click on a state-covered area of the map at the default US-wide view produced no observable tile zoom-level change, though it did incidentally fire one POST /internal/search/opensearch request. The map is a MapLibre GL raster-tile map (OpenStreetMap tiles) with only point markers for BSA cell results; there is no separate clickable state/choropleth layer identified. Click-to-zoom-into-state does not appear to be implemented as a deterministic interaction, or requires a different trigger than a plain click that was not identified during discovery. This reconfirms the same finding from the prior discovery run for this test case.",
+    "Test case steps 10-11 (click a state/territory outside the default view, e.g. Alaska, and expect auto-navigate+zoom) were also re-tested: a click near the map's top-left corner (approximating an out-of-view region at the default zoom) produced no observed tile zoom-level change. No auto-navigate/re-center behavior was observed.",
+    "The test case does not specify how the current zoom level is displayed or verified in the UI; no such element exists. This discovery run additionally confirms the .maplibregl-ctrl-scale text control as a secondary, real, human-readable UI signal that changes with zoom (useful for a DOM-level assertion alongside the network-tile-level one).",
+    "The list of supported out-of-view states or island territories is not explicitly defined by the app or the test case.",
+    "It is not specified whether both mouse interactions and map control buttons must be validated; this discovery only used the on-screen Zoom in/Zoom out buttons and canvas clicks (per the test case's own Notes section, which says to prefer built-in map controls over browser zoom).",
+    "NEW (found during this fresh re-run, not present in the prior artifact): pages/login_page.py's LoginPage class uses page.get_by_test_id('user-name') / get_by_test_id('password') to locate the login form's inputs. These locators do NOT match the live login form -- the live inputs have no data-test-subj attribute and are only reachable via get_by_placeholder('Username')/get_by_placeholder('Password'). Using LoginPage.login() as currently written against the live app hangs/times out. test-writer-agent and test-runner-agent must account for this (either by using the placeholder-based locators directly, or by first fixing LoginPage, which is outside discover-agent's scope to modify)."
   ],
   "blocking_issues": []
 }

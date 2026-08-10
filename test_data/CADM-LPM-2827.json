@@ -1,13 +1,34 @@
 {
-  "_source": "CADM-LPM-2827 is a map zoom/pan interaction test, not a filter-criteria test like CADM-LPM-2825, so there is no numeric wide_range/narrow_range filter data to derive. The values below come from live discovery (artifacts/discovery/CADM-LPM-2827-discovery.json): repeatedly clicking the real 'Zoom in' control (page.get_by_role('button', name='Zoom in')) and reading the zoom level from the tile.openstreetmap.org/{z}/{x}/{y}.png requests the map actually issued.",
+  "_source": "CADM-LPM-2827 is a map zoom/pan interaction test, not a filter-criteria test, so there is no numeric filter data to derive. All values below were re-confirmed live during this fresh discovery run (artifacts/discovery/CADM-LPM-2827-discovery.json): repeatedly clicking the real 'Zoom in'/'Zoom out' controls (page.get_by_role('button', name='Zoom in'/'Zoom out')) and reading the zoom level from the tile.openstreetmap.org/{z}/{x}/{y}.png requests the map actually issued, plus the .maplibregl-ctrl-scale text as a secondary UI-level signal.",
   "datasets": {
-    "map_zoom": {
-      "description": "Real, observed zoom behavior bounds for the BSA Finder map.",
-      "min_required_zoom_level": 16,
-      "confirmed_max_zoom_level_reached": 22,
+    "wide_range": {
+      "description": "Full zoom range end to end: default view -> map's real maximum zoom -> back toward default.",
+      "initial_zoom_level": 5,
+      "max_zoom_level": 22,
+      "zoom_in_button_disabled_at_max": true,
+      "scale_text_at_default": "500 mi",
+      "scale_text_at_max_zoom": "300 ft",
+      "scale_text_after_zooming_back_out": "100 mi"
+    },
+    "narrow_range": {
+      "description": "Zoom in only to the test case's minimum required threshold, then a few steps back out.",
+      "target_zoom_level": 16,
+      "levels_seen_zooming_in_to_target": [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17],
+      "scale_text_after_reaching_target": "500 ft",
+      "levels_seen_zooming_out_a_few_steps": [22, 21, 20, 19, 18],
+      "scale_text_after_zooming_out_a_few_steps": "300 ft"
+    },
+    "map_zoom_controls": {
       "zoom_in_control_locator": "page.get_by_role('button', name='Zoom in')",
       "zoom_out_control_locator": "page.get_by_role('button', name='Zoom out')",
+      "map_canvas_locator": "page.locator('.mapboxgl-map canvas').first",
+      "scale_control_locator": "page.locator('.maplibregl-ctrl-scale').first",
       "zoom_level_observation_method": "tile.openstreetmap.org/{z}/{x}/{y}.png request path's z segment"
+    },
+    "state_click_interaction": {
+      "description": "Fractional map-canvas click coordinates used to probe click-to-zoom-into-state (steps 8-9) and out-of-view-region auto-navigate (steps 10-11). Neither produced an observed zoom-level change in this or the prior discovery run -- see ambiguities.",
+      "visible_state_click_fraction": {"x": 0.15, "y": 0.55},
+      "out_of_view_region_click_fraction": {"x": 0.03, "y": 0.15}
     }
   }
 }
